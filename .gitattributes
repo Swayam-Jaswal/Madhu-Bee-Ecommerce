@@ -1,0 +1,10 @@
+# Keep LF line endings in the repo and the working copy (Prettier and Render expect LF)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.ttf binary
+*.woff2 binary
+*.ico binary
