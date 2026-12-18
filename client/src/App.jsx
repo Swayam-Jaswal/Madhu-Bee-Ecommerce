@@ -3,6 +3,10 @@ import { StoreLayout } from '@/components/layout/StoreLayout';
 import { RouteError } from '@/components/common/RouteError';
 import { Placeholder } from '@/pages/Placeholder';
 import NotFound from '@/pages/NotFound';
+import { RequireAuth } from '@/components/common/RequireAuth';
+
+// Route-level code splitting: each page is its own chunk.
+const page = (load) => async () => ({ Component: (await load()).default });
 
 const p = (title, milestone, extra = {}) => ({
   element: <Placeholder title={title} milestone={milestone} {...extra} />,
@@ -20,17 +24,23 @@ export const router = createBrowserRouter([
       { path: 'search', ...p('Search results', 'M3') },
       { path: 'products/:slug', ...p('Product', 'M3') },
       { path: 'cart', ...p('Your cart', 'M4', { noindex: true }) },
-      { path: 'checkout', ...p('Checkout', 'M5', { noindex: true }) },
-      { path: 'order/:id/success', ...p('Order success', 'M5', { noindex: true }) },
-      { path: 'account', ...p('Account', 'M2', { noindex: true }) },
-      { path: 'account/orders', ...p('My orders', 'M5', { noindex: true }) },
-      { path: 'account/orders/:id', ...p('Order details', 'M5', { noindex: true }) },
-      { path: 'account/addresses', ...p('Addresses', 'M2', { noindex: true }) },
-      { path: 'login', ...p('Log in', 'M2') },
-      { path: 'signup', ...p('Sign up', 'M2') },
-      { path: 'complete-signup', ...p('Choose a password', 'M2', { noindex: true }) },
-      { path: 'forgot-password', ...p('Forgot password', 'M2') },
-      { path: 'reset-password', ...p('Reset password', 'M2', { noindex: true }) },
+      {
+        // Logged-in customers only; others go to Log in and come back (pages doc).
+        element: <RequireAuth />,
+        children: [
+          { path: 'checkout', ...p('Checkout', 'M5', { noindex: true }) },
+          { path: 'order/:id/success', ...p('Order success', 'M5', { noindex: true }) },
+          { path: 'account', lazy: page(() => import('@/pages/account/Account')) },
+          { path: 'account/orders', ...p('My orders', 'M5', { noindex: true }) },
+          { path: 'account/orders/:id', ...p('Order details', 'M5', { noindex: true }) },
+          { path: 'account/addresses', lazy: page(() => import('@/pages/account/Addresses')) },
+        ],
+      },
+      { path: 'login', lazy: page(() => import('@/pages/auth/Login')) },
+      { path: 'signup', lazy: page(() => import('@/pages/auth/Signup')) },
+      { path: 'complete-signup', lazy: page(() => import('@/pages/auth/CompleteSignup')) },
+      { path: 'forgot-password', lazy: page(() => import('@/pages/auth/ForgotPassword')) },
+      { path: 'reset-password', lazy: page(() => import('@/pages/auth/ResetPassword')) },
       { path: 'about', ...p('Our story', 'M8') },
       { path: 'candle-care', ...p('Candle care guide', 'M8') },
       { path: 'faq', ...p('FAQ', 'M8') },

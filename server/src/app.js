@@ -11,6 +11,12 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { apiNotFound } from './middleware/notFound.js';
 import { healthRouter } from './modules/health/routes.js';
 import { settingsRouter } from './modules/settings/routes.js';
+import { authRouter } from './modules/auth/routes.js';
+import { accountRouter } from './modules/account/routes.js';
+import { adminRouter } from './modules/admin/routes.js';
+import { createSessionMiddleware } from './middleware/session.js';
+import { originCheck } from './middleware/originCheck.js';
+import { createRateLimits } from './middleware/rateLimits.js';
 import { headForPath } from './services/seo.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -99,10 +105,16 @@ export function createApp(options = {}) {
 
   app.use(express.json({ limit: '100kb' }));
 
+  const limits = createRateLimits(); // fresh in-memory counters per app instance
   const api = express.Router();
-  // M2: session → originCheck → general rate limit are mounted here.
-  api.use('/health', healthRouter);
+  api.use('/health', healthRouter); // before the session: Render polls it constantly
+  api.use(createSessionMiddleware());
+  api.use(originCheck);
+  api.use(limits.api);
   api.use('/settings', settingsRouter);
+  api.use('/auth', authRouter(limits));
+  api.use('/me', accountRouter(limits));
+  api.use('/admin', adminRouter());
   options.apiRouters?.(api);
   api.use(apiNotFound);
   app.use('/api', api);

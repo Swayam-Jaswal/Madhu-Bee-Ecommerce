@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import request from 'supertest';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import { createApp } from '../src/app.js';
@@ -7,6 +6,7 @@ import { AppError } from '../src/utils/AppError.js';
 import { validate } from '../src/middleware/validate.js';
 import { assertSafeTestDb } from './guard.js';
 import { dbNameFromUri } from '../src/config/db.js';
+import { client } from './helpers.js';
 
 function appWith(handler, ...middleware) {
   return createApp({
@@ -21,7 +21,7 @@ describe('error handler', () => {
     const app = appWith(() => {
       throw new AppError(409, 'EMAIL_TAKEN', 'An account with this email already exists');
     });
-    const res = await request(app).post('/api/_test');
+    const res = await client(app).post('/api/_test');
     expect(res.status).toBe(409);
     expect(res.body).toEqual({
       error: { code: 'EMAIL_TAKEN', message: 'An account with this email already exists' },
@@ -31,11 +31,11 @@ describe('error handler', () => {
   it('maps ZodError to 400 VALIDATION_ERROR with field details', async () => {
     const schema = z.object({ email: z.email(), name: z.string().min(2) });
     const app = appWith((req, res) => res.json(req.valid.body), validate({ body: schema }));
-    const bad = await request(app).post('/api/_test').send({ email: 'nope', name: 'A' });
+    const bad = await client(app).post('/api/_test').send({ email: 'nope', name: 'A' });
     expect(bad.status).toBe(400);
     expect(bad.body.error.code).toBe('VALIDATION_ERROR');
     expect(Object.keys(bad.body.error.details).sort()).toEqual(['email', 'name']);
-    const good = await request(app)
+    const good = await client(app)
       .post('/api/_test')
       .send({ email: 'a@b.co', name: 'Ann', extra: 1 });
     expect(good.status).toBe(200);
@@ -49,7 +49,7 @@ describe('error handler', () => {
       err.keyPattern = { email: 1 };
       throw err;
     });
-    const res = await request(app).post('/api/_test');
+    const res = await client(app).post('/api/_test');
     expect(res.status).toBe(409);
     expect(res.body.error).toMatchObject({
       code: 'DUPLICATE',
@@ -62,7 +62,7 @@ describe('error handler', () => {
       await mongoose.connection.db; // async handler: Express 5 forwards the rejection
       throw new mongoose.Error.CastError('ObjectId', 'zzz', '_id');
     });
-    const res = await request(app).post('/api/_test');
+    const res = await client(app).post('/api/_test');
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('INVALID_ID');
   });
@@ -71,7 +71,7 @@ describe('error handler', () => {
     const app = appWith(async () => {
       throw new Error('database password is hunter2');
     });
-    const res = await request(app).post('/api/_test');
+    const res = await client(app).post('/api/_test');
     expect(res.status).toBe(500);
     expect(res.body).toEqual({
       error: { code: 'INTERNAL_ERROR', message: 'Something went wrong. Please try again.' },

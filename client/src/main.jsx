@@ -23,13 +23,17 @@ createRoot(document.getElementById('root')).render(
       <Toaster
         position="bottom-center"
         toastOptions={{
+          // Not drawn in the designs: a light card (Surface, Line ring, the float shadow) that
+          // stays readable over both the Ivory page and the dark footer.
           style: {
-            background: '#2B2016',
-            color: '#F3EBDD',
-            border: 0,
-            borderRadius: 999,
+            background: '#FFFDF8',
+            color: '#2B2016',
+            border: '1px solid #E4D9C6',
+            borderRadius: 14,
+            boxShadow: '0 8px 24px rgba(43, 32, 22, 0.28)',
             fontFamily: 'Inter, system-ui, sans-serif',
             fontSize: 14,
+            fontWeight: 500,
           },
         }}
       />

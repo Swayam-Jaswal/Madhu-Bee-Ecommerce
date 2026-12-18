@@ -8,7 +8,7 @@ _Last updated: 19 Dec 2026_
 |---|---|---|
 | — | Project setup: CLAUDE.md, PROGRESS.md, git | Done |
 | M1 | Foundation | Done (19 Dec 2026), verified against a local throwaway MongoDB; re-check `/api/health` once the Atlas strings are in `.env`. Render deploy is the owner's step (README). |
-| M2 | Auth & accounts | In progress |
+| M2 | Auth & accounts | Done (19 Dec 2026), verified against a local throwaway MongoDB; Google sign-in needs the owner's client ID to try for real. |
 | M3 | Catalog | Not started |
 | M4 | Cart & coupons | Not started |
 | M5 | Checkout & payments | Not started |
@@ -61,6 +61,25 @@ The owner asked me to keep building without waiting for answers ("make decisions
 - **Prettier ignores Markdown** so it never rewrites CLAUDE.md, PROGRESS.md or the docs.
 - **npm 11 install-script policy** blocks bcrypt's install script; bcrypt 6 ships prebuilt binaries (win32-x64, linux-x64 for Render), so nothing needs approving.
 
+**M2 build choices**
+- **Rate limits are per route.** Each route gets its own counter (10 logins per 15 min, 10 sign-ups per 15 min, …), not one shared counter across all the auth routes, so a customer who signs up, confirms and logs in isn't locked out. The email-link routes (resend-verification, forgot-password) have 5/hour per IP **and** 3/hour per email each. `/api/health` sits before the session middleware and the rate limit (Render polls it).
+- **New endpoint `POST /api/auth/token-info { token, purpose: 'signup' | 'reset' }` → `{ email }`** (400 `TOKEN_INVALID` when expired or used). Not in the spec: the designs show "For ananya@example.com" on the Choose-a-password and Reset pages and the "link expired" state on load. Only the holder of the link learns the email. Limited to 30 per 15 min per IP.
+- **Email send failures**: sign-up, resend-verification and forgot-password all return 502 `EMAIL_SEND_FAILED` when the email can't be sent (spec §14's exception for sign-up and reset emails). For resend/forgot this means a send failure reveals that the account exists; the alternative (always 200) would leave the customer waiting for an email that never comes.
+- **Google sign-in errors**: an invalid or unverified Google token → 400 `TOKEN_INVALID` ("Google sign-in failed. Please try again."); `GOOGLE_CLIENT_ID` not set → 503 `GOOGLE_NOT_CONFIGURED` (new code). When `VITE_GOOGLE_CLIENT_ID` is empty the button and the "or" divider are hidden, so email sign-in works without Google.
+- **Google button**: Google renders its own button (outline, pill, "Continue with Google", up to 400 px wide). The pages doc says it is provided by Google and not designed, so it can't be restyled to the mock-up's 52 px white pill.
+- **Google name**: a new Google account takes the Google profile name; when an email account already exists its name is kept and only `googleId`, `emailVerified` and an empty `avatarUrl` are filled.
+- **Wrong current password** (change password, delete account) → 400 `VALIDATION_ERROR` with the field in `details`, not 401 `INVALID_CREDENTIALS` (a 401 would look like "logged out" to the client).
+- **Sixth address** → 400 `VALIDATION_ERROR` "You can save up to 5 addresses." (no new error code). Bad ids in route params → 400 `INVALID_ID`.
+- **Logout** answers 204 even without a session (idempotent).
+- **Phone numbers** are accepted as "98765 43210", "+91 98765-43210" or "09876543210" and stored as 10 digits.
+- **Blocked user who signs up again** → 403 `ACCOUNT_BLOCKED`.
+- **Account deletion** frees the email (it becomes `deleted-<id>@deleted.invalid`), so the person can sign up again later.
+- **Logged-in visitors** on `/login` or `/signup` go straight to `?next=` (or `/account`).
+- **Address deletion** is confirmed inline ("Delete this address? Yes, delete / Keep it") rather than with a browser dialog. The address form is the shared `components/account/AddressForm.jsx` (checkout reuses it in M5).
+- **Toasts** are not drawn in the designs: a light Surface card with the Line ring and the float shadow, bottom centre, so they stay readable over the dark footer.
+- **Code splitting**: auth and account pages are their own chunks (`lazy` routes); the main bundle is ~450 kB (140 kB gzip).
+- **Admin shell**: the AdminNav design, with placeholder screens saying which milestone builds them; non-admins see "You don't have access to this page." + "Go to store".
+
 ## Approved packages beyond spec §2
 
 - `react-dom`, `@vitejs/plugin-react`: required to run React with Vite.
@@ -72,7 +91,9 @@ The owner asked me to keep building without waiting for answers ("make decisions
 
 - No `.env` yet: the owner will add the Atlas strings later. Until then `npm run dev` and `npm test` exit with a message naming `MONGODB_URI` / `MONGODB_URI_TEST`. M1 was verified against a throwaway in-memory MongoDB in the scratchpad (not part of the repo).
 - Not deployed to Render yet (owner's step; README → "Deploy to Render").
-- The main JS bundle is ~440 kB (137 kB gzip) before any pages exist. Revisit route-level code splitting in M9.
+- The main JS bundle is ~450 kB (140 kB gzip): React, React Router and TanStack Query. Pages are already split; revisit in M9 (Lighthouse).
+- Google sign-in is untested against real Google (no client ID yet). The server path is covered by tests with a mocked token check. When the client ID is set: try it on http://localhost:5173 and check the browser console for CSP or origin errors (spec §7).
+- `npm run seed` points at `server/scripts/seed.js`, which arrives in M3.
 
 ## M1 — what was built
 
@@ -84,9 +105,22 @@ The owner asked me to keep building without waiting for answers ("make decisions
 - **Tests (13):** health ok; JSON 404; malformed JSON → `VALIDATION_ERROR`; settings defaults and creation on first read; no private settings fields; error handler mappings (AppError, ZodError with details, 11000, CastError, generic 500 without leaking the message); test-DB guard.
 - **Checked:** `npm run dev` (server + client), `/api/health` and `/api/settings/public` through the Vite proxy, the shell and 404 page at 1440 px and 390 px compared with the design screenshots, `npm run build && npm start` (head injection, CSP, cache headers), env validation messages, `npm run lint`, `npm test`.
 
+## M2 — what was built
+
+- **Server:** User model (§5.1, partial unique index on `googleId`); sessions in Atlas via connect-mongo (`mb.sid`, httpOnly, SameSite=Lax, secure in production, 30 days rolling, `/api` only); `logIn` (regenerate), `logOut`, sign out everywhere; origin check (403 `BAD_ORIGIN`; webhooks exempt); rate limits; `requireAuth` (loads the user every request, ends the session of blocked/deleted users) and `requireAdmin`; email layer (`console` transport with a test outbox, `resend` transport, HTML layout in the design colours, "Confirm your email" and "Reset your password" templates).
+- **Endpoints:** `POST /api/auth/signup | complete-signup | resend-verification | login | google | logout | forgot-password | reset-password | token-info`, `GET /api/auth/me`; `GET/PATCH /api/me`, `PATCH /api/me/password`, `POST /api/me/delete`, `GET/POST /api/me/addresses`, `PATCH/DELETE /api/me/addresses/:id`, `POST /api/me/addresses/:id/default`; `/api/admin/*` behind `requireAdmin`.
+- **`npm run make-admin -- email`** with clear messages for unknown, unconfirmed, blocked and already-admin accounts.
+- **Client (built to the designs):** Log in (all five messages, "Resend link", "Log in to continue to checkout"), Sign up (+ "Check your email", account exists, uses Google, email failed), Choose a password (+ link expired → send a new link), Forgot password (+ link sent), Reset password (+ expired), Account (profile, password or "Set a password" for Google-only accounts, delete account), Addresses (list, default, edit, delete, set default, max 5, empty state); header account menu (avatar or initial, first name, My orders · Addresses · Account · Admin · Log out); `RequireAuth` (→ `/login?next=`); admin shell with the AdminNav design.
+- **Tests (26 new, 39 total):** the five from spec §22 (sign-up → complete-signup → logged in; `SIGNUP_INCOMPLETE`; Google links to an existing email account; password reset signs out other sessions; non-admin 403 on `/api/admin/*`), plus: duplicate and Google-only sign-ups, expired and reused links, token-info, resend/forgot give the same answer either way, wrong password and unknown email look the same, blocked users (login, Google, existing session), new Google accounts, origin check, login rate limit, profile update ignores email/role, phone validation, change password keeps this session and ends others, Google-only users set a password, account deletion (anonymised, signed out everywhere, email reusable), addresses (default rules, partial edit keeps other fields, max 5, validation, another user's address → 404).
+- **Checked in a browser** (headless Chrome against `npm run dev`): wrong-password message, sign-up → email link from the console transport → choose password → logged in on /account, add an address (pincode error, then saved), header menu, phone layouts of Log in and Account, admin "no access" and the admin shell after `make-admin`.
+
 ## Next step
 
-Finish M2 (Auth & accounts) in this session, then stop. The owner, when back:
-1. Creates `.env` from `.env.example` with `MONGODB_URI` (`madhubee_dev`) and `MONGODB_URI_TEST` (`madhubee_test`), then runs `npm test` and `npm run dev` and opens http://localhost:5173.
-2. Reviews the "Decided by Claude" items above.
-3. Optionally deploys to Render (README).
+M1 and M2 are done. **Next: M3 (Catalog)**: Category and Product models with variants, admin category and product screens with Cloudinary upload and the variant editor, public product and category endpoints, the Shop, Category, Search and Product pages (designs: Shop, M-Shop, Product, M-Product, ProductCard, A-Products, A-ProductEditor, A-Categories), and the seed script.
+
+Before M3 the owner:
+1. Creates `.env` from `.env.example` with `MONGODB_URI` (`madhubee_dev`) and `MONGODB_URI_TEST` (`madhubee_test`), then runs `npm test` and `npm run dev` and opens http://localhost:5173. Sign up: the confirmation link is printed in the terminal (console email transport). Then `npm run make-admin -- your@email` and open /admin.
+2. Optionally adds `GOOGLE_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID` (README → Google sign-in) and tries "Continue with Google".
+3. Creates a Cloudinary account (needed in M3: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`).
+4. Reviews the "Decided by Claude" items above.
+5. Optionally deploys to Render (README); in production M2 also needs `SESSION_SECRET`, `GOOGLE_CLIENT_ID`, `EMAIL_FROM`, `ADMIN_ALERT_EMAIL` and, with `EMAIL_TRANSPORT=resend`, `RESEND_API_KEY`.
