@@ -1,0 +1,7 @@
+<svg width="240" height="270" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 54">
+    <defs><clipPath id="mbCut"><rect x="0" y="0" width="48" height="30.2"/><rect x="0" y="32.8" width="48" height="3.4"/><rect x="0" y="38.8" width="48" height="20"/></clipPath></defs>
+    <path d="M24 2.5L44.5 14.25V39.75L24 51.5L3.5 39.75V14.25Z" fill="none" stroke="#D19A33" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse cx="14" cy="21" rx="6" ry="3.4" transform="rotate(-28 14 21)" fill="#D19A33" fill-opacity=".35" stroke="#D19A33" stroke-width="1.8"/>
+    <ellipse cx="34" cy="21" rx="6" ry="3.4" transform="rotate(28 34 21)" fill="#D19A33" fill-opacity=".35" stroke="#D19A33" stroke-width="1.8"/>
+    <path d="M24 11C27.5 16.5 33.5 23 33.5 32.5C33.5 39.5 29 45 24 45C19 45 14.5 39.5 14.5 32.5C14.5 23 20.5 16.5 24 11Z" fill="#2B2016" clip-path="url(#mbCut)"/>
+  </svg>

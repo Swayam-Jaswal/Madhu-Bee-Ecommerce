@@ -1,0 +1,138 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import express from 'express';
+import helmet from 'helmet';
+import { pinoHttp } from 'pino-http';
+import { env } from './config/env.js';
+import { logger } from './utils/logger.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import { apiNotFound } from './middleware/notFound.js';
+import { healthRouter } from './modules/health/routes.js';
+import { settingsRouter } from './modules/settings/routes.js';
+import { headForPath } from './services/seo.js';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+export const CLIENT_DIST = path.resolve(here, '../../client/dist');
+
+const CSP_DIRECTIVES = {
+  defaultSrc: ["'self'"],
+  scriptSrc: [
+    "'self'",
+    'https://checkout.razorpay.com',
+    'https://*.razorpay.com',
+    'https://accounts.google.com/gsi/client',
+  ],
+  frameSrc: [
+    'https://api.razorpay.com',
+    'https://*.razorpay.com',
+    'https://accounts.google.com/gsi/',
+  ],
+  connectSrc: [
+    "'self'",
+    'https://*.razorpay.com',
+    'https://accounts.google.com/gsi/',
+    'https://api.cloudinary.com',
+  ],
+  imgSrc: [
+    "'self'",
+    'data:',
+    'blob:',
+    'https://res.cloudinary.com',
+    'https://*.razorpay.com',
+    'https://*.googleusercontent.com',
+  ],
+  styleSrc: ["'self'", "'unsafe-inline'", 'https://accounts.google.com/gsi/style'],
+  fontSrc: ["'self'", 'data:'],
+  objectSrc: ["'none'"],
+  baseUri: ["'self'"],
+  formAction: ["'self'"],
+  frameAncestors: ["'none'"],
+};
+
+/**
+ * Builds the Express app (spec §3 middleware order). Exported for tests.
+ * @param {{ serveClient?: boolean, distDir?: string, apiRouters?: (api: import('express').Router) => void }} [options]
+ */
+export function createApp(options = {}) {
+  const distDir = options.distDir ?? CLIENT_DIST;
+  const indexPath = path.join(distDir, 'index.html');
+  const serveClient = options.serveClient ?? (!env.isTest && fs.existsSync(indexPath));
+
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1); // Render terminates TLS
+
+  app.use(
+    pinoHttp({
+      logger,
+      genReqId(req, res) {
+        const incoming = req.headers['x-request-id'];
+        const id =
+          typeof incoming === 'string' && /^[\w-]{8,64}$/.test(incoming)
+            ? incoming
+            : crypto.randomUUID();
+        res.setHeader('X-Request-Id', id);
+        return id;
+      },
+      autoLogging: { ignore: (req) => req.url === '/api/health' },
+      customLogLevel(_req, res, err) {
+        if (err || res.statusCode >= 500) return 'error';
+        if (res.statusCode >= 400) return 'warn';
+        return 'info';
+      },
+    }),
+  );
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: env.isProd
+        ? { useDefaults: false, directives: CSP_DIRECTIVES }
+        : false,
+      crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' }, // Google sign-in popup
+      crossOriginEmbedderPolicy: false,
+    }),
+  );
+
+  // M5: the Razorpay webhook (raw body) is registered here, before express.json().
+
+  app.use(express.json({ limit: '100kb' }));
+
+  const api = express.Router();
+  // M2: session → originCheck → general rate limit are mounted here.
+  api.use('/health', healthRouter);
+  api.use('/settings', settingsRouter);
+  options.apiRouters?.(api);
+  api.use(apiNotFound);
+  app.use('/api', api);
+
+  // M8: /sitemap.xml and /robots.txt.
+
+  if (serveClient) {
+    const indexHtml = fs.readFileSync(indexPath, 'utf8'); // read once at startup (spec §16)
+    app.use(
+      express.static(distDir, {
+        index: false,
+        setHeaders(res, filePath) {
+          if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else {
+            res.setHeader('Cache-Control', 'public, max-age=3600');
+          }
+        },
+      }),
+    );
+    app.get('/{*splat}', async (req, res) => {
+      const { status, head } = await headForPath(req.path);
+      res
+        .status(status)
+        .set('Cache-Control', 'no-cache')
+        .type('html')
+        .send(indexHtml.replace('<!--app-head-->', head));
+    });
+  }
+
+  app.use(errorHandler);
+  return app;
+}

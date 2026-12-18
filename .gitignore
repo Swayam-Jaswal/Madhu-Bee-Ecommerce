@@ -21,3 +21,6 @@ Thumbs.db
 
 # Design zips (extract into design/, commit the folder, not the zip)
 *.zip
+
+# Owner's local copy of the extracted designs (identical to design/, which is the committed copy)
+Docs/design files/
