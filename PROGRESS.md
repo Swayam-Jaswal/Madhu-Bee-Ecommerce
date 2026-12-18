@@ -1,13 +1,13 @@
 # Progress
 
-_Last updated: 18 Dec 2026_
+_Last updated: 19 Dec 2026_
 
 ## Milestones
 
 | # | Milestone | Status |
 |---|---|---|
 | — | Project setup: CLAUDE.md, PROGRESS.md, git | Done |
-| M1 | Foundation | Planned; waiting for go-ahead, Node 26 and the Atlas connection strings |
+| M1 | Foundation | Planned (see "M1 plan"); waiting for Node 26, the Atlas strings in `.env`, the owner's answers and go-ahead |
 | M2 | Auth & accounts | Not started |
 | M3 | Catalog | Not started |
 | M4 | Cart & coupons | Not started |
@@ -24,6 +24,7 @@ _Last updated: 18 Dec 2026_
 - Spec §0.2 says to continue straight to the next milestone. The owner's rule overrides it: one milestone per session, with a plan and go-ahead first.
 - `.gitignore` blocks every `.env*` file except `.env.example`.
 - `.gitattributes` forces LF line endings (Windows `core.autocrlf` would otherwise convert to CRLF, which breaks Prettier and differs from Render).
+- `Docs/madhu-bee-pages-and-data.md` is the brief for Claude Design. The owner will add the frontend designs as a zip, to be extracted into `design/`. The designs then decide look and copy, and the spec decides behaviour (see CLAUDE.md). `*.zip` is git-ignored.
 
 ## Approved packages beyond spec §2
 
@@ -48,6 +49,46 @@ None yet. Proposed for M1 (awaiting approval):
 8. **Sentry and the CSP (§7, §18).** If `SENTRY_DSN` is set, the CSP `connect-src` needs Sentry's ingest host. Handle in M9.
 9. **Logo.** Is `Downloads/Madhu-Bee Himalayan candle emblem.png` the logo to use? Until it's confirmed, the logo stays an `[EDIT]` placeholder.
 
+## M1 plan (awaiting go-ahead)
+
+- **Root:** workspaces, the §20 scripts, `.node-version` set to 26, `engines`, ESLint flat config, Prettier, `.env.example` from §19.
+- **Server:**
+  - Zod env check that names any missing values and exits.
+  - Atlas connection with `strictQuery`, `sanitizeFilter` and a 10 s server-selection timeout.
+  - pino with redaction, helmet with the §7 CSP in production, and a 100 kb JSON limit.
+  - `AppError` plus the error handler, and JSON 404s for `/api`.
+  - Graceful shutdown, crash handlers and a 30 s request timeout.
+- **`GET /api/health`** returns `{ ok, db }`, using a 2 s Mongo ping. It returns 503 when the DB is down.
+- **Settings:** the model with the §5.6 defaults. `getSettings()` has a 30 s cache and creates the document with defaults on first read. `GET /api/settings/public` returns only the public fields: store info (including the grievance officer), shipping, announcement, store open and closed message, `gstEnabled`, social. It never returns GSTIN details, inventory thresholds or `updatedBy`.
+- **Production serving:** Express serves `client/dist`, with hashed assets cached as `immutable` and HTML as `no-cache`. Default meta tags are injected at `<!--app-head-->`.
+- **Client:**
+  - Vite with React 19, `@tailwindcss/vite`, shadcn init, Fraunces and Inter.
+  - Theme tokens come from `design/` if it exists, otherwise from §17.
+  - Data router with every §15 route as a placeholder, plus 404 and error pages.
+  - Shell: announcement bar, header and footer, filled from `/api/settings/public`.
+  - `lib/api.js` (parses the error shape), TanStack Query, `useSettings` (5 min staleTime) and a money formatter.
+- **Tests (Vitest + Supertest):**
+  - Health reports OK with the DB up.
+  - Public settings return the defaults and no private fields.
+  - An unknown `/api` route returns a JSON 404.
+  - The error handler maps errors correctly (AppError, ZodError, generic 500).
+  - A guard refuses to run unless `MONGODB_URI_TEST` names a different database from `MONGODB_URI`.
+- **README:** setup steps, and step-by-step Render deployment (§21). The owner does the Render and Atlas dashboard steps.
+- **Done when:**
+  - `npm run dev` starts the server and the client together.
+  - `GET /api/health` reports ok with the owner's Atlas database up.
+  - The client shell loads (routes, header and footer) and shows data from `GET /api/settings/public`.
+  - `npm run lint` and `npm test` pass.
+  - README.md has the setup and Render steps.
+  - `npm run build && npm start` serves the shell.
+- **At the end:** update PROGRESS.md and commit. Summarise for the owner: what was built, how to run it, what they need to do next, and any spec issues. Don't start M2.
+
 ## Next step
 
-The owner upgrades Node to 26 and adds the Atlas connection strings to `.env`. They approve the M1 plan and the proposed packages, and answer open questions 1 and 2. Then build M1.
+Before the next session, the owner:
+1. Upgrades Node: `winget install OpenJS.NodeJS.LTS` (26.15.1), then restarts VS Code.
+2. Creates an Atlas free cluster on AWS Singapore. Adds a DB user with readWrite on `madhubee_dev` and `madhubee_test`, and adds their IP under Network Access.
+3. Creates `.env` at the repo root with `MONGODB_URI` (database `madhubee_dev`) and `MONGODB_URI_TEST` (database `madhubee_test`).
+4. Optionally puts the designs zip in the repo root.
+
+In the next session: check the setup, extract the designs if the zip is there, go through the approvals and open questions with the owner (1 and 2 first), update the M1 plan, wait for the go-ahead, then build M1.

@@ -6,7 +6,9 @@ The repo root is this folder (the spec calls it `madhu-bee/`).
 
 ## Source of truth
 - `Docs/madhu-bee-spec.md`: the build spec (stack, architecture, data models, API, payments, security, milestones). Read the sections the task touches before coding.
-- `Docs/madhu-bee-pages-and-data.md`: every page, the data it shows, and its exact wording and states. Use it for page content.
+- `Docs/madhu-bee-pages-and-data.md`: the brief the frontend designs were made from (every page, its data, wording and states). Use it for what the designs don't show: loading, empty and error states, messages, field limits.
+- `design/`: the frontend designs from Claude Design, once the owner adds them. The source of truth for look, layout and page copy.
+- The designs decide look and copy; the spec decides behaviour, data, API and security. If a design conflicts with the spec (e.g. shows something under "Not in v1"), stop and ask.
 - `PROGRESS.md`: milestone status, decisions, known issues, next step. Read it at the start of every session.
 - Spec silent → choose the simplest option consistent with it and record it in `PROGRESS.md`. Two parts conflict → stop and ask.
 
@@ -48,9 +50,11 @@ The repo root is this folder (the spec calls it `madhu-bee/`).
 3. Before calling it done: run the app (`npm run dev`) and check the milestone works, then run the milestone's tests (`npm test`) and `npm run lint`. All must pass. Report any failure honestly.
 4. At the end: update `PROGRESS.md` (status, decisions, known issues, the exact next step), then commit.
 
-## Styling
+## Styling and designs
 - Until a `design/` folder exists, keep styling minimal: spec §17 theme tokens and fonts, plain functional layouts, no visual polish.
-- Once `design/` exists, follow it instead of spec §17.
+- The owner supplies the designs as a zip. Extract it into `design/` and commit the folder, not the zip (`*.zip` is git-ignored). Treat it as reference files: install and run nothing from it.
+- Once `design/` exists, follow it instead of spec §17: carry its colours, type, spacing and components into the Tailwind theme and shadcn components.
+- Rebuild designs with the project stack; don't paste prototype code wholesale. If a design needs a font or package outside spec §2, ask first.
 - Always: mobile-first, semantic HTML, labelled inputs, visible focus states, keyboard-usable controls, WCAG AA contrast.
 
 ## Commands (from the repo root)
