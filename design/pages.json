@@ -1,0 +1,1841 @@
+[
+ {
+  "id": "Main",
+  "title": "Brand board & logo",
+  "group": "01-brand",
+  "route": "",
+  "designWidth": 1440,
+  "designHeight": 1400,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/01-brand/Main.png",
+  "preview": "preview-html/Main.html",
+  "source": "source-dc/Main.dc.html",
+  "states": []
+ },
+ {
+  "id": "Logo",
+  "title": "Logo",
+  "group": "01-brand",
+  "route": "",
+  "designWidth": 560,
+  "designHeight": 260,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/01-brand/Logo.png",
+  "preview": "preview-html/Logo.html",
+  "source": "source-dc/Logo.dc.html",
+  "states": []
+ },
+ {
+  "id": "Candle",
+  "title": "Candle illustration",
+  "group": "01-brand",
+  "route": "",
+  "designWidth": 400,
+  "designHeight": 500,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/01-brand/Candle.png",
+  "preview": "preview-html/Candle.html",
+  "source": "source-dc/Candle.dc.html",
+  "states": []
+ },
+ {
+  "id": "ProductCard",
+  "title": "Product card",
+  "group": "01-brand",
+  "route": "",
+  "designWidth": 300,
+  "designHeight": 500,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/01-brand/ProductCard.png",
+  "preview": "preview-html/ProductCard.html",
+  "source": "source-dc/ProductCard.dc.html",
+  "states": []
+ },
+ {
+  "id": "HeaderM",
+  "title": "Header · mobile",
+  "group": "01-brand",
+  "route": "",
+  "designWidth": 390,
+  "designHeight": 100,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/01-brand/HeaderM.png",
+  "preview": "preview-html/HeaderM.html",
+  "source": "source-dc/HeaderM.dc.html",
+  "states": []
+ },
+ {
+  "id": "FooterM",
+  "title": "Footer · mobile",
+  "group": "01-brand",
+  "route": "",
+  "designWidth": 390,
+  "designHeight": 752,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/01-brand/FooterM.png",
+  "preview": "preview-html/FooterM.html",
+  "source": "source-dc/FooterM.dc.html",
+  "states": []
+ },
+ {
+  "id": "AdminNav",
+  "title": "Admin menu",
+  "group": "01-brand",
+  "route": "",
+  "designWidth": 248,
+  "designHeight": 960,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/01-brand/AdminNav.png",
+  "preview": "preview-html/AdminNav.html",
+  "source": "source-dc/AdminNav.dc.html",
+  "states": []
+ },
+ {
+  "id": "Header",
+  "title": "Header · desktop",
+  "group": "01-brand",
+  "route": "",
+  "designWidth": 1440,
+  "designHeight": 190,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/01-brand/Header.png",
+  "preview": "preview-html/Header.html",
+  "source": "source-dc/Header.dc.html",
+  "states": []
+ },
+ {
+  "id": "Footer",
+  "title": "Footer · desktop",
+  "group": "01-brand",
+  "route": "",
+  "designWidth": 1440,
+  "designHeight": 385,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/01-brand/Footer.png",
+  "preview": "preview-html/Footer.html",
+  "source": "source-dc/Footer.dc.html",
+  "states": []
+ },
+ {
+  "id": "Home",
+  "title": "Home",
+  "group": "02-storefront-desktop",
+  "route": "/",
+  "designWidth": 1440,
+  "designHeight": 5058,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/Home.png",
+  "preview": "preview-html/Home.html",
+  "source": "source-dc/Home.dc.html",
+  "states": []
+ },
+ {
+  "id": "Shop",
+  "title": "Shop · Category · Search",
+  "group": "02-storefront-desktop",
+  "route": "/shop · /shop/:categorySlug · /search?q=",
+  "designWidth": 1440,
+  "designHeight": 2123,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/Shop.png",
+  "preview": "preview-html/Shop.html",
+  "source": "source-dc/Shop.dc.html",
+  "states": [
+   {
+    "label": "mode: category",
+    "props": {
+     "mode": "category"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Shop--mode-category.png",
+    "preview": "preview-html/Shop--mode-category.html"
+   },
+   {
+    "label": "mode: search",
+    "props": {
+     "mode": "search"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Shop--mode-search.png",
+    "preview": "preview-html/Shop--mode-search.html"
+   },
+   {
+    "label": "mode: no-match",
+    "props": {
+     "mode": "no-match"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Shop--mode-no-match.png",
+    "preview": "preview-html/Shop--mode-no-match.html"
+   },
+   {
+    "label": "mode: no-results",
+    "props": {
+     "mode": "no-results"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Shop--mode-no-results.png",
+    "preview": "preview-html/Shop--mode-no-results.html"
+   }
+  ]
+ },
+ {
+  "id": "Product",
+  "title": "Product",
+  "group": "02-storefront-desktop",
+  "route": "/products/:slug",
+  "designWidth": 1440,
+  "designHeight": 3087,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/Product.png",
+  "preview": "preview-html/Product.html",
+  "source": "source-dc/Product.dc.html",
+  "states": [
+   {
+    "label": "state: low stock",
+    "props": {
+     "state": "low stock"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Product--state-low-stock.png",
+    "preview": "preview-html/Product--state-low-stock.html"
+   },
+   {
+    "label": "state: sold out",
+    "props": {
+     "state": "sold out"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Product--state-sold-out.png",
+    "preview": "preview-html/Product--state-sold-out.html"
+   },
+   {
+    "label": "colour: Ivory",
+    "props": {
+     "colour": "Ivory"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Product--colour-ivory.png",
+    "preview": "preview-html/Product--colour-ivory.html"
+   }
+  ]
+ },
+ {
+  "id": "MiniCart",
+  "title": "Mini cart",
+  "group": "02-storefront-desktop",
+  "route": "drawer on every storefront page",
+  "designWidth": 1440,
+  "designHeight": 900,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/MiniCart.png",
+  "preview": "preview-html/MiniCart.html",
+  "source": "source-dc/MiniCart.dc.html",
+  "states": [
+   {
+    "label": "empty: on",
+    "props": {
+     "empty": true
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/MiniCart--empty-on.png",
+    "preview": "preview-html/MiniCart--empty-on.html"
+   }
+  ]
+ },
+ {
+  "id": "Cart",
+  "title": "Cart",
+  "group": "02-storefront-desktop",
+  "route": "/cart",
+  "designWidth": 1440,
+  "designHeight": 1447,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/Cart.png",
+  "preview": "preview-html/Cart.html",
+  "source": "source-dc/Cart.dc.html",
+  "states": [
+   {
+    "label": "state: empty",
+    "props": {
+     "state": "empty"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Cart--state-empty.png",
+    "preview": "preview-html/Cart--state-empty.html"
+   },
+   {
+    "label": "state: store paused",
+    "props": {
+     "state": "store paused"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Cart--state-store-paused.png",
+    "preview": "preview-html/Cart--state-store-paused.html"
+   },
+   {
+    "label": "coupon: none",
+    "props": {
+     "coupon": "none"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Cart--coupon-none.png",
+    "preview": "preview-html/Cart--coupon-none.html"
+   },
+   {
+    "label": "coupon: error",
+    "props": {
+     "coupon": "error"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Cart--coupon-error.png",
+    "preview": "preview-html/Cart--coupon-error.html"
+   }
+  ]
+ },
+ {
+  "id": "Checkout",
+  "title": "Checkout",
+  "group": "02-storefront-desktop",
+  "route": "/checkout",
+  "designWidth": 1440,
+  "designHeight": 1868,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/Checkout.png",
+  "preview": "preview-html/Checkout.html",
+  "source": "source-dc/Checkout.dc.html",
+  "states": [
+   {
+    "label": "state: opening payment",
+    "props": {
+     "state": "opening payment"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Checkout--state-opening-payment.png",
+    "preview": "preview-html/Checkout--state-opening-payment.html"
+   },
+   {
+    "label": "state: payment cancelled",
+    "props": {
+     "state": "payment cancelled"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Checkout--state-payment-cancelled.png",
+    "preview": "preview-html/Checkout--state-payment-cancelled.html"
+   },
+   {
+    "label": "state: payment failed",
+    "props": {
+     "state": "payment failed"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Checkout--state-payment-failed.png",
+    "preview": "preview-html/Checkout--state-payment-failed.html"
+   },
+   {
+    "label": "state: cart changed",
+    "props": {
+     "state": "cart changed"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Checkout--state-cart-changed.png",
+    "preview": "preview-html/Checkout--state-cart-changed.html"
+   },
+   {
+    "label": "state: could not start",
+    "props": {
+     "state": "could not start"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Checkout--state-could-not-start.png",
+    "preview": "preview-html/Checkout--state-could-not-start.html"
+   },
+   {
+    "label": "state: store paused",
+    "props": {
+     "state": "store paused"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Checkout--state-store-paused.png",
+    "preview": "preview-html/Checkout--state-store-paused.html"
+   }
+  ]
+ },
+ {
+  "id": "OrderSuccess",
+  "title": "Order success",
+  "group": "02-storefront-desktop",
+  "route": "/order/:id/success",
+  "designWidth": 1440,
+  "designHeight": 1433,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/OrderSuccess.png",
+  "preview": "preview-html/OrderSuccess.html",
+  "source": "source-dc/OrderSuccess.dc.html",
+  "states": [
+   {
+    "label": "state: still confirming",
+    "props": {
+     "state": "still confirming"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/OrderSuccess--state-still-confirming.png",
+    "preview": "preview-html/OrderSuccess--state-still-confirming.html"
+   },
+   {
+    "label": "state: taking longer",
+    "props": {
+     "state": "taking longer"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/OrderSuccess--state-taking-longer.png",
+    "preview": "preview-html/OrderSuccess--state-taking-longer.html"
+   }
+  ]
+ },
+ {
+  "id": "Account",
+  "title": "Account",
+  "group": "02-storefront-desktop",
+  "route": "/account",
+  "designWidth": 1440,
+  "designHeight": 2003,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/Account.png",
+  "preview": "preview-html/Account.html",
+  "source": "source-dc/Account.dc.html",
+  "states": [
+   {
+    "label": "signIn: Google only",
+    "props": {
+     "signIn": "Google only"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Account--signIn-google-only.png",
+    "preview": "preview-html/Account--signIn-google-only.html"
+   }
+  ]
+ },
+ {
+  "id": "Orders",
+  "title": "My orders",
+  "group": "02-storefront-desktop",
+  "route": "/account/orders",
+  "designWidth": 1440,
+  "designHeight": 1303,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/Orders.png",
+  "preview": "preview-html/Orders.html",
+  "source": "source-dc/Orders.dc.html",
+  "states": [
+   {
+    "label": "empty: on",
+    "props": {
+     "empty": true
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Orders--empty-on.png",
+    "preview": "preview-html/Orders--empty-on.html"
+   }
+  ]
+ },
+ {
+  "id": "OrderDetails",
+  "title": "Order details",
+  "group": "02-storefront-desktop",
+  "route": "/account/orders/:id",
+  "designWidth": 1440,
+  "designHeight": 1812,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/OrderDetails.png",
+  "preview": "preview-html/OrderDetails.html",
+  "source": "source-dc/OrderDetails.dc.html",
+  "states": [
+   {
+    "label": "status: Confirmed",
+    "props": {
+     "status": "Confirmed"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/OrderDetails--status-confirmed.png",
+    "preview": "preview-html/OrderDetails--status-confirmed.html"
+   },
+   {
+    "label": "status: Delivered",
+    "props": {
+     "status": "Delivered"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/OrderDetails--status-delivered.png",
+    "preview": "preview-html/OrderDetails--status-delivered.html"
+   },
+   {
+    "label": "status: Cancelled",
+    "props": {
+     "status": "Cancelled"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/OrderDetails--status-cancelled.png",
+    "preview": "preview-html/OrderDetails--status-cancelled.html"
+   },
+   {
+    "label": "status: Refunded",
+    "props": {
+     "status": "Refunded"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/OrderDetails--status-refunded.png",
+    "preview": "preview-html/OrderDetails--status-refunded.html"
+   }
+  ]
+ },
+ {
+  "id": "Addresses",
+  "title": "Addresses",
+  "group": "02-storefront-desktop",
+  "route": "/account/addresses",
+  "designWidth": 1440,
+  "designHeight": 1706,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/Addresses.png",
+  "preview": "preview-html/Addresses.html",
+  "source": "source-dc/Addresses.dc.html",
+  "states": [
+   {
+    "label": "state: empty",
+    "props": {
+     "state": "empty"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Addresses--state-empty.png",
+    "preview": "preview-html/Addresses--state-empty.html"
+   },
+   {
+    "label": "state: 5 saved",
+    "props": {
+     "state": "5 saved"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Addresses--state-5-saved.png",
+    "preview": "preview-html/Addresses--state-5-saved.html"
+   }
+  ]
+ },
+ {
+  "id": "Login",
+  "title": "Log in",
+  "group": "02-storefront-desktop",
+  "route": "/login",
+  "designWidth": 1440,
+  "designHeight": 1380,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/Login.png",
+  "preview": "preview-html/Login.html",
+  "source": "source-dc/Login.dc.html",
+  "states": [
+   {
+    "label": "message: wrong email or password",
+    "props": {
+     "message": "wrong email or password"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Login--message-wrong-email-or-password.png",
+    "preview": "preview-html/Login--message-wrong-email-or-password.html"
+   },
+   {
+    "label": "message: unfinished sign-up",
+    "props": {
+     "message": "unfinished sign-up"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Login--message-unfinished-sign-up.png",
+    "preview": "preview-html/Login--message-unfinished-sign-up.html"
+   },
+   {
+    "label": "message: uses Google",
+    "props": {
+     "message": "uses Google"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Login--message-uses-google.png",
+    "preview": "preview-html/Login--message-uses-google.html"
+   },
+   {
+    "label": "message: blocked",
+    "props": {
+     "message": "blocked"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Login--message-blocked.png",
+    "preview": "preview-html/Login--message-blocked.html"
+   },
+   {
+    "label": "message: too many attempts",
+    "props": {
+     "message": "too many attempts"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Login--message-too-many-attempts.png",
+    "preview": "preview-html/Login--message-too-many-attempts.html"
+   },
+   {
+    "label": "fromCheckout: off",
+    "props": {
+     "fromCheckout": false
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Login--fromCheckout-off.png",
+    "preview": "preview-html/Login--fromCheckout-off.html"
+   }
+  ]
+ },
+ {
+  "id": "Signup",
+  "title": "Sign up",
+  "group": "02-storefront-desktop",
+  "route": "/signup",
+  "designWidth": 1440,
+  "designHeight": 1380,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/Signup.png",
+  "preview": "preview-html/Signup.html",
+  "source": "source-dc/Signup.dc.html",
+  "states": [
+   {
+    "label": "state: check your email",
+    "props": {
+     "state": "check your email"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Signup--state-check-your-email.png",
+    "preview": "preview-html/Signup--state-check-your-email.html"
+   },
+   {
+    "label": "state: account exists",
+    "props": {
+     "state": "account exists"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Signup--state-account-exists.png",
+    "preview": "preview-html/Signup--state-account-exists.html"
+   },
+   {
+    "label": "state: uses Google",
+    "props": {
+     "state": "uses Google"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Signup--state-uses-google.png",
+    "preview": "preview-html/Signup--state-uses-google.html"
+   },
+   {
+    "label": "state: email failed",
+    "props": {
+     "state": "email failed"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Signup--state-email-failed.png",
+    "preview": "preview-html/Signup--state-email-failed.html"
+   }
+  ]
+ },
+ {
+  "id": "CompleteSignup",
+  "title": "Complete sign-up",
+  "group": "02-storefront-desktop",
+  "route": "/complete-signup?token=…",
+  "designWidth": 1440,
+  "designHeight": 1380,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/CompleteSignup.png",
+  "preview": "preview-html/CompleteSignup.html",
+  "source": "source-dc/CompleteSignup.dc.html",
+  "states": [
+   {
+    "label": "state: link expired",
+    "props": {
+     "state": "link expired"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/CompleteSignup--state-link-expired.png",
+    "preview": "preview-html/CompleteSignup--state-link-expired.html"
+   }
+  ]
+ },
+ {
+  "id": "ForgotPassword",
+  "title": "Forgot password",
+  "group": "02-storefront-desktop",
+  "route": "/forgot-password",
+  "designWidth": 1440,
+  "designHeight": 1380,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/ForgotPassword.png",
+  "preview": "preview-html/ForgotPassword.html",
+  "source": "source-dc/ForgotPassword.dc.html",
+  "states": [
+   {
+    "label": "state: link sent",
+    "props": {
+     "state": "link sent"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/ForgotPassword--state-link-sent.png",
+    "preview": "preview-html/ForgotPassword--state-link-sent.html"
+   }
+  ]
+ },
+ {
+  "id": "ResetPassword",
+  "title": "Reset password",
+  "group": "02-storefront-desktop",
+  "route": "/reset-password?token=…",
+  "designWidth": 1440,
+  "designHeight": 1380,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/ResetPassword.png",
+  "preview": "preview-html/ResetPassword.html",
+  "source": "source-dc/ResetPassword.dc.html",
+  "states": [
+   {
+    "label": "state: link expired",
+    "props": {
+     "state": "link expired"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/ResetPassword--state-link-expired.png",
+    "preview": "preview-html/ResetPassword--state-link-expired.html"
+   }
+  ]
+ },
+ {
+  "id": "About",
+  "title": "Our story",
+  "group": "02-storefront-desktop",
+  "route": "/about",
+  "designWidth": 1440,
+  "designHeight": 4059,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/About.png",
+  "preview": "preview-html/About.html",
+  "source": "source-dc/About.dc.html",
+  "states": []
+ },
+ {
+  "id": "CandleCare",
+  "title": "Candle care guide",
+  "group": "02-storefront-desktop",
+  "route": "/candle-care",
+  "designWidth": 1440,
+  "designHeight": 2236,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/CandleCare.png",
+  "preview": "preview-html/CandleCare.html",
+  "source": "source-dc/CandleCare.dc.html",
+  "states": []
+ },
+ {
+  "id": "FAQ",
+  "title": "FAQ",
+  "group": "02-storefront-desktop",
+  "route": "/faq",
+  "designWidth": 1440,
+  "designHeight": 2401,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/FAQ.png",
+  "preview": "preview-html/FAQ.html",
+  "source": "source-dc/FAQ.dc.html",
+  "states": []
+ },
+ {
+  "id": "Contact",
+  "title": "Contact",
+  "group": "02-storefront-desktop",
+  "route": "/contact",
+  "designWidth": 1440,
+  "designHeight": 1694,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/Contact.png",
+  "preview": "preview-html/Contact.html",
+  "source": "source-dc/Contact.dc.html",
+  "states": [
+   {
+    "label": "state: sent",
+    "props": {
+     "state": "sent"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Contact--state-sent.png",
+    "preview": "preview-html/Contact--state-sent.html"
+   },
+   {
+    "label": "state: failed",
+    "props": {
+     "state": "failed"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Contact--state-failed.png",
+    "preview": "preview-html/Contact--state-failed.html"
+   }
+  ]
+ },
+ {
+  "id": "Policy",
+  "title": "Policy pages",
+  "group": "02-storefront-desktop",
+  "route": "/shipping-policy · /refund-policy · /privacy-policy · /terms",
+  "designWidth": 1440,
+  "designHeight": 1938,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/Policy.png",
+  "preview": "preview-html/Policy.html",
+  "source": "source-dc/Policy.dc.html",
+  "states": [
+   {
+    "label": "policy: Refund & cancellation policy",
+    "props": {
+     "policy": "Refund & cancellation policy"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Policy--policy-refund-and-cancellation-policy.png",
+    "preview": "preview-html/Policy--policy-refund-and-cancellation-policy.html"
+   },
+   {
+    "label": "policy: Privacy policy",
+    "props": {
+     "policy": "Privacy policy"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Policy--policy-privacy-policy.png",
+    "preview": "preview-html/Policy--policy-privacy-policy.html"
+   },
+   {
+    "label": "policy: Terms of service",
+    "props": {
+     "policy": "Terms of service"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/Policy--policy-terms-of-service.png",
+    "preview": "preview-html/Policy--policy-terms-of-service.html"
+   }
+  ]
+ },
+ {
+  "id": "NotFound",
+  "title": "Not found / error",
+  "group": "02-storefront-desktop",
+  "route": "any unknown address, and errors",
+  "designWidth": 1440,
+  "designHeight": 1284,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/02-storefront-desktop/NotFound.png",
+  "preview": "preview-html/NotFound.html",
+  "source": "source-dc/NotFound.dc.html",
+  "states": [
+   {
+    "label": "state: error",
+    "props": {
+     "state": "error"
+    },
+    "screenshot": "screenshots/02-storefront-desktop/states/NotFound--state-error.png",
+    "preview": "preview-html/NotFound--state-error.html"
+   }
+  ]
+ },
+ {
+  "id": "M-Home",
+  "title": "Home · mobile",
+  "group": "03-storefront-mobile",
+  "route": "/",
+  "designWidth": 390,
+  "designHeight": 5848,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-Home.png",
+  "preview": "preview-html/M-Home.html",
+  "source": "source-dc/M-Home.dc.html",
+  "states": []
+ },
+ {
+  "id": "M-Shop",
+  "title": "Shop · Category · Search · mobile",
+  "group": "03-storefront-mobile",
+  "route": "/shop · /shop/:categorySlug · /search?q=",
+  "designWidth": 390,
+  "designHeight": 2362,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-Shop.png",
+  "preview": "preview-html/M-Shop.html",
+  "source": "source-dc/M-Shop.dc.html",
+  "states": [
+   {
+    "label": "mode: category",
+    "props": {
+     "mode": "category"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Shop--mode-category.png",
+    "preview": "preview-html/M-Shop--mode-category.html"
+   },
+   {
+    "label": "mode: search",
+    "props": {
+     "mode": "search"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Shop--mode-search.png",
+    "preview": "preview-html/M-Shop--mode-search.html"
+   },
+   {
+    "label": "mode: no-match",
+    "props": {
+     "mode": "no-match"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Shop--mode-no-match.png",
+    "preview": "preview-html/M-Shop--mode-no-match.html"
+   },
+   {
+    "label": "mode: no-results",
+    "props": {
+     "mode": "no-results"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Shop--mode-no-results.png",
+    "preview": "preview-html/M-Shop--mode-no-results.html"
+   },
+   {
+    "label": "mode: filters open",
+    "props": {
+     "mode": "filters open"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Shop--mode-filters-open.png",
+    "preview": "preview-html/M-Shop--mode-filters-open.html"
+   }
+  ]
+ },
+ {
+  "id": "M-Product",
+  "title": "Product · mobile",
+  "group": "03-storefront-mobile",
+  "route": "/products/:slug",
+  "designWidth": 390,
+  "designHeight": 3341,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-Product.png",
+  "preview": "preview-html/M-Product.html",
+  "source": "source-dc/M-Product.dc.html",
+  "states": [
+   {
+    "label": "state: low stock",
+    "props": {
+     "state": "low stock"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Product--state-low-stock.png",
+    "preview": "preview-html/M-Product--state-low-stock.html"
+   },
+   {
+    "label": "state: sold out",
+    "props": {
+     "state": "sold out"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Product--state-sold-out.png",
+    "preview": "preview-html/M-Product--state-sold-out.html"
+   },
+   {
+    "label": "colour: Ivory",
+    "props": {
+     "colour": "Ivory"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Product--colour-ivory.png",
+    "preview": "preview-html/M-Product--colour-ivory.html"
+   }
+  ]
+ },
+ {
+  "id": "M-MiniCart",
+  "title": "Mini cart · mobile",
+  "group": "03-storefront-mobile",
+  "route": "drawer on every storefront page",
+  "designWidth": 390,
+  "designHeight": 844,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-MiniCart.png",
+  "preview": "preview-html/M-MiniCart.html",
+  "source": "source-dc/M-MiniCart.dc.html",
+  "states": [
+   {
+    "label": "empty: on",
+    "props": {
+     "empty": true
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-MiniCart--empty-on.png",
+    "preview": "preview-html/M-MiniCart--empty-on.html"
+   }
+  ]
+ },
+ {
+  "id": "M-Cart",
+  "title": "Cart · mobile",
+  "group": "03-storefront-mobile",
+  "route": "/cart",
+  "designWidth": 390,
+  "designHeight": 1958,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-Cart.png",
+  "preview": "preview-html/M-Cart.html",
+  "source": "source-dc/M-Cart.dc.html",
+  "states": [
+   {
+    "label": "state: empty",
+    "props": {
+     "state": "empty"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Cart--state-empty.png",
+    "preview": "preview-html/M-Cart--state-empty.html"
+   },
+   {
+    "label": "state: store paused",
+    "props": {
+     "state": "store paused"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Cart--state-store-paused.png",
+    "preview": "preview-html/M-Cart--state-store-paused.html"
+   },
+   {
+    "label": "coupon: none",
+    "props": {
+     "coupon": "none"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Cart--coupon-none.png",
+    "preview": "preview-html/M-Cart--coupon-none.html"
+   },
+   {
+    "label": "coupon: error",
+    "props": {
+     "coupon": "error"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Cart--coupon-error.png",
+    "preview": "preview-html/M-Cart--coupon-error.html"
+   }
+  ]
+ },
+ {
+  "id": "M-Checkout",
+  "title": "Checkout · mobile",
+  "group": "03-storefront-mobile",
+  "route": "/checkout",
+  "designWidth": 390,
+  "designHeight": 2368,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-Checkout.png",
+  "preview": "preview-html/M-Checkout.html",
+  "source": "source-dc/M-Checkout.dc.html",
+  "states": [
+   {
+    "label": "state: opening payment",
+    "props": {
+     "state": "opening payment"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Checkout--state-opening-payment.png",
+    "preview": "preview-html/M-Checkout--state-opening-payment.html"
+   },
+   {
+    "label": "state: payment cancelled",
+    "props": {
+     "state": "payment cancelled"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Checkout--state-payment-cancelled.png",
+    "preview": "preview-html/M-Checkout--state-payment-cancelled.html"
+   },
+   {
+    "label": "state: payment failed",
+    "props": {
+     "state": "payment failed"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Checkout--state-payment-failed.png",
+    "preview": "preview-html/M-Checkout--state-payment-failed.html"
+   },
+   {
+    "label": "state: cart changed",
+    "props": {
+     "state": "cart changed"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Checkout--state-cart-changed.png",
+    "preview": "preview-html/M-Checkout--state-cart-changed.html"
+   },
+   {
+    "label": "state: could not start",
+    "props": {
+     "state": "could not start"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Checkout--state-could-not-start.png",
+    "preview": "preview-html/M-Checkout--state-could-not-start.html"
+   },
+   {
+    "label": "state: store paused",
+    "props": {
+     "state": "store paused"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Checkout--state-store-paused.png",
+    "preview": "preview-html/M-Checkout--state-store-paused.html"
+   }
+  ]
+ },
+ {
+  "id": "M-OrderSuccess",
+  "title": "Order success · mobile",
+  "group": "03-storefront-mobile",
+  "route": "/order/:id/success",
+  "designWidth": 390,
+  "designHeight": 1862,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-OrderSuccess.png",
+  "preview": "preview-html/M-OrderSuccess.html",
+  "source": "source-dc/M-OrderSuccess.dc.html",
+  "states": [
+   {
+    "label": "state: still confirming",
+    "props": {
+     "state": "still confirming"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-OrderSuccess--state-still-confirming.png",
+    "preview": "preview-html/M-OrderSuccess--state-still-confirming.html"
+   },
+   {
+    "label": "state: taking longer",
+    "props": {
+     "state": "taking longer"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-OrderSuccess--state-taking-longer.png",
+    "preview": "preview-html/M-OrderSuccess--state-taking-longer.html"
+   }
+  ]
+ },
+ {
+  "id": "M-Account",
+  "title": "Account · mobile",
+  "group": "03-storefront-mobile",
+  "route": "/account",
+  "designWidth": 390,
+  "designHeight": 2412,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-Account.png",
+  "preview": "preview-html/M-Account.html",
+  "source": "source-dc/M-Account.dc.html",
+  "states": [
+   {
+    "label": "signIn: Google only",
+    "props": {
+     "signIn": "Google only"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Account--signIn-google-only.png",
+    "preview": "preview-html/M-Account--signIn-google-only.html"
+   }
+  ]
+ },
+ {
+  "id": "M-Orders",
+  "title": "My orders · mobile",
+  "group": "03-storefront-mobile",
+  "route": "/account/orders",
+  "designWidth": 390,
+  "designHeight": 1661,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-Orders.png",
+  "preview": "preview-html/M-Orders.html",
+  "source": "source-dc/M-Orders.dc.html",
+  "states": [
+   {
+    "label": "empty: on",
+    "props": {
+     "empty": true
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Orders--empty-on.png",
+    "preview": "preview-html/M-Orders--empty-on.html"
+   }
+  ]
+ },
+ {
+  "id": "M-OrderDetails",
+  "title": "Order details · mobile",
+  "group": "03-storefront-mobile",
+  "route": "/account/orders/:id",
+  "designWidth": 390,
+  "designHeight": 2287,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-OrderDetails.png",
+  "preview": "preview-html/M-OrderDetails.html",
+  "source": "source-dc/M-OrderDetails.dc.html",
+  "states": [
+   {
+    "label": "status: Confirmed",
+    "props": {
+     "status": "Confirmed"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-OrderDetails--status-confirmed.png",
+    "preview": "preview-html/M-OrderDetails--status-confirmed.html"
+   },
+   {
+    "label": "status: Delivered",
+    "props": {
+     "status": "Delivered"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-OrderDetails--status-delivered.png",
+    "preview": "preview-html/M-OrderDetails--status-delivered.html"
+   },
+   {
+    "label": "status: Cancelled",
+    "props": {
+     "status": "Cancelled"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-OrderDetails--status-cancelled.png",
+    "preview": "preview-html/M-OrderDetails--status-cancelled.html"
+   },
+   {
+    "label": "status: Refunded",
+    "props": {
+     "status": "Refunded"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-OrderDetails--status-refunded.png",
+    "preview": "preview-html/M-OrderDetails--status-refunded.html"
+   }
+  ]
+ },
+ {
+  "id": "M-Addresses",
+  "title": "Addresses · mobile",
+  "group": "03-storefront-mobile",
+  "route": "/account/addresses",
+  "designWidth": 390,
+  "designHeight": 2323,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-Addresses.png",
+  "preview": "preview-html/M-Addresses.html",
+  "source": "source-dc/M-Addresses.dc.html",
+  "states": [
+   {
+    "label": "state: empty",
+    "props": {
+     "state": "empty"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Addresses--state-empty.png",
+    "preview": "preview-html/M-Addresses--state-empty.html"
+   },
+   {
+    "label": "state: 5 saved",
+    "props": {
+     "state": "5 saved"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Addresses--state-5-saved.png",
+    "preview": "preview-html/M-Addresses--state-5-saved.html"
+   }
+  ]
+ },
+ {
+  "id": "M-Login",
+  "title": "Log in · mobile",
+  "group": "03-storefront-mobile",
+  "route": "/login",
+  "designWidth": 390,
+  "designHeight": 1620,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-Login.png",
+  "preview": "preview-html/M-Login.html",
+  "source": "source-dc/M-Login.dc.html",
+  "states": [
+   {
+    "label": "message: wrong email or password",
+    "props": {
+     "message": "wrong email or password"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Login--message-wrong-email-or-password.png",
+    "preview": "preview-html/M-Login--message-wrong-email-or-password.html"
+   },
+   {
+    "label": "message: unfinished sign-up",
+    "props": {
+     "message": "unfinished sign-up"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Login--message-unfinished-sign-up.png",
+    "preview": "preview-html/M-Login--message-unfinished-sign-up.html"
+   },
+   {
+    "label": "message: uses Google",
+    "props": {
+     "message": "uses Google"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Login--message-uses-google.png",
+    "preview": "preview-html/M-Login--message-uses-google.html"
+   },
+   {
+    "label": "message: blocked",
+    "props": {
+     "message": "blocked"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Login--message-blocked.png",
+    "preview": "preview-html/M-Login--message-blocked.html"
+   },
+   {
+    "label": "message: too many attempts",
+    "props": {
+     "message": "too many attempts"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Login--message-too-many-attempts.png",
+    "preview": "preview-html/M-Login--message-too-many-attempts.html"
+   },
+   {
+    "label": "fromCheckout: off",
+    "props": {
+     "fromCheckout": false
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Login--fromCheckout-off.png",
+    "preview": "preview-html/M-Login--fromCheckout-off.html"
+   }
+  ]
+ },
+ {
+  "id": "M-Signup",
+  "title": "Sign up · mobile",
+  "group": "03-storefront-mobile",
+  "route": "/signup",
+  "designWidth": 390,
+  "designHeight": 1605,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-Signup.png",
+  "preview": "preview-html/M-Signup.html",
+  "source": "source-dc/M-Signup.dc.html",
+  "states": [
+   {
+    "label": "state: check your email",
+    "props": {
+     "state": "check your email"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Signup--state-check-your-email.png",
+    "preview": "preview-html/M-Signup--state-check-your-email.html"
+   },
+   {
+    "label": "state: account exists",
+    "props": {
+     "state": "account exists"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Signup--state-account-exists.png",
+    "preview": "preview-html/M-Signup--state-account-exists.html"
+   },
+   {
+    "label": "state: uses Google",
+    "props": {
+     "state": "uses Google"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Signup--state-uses-google.png",
+    "preview": "preview-html/M-Signup--state-uses-google.html"
+   },
+   {
+    "label": "state: email failed",
+    "props": {
+     "state": "email failed"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Signup--state-email-failed.png",
+    "preview": "preview-html/M-Signup--state-email-failed.html"
+   }
+  ]
+ },
+ {
+  "id": "M-CompleteSignup",
+  "title": "Complete sign-up · mobile",
+  "group": "03-storefront-mobile",
+  "route": "/complete-signup?token=…",
+  "designWidth": 390,
+  "designHeight": 1543,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-CompleteSignup.png",
+  "preview": "preview-html/M-CompleteSignup.html",
+  "source": "source-dc/M-CompleteSignup.dc.html",
+  "states": [
+   {
+    "label": "state: link expired",
+    "props": {
+     "state": "link expired"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-CompleteSignup--state-link-expired.png",
+    "preview": "preview-html/M-CompleteSignup--state-link-expired.html"
+   }
+  ]
+ },
+ {
+  "id": "M-ForgotPassword",
+  "title": "Forgot password · mobile",
+  "group": "03-storefront-mobile",
+  "route": "/forgot-password",
+  "designWidth": 390,
+  "designHeight": 1429,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-ForgotPassword.png",
+  "preview": "preview-html/M-ForgotPassword.html",
+  "source": "source-dc/M-ForgotPassword.dc.html",
+  "states": [
+   {
+    "label": "state: link sent",
+    "props": {
+     "state": "link sent"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-ForgotPassword--state-link-sent.png",
+    "preview": "preview-html/M-ForgotPassword--state-link-sent.html"
+   }
+  ]
+ },
+ {
+  "id": "M-ResetPassword",
+  "title": "Reset password · mobile",
+  "group": "03-storefront-mobile",
+  "route": "/reset-password?token=…",
+  "designWidth": 390,
+  "designHeight": 1508,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-ResetPassword.png",
+  "preview": "preview-html/M-ResetPassword.html",
+  "source": "source-dc/M-ResetPassword.dc.html",
+  "states": [
+   {
+    "label": "state: link expired",
+    "props": {
+     "state": "link expired"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-ResetPassword--state-link-expired.png",
+    "preview": "preview-html/M-ResetPassword--state-link-expired.html"
+   }
+  ]
+ },
+ {
+  "id": "M-About",
+  "title": "Our story · mobile",
+  "group": "03-storefront-mobile",
+  "route": "/about",
+  "designWidth": 390,
+  "designHeight": 3571,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-About.png",
+  "preview": "preview-html/M-About.html",
+  "source": "source-dc/M-About.dc.html",
+  "states": []
+ },
+ {
+  "id": "M-CandleCare",
+  "title": "Candle care guide · mobile",
+  "group": "03-storefront-mobile",
+  "route": "/candle-care",
+  "designWidth": 390,
+  "designHeight": 2739,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-CandleCare.png",
+  "preview": "preview-html/M-CandleCare.html",
+  "source": "source-dc/M-CandleCare.dc.html",
+  "states": []
+ },
+ {
+  "id": "M-FAQ",
+  "title": "FAQ · mobile",
+  "group": "03-storefront-mobile",
+  "route": "/faq",
+  "designWidth": 390,
+  "designHeight": 2331,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-FAQ.png",
+  "preview": "preview-html/M-FAQ.html",
+  "source": "source-dc/M-FAQ.dc.html",
+  "states": []
+ },
+ {
+  "id": "M-Contact",
+  "title": "Contact · mobile",
+  "group": "03-storefront-mobile",
+  "route": "/contact",
+  "designWidth": 390,
+  "designHeight": 2183,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-Contact.png",
+  "preview": "preview-html/M-Contact.html",
+  "source": "source-dc/M-Contact.dc.html",
+  "states": [
+   {
+    "label": "state: sent",
+    "props": {
+     "state": "sent"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Contact--state-sent.png",
+    "preview": "preview-html/M-Contact--state-sent.html"
+   },
+   {
+    "label": "state: failed",
+    "props": {
+     "state": "failed"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Contact--state-failed.png",
+    "preview": "preview-html/M-Contact--state-failed.html"
+   }
+  ]
+ },
+ {
+  "id": "M-Policy",
+  "title": "Policy pages · mobile",
+  "group": "03-storefront-mobile",
+  "route": "/shipping-policy · /refund-policy · /privacy-policy · /terms",
+  "designWidth": 390,
+  "designHeight": 2055,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-Policy.png",
+  "preview": "preview-html/M-Policy.html",
+  "source": "source-dc/M-Policy.dc.html",
+  "states": [
+   {
+    "label": "policy: Refund & cancellation policy",
+    "props": {
+     "policy": "Refund & cancellation policy"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Policy--policy-refund-and-cancellation-policy.png",
+    "preview": "preview-html/M-Policy--policy-refund-and-cancellation-policy.html"
+   },
+   {
+    "label": "policy: Privacy policy",
+    "props": {
+     "policy": "Privacy policy"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Policy--policy-privacy-policy.png",
+    "preview": "preview-html/M-Policy--policy-privacy-policy.html"
+   },
+   {
+    "label": "policy: Terms of service",
+    "props": {
+     "policy": "Terms of service"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-Policy--policy-terms-of-service.png",
+    "preview": "preview-html/M-Policy--policy-terms-of-service.html"
+   }
+  ]
+ },
+ {
+  "id": "M-NotFound",
+  "title": "Not found / error · mobile",
+  "group": "03-storefront-mobile",
+  "route": "any unknown address, and errors",
+  "designWidth": 390,
+  "designHeight": 1665,
+  "screenshotScale": 2,
+  "screenshot": "screenshots/03-storefront-mobile/M-NotFound.png",
+  "preview": "preview-html/M-NotFound.html",
+  "source": "source-dc/M-NotFound.dc.html",
+  "states": [
+   {
+    "label": "state: error",
+    "props": {
+     "state": "error"
+    },
+    "screenshot": "screenshots/03-storefront-mobile/states/M-NotFound--state-error.png",
+    "preview": "preview-html/M-NotFound--state-error.html"
+   }
+  ]
+ },
+ {
+  "id": "A-Overview",
+  "title": "Overview",
+  "group": "04-admin",
+  "route": "/admin",
+  "designWidth": 1440,
+  "designHeight": 1991,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/04-admin/A-Overview.png",
+  "preview": "preview-html/A-Overview.html",
+  "source": "source-dc/A-Overview.dc.html",
+  "states": []
+ },
+ {
+  "id": "A-Orders",
+  "title": "Orders",
+  "group": "04-admin",
+  "route": "/admin/orders",
+  "designWidth": 1440,
+  "designHeight": 960,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/04-admin/A-Orders.png",
+  "preview": "preview-html/A-Orders.html",
+  "source": "source-dc/A-Orders.dc.html",
+  "states": [
+   {
+    "label": "empty: on",
+    "props": {
+     "empty": true
+    },
+    "screenshot": "screenshots/04-admin/states/A-Orders--empty-on.png",
+    "preview": "preview-html/A-Orders--empty-on.html"
+   }
+  ]
+ },
+ {
+  "id": "A-OrderDetails",
+  "title": "Order details",
+  "group": "04-admin",
+  "route": "/admin/orders/:id",
+  "designWidth": 1440,
+  "designHeight": 1101,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/04-admin/A-OrderDetails.png",
+  "preview": "preview-html/A-OrderDetails.html",
+  "source": "source-dc/A-OrderDetails.dc.html",
+  "states": [
+   {
+    "label": "status: To ship",
+    "props": {
+     "status": "To ship"
+    },
+    "screenshot": "screenshots/04-admin/states/A-OrderDetails--status-to-ship.png",
+    "preview": "preview-html/A-OrderDetails--status-to-ship.html"
+   },
+   {
+    "label": "status: Delivered",
+    "props": {
+     "status": "Delivered"
+    },
+    "screenshot": "screenshots/04-admin/states/A-OrderDetails--status-delivered.png",
+    "preview": "preview-html/A-OrderDetails--status-delivered.html"
+   },
+   {
+    "label": "status: Cancelled",
+    "props": {
+     "status": "Cancelled"
+    },
+    "screenshot": "screenshots/04-admin/states/A-OrderDetails--status-cancelled.png",
+    "preview": "preview-html/A-OrderDetails--status-cancelled.html"
+   },
+   {
+    "label": "status: Refunded",
+    "props": {
+     "status": "Refunded"
+    },
+    "screenshot": "screenshots/04-admin/states/A-OrderDetails--status-refunded.png",
+    "preview": "preview-html/A-OrderDetails--status-refunded.html"
+   },
+   {
+    "label": "status: Unpaid",
+    "props": {
+     "status": "Unpaid"
+    },
+    "screenshot": "screenshots/04-admin/states/A-OrderDetails--status-unpaid.png",
+    "preview": "preview-html/A-OrderDetails--status-unpaid.html"
+   },
+   {
+    "label": "flag: Stock conflict",
+    "props": {
+     "flag": "Stock conflict"
+    },
+    "screenshot": "screenshots/04-admin/states/A-OrderDetails--flag-stock-conflict.png",
+    "preview": "preview-html/A-OrderDetails--flag-stock-conflict.html"
+   },
+   {
+    "label": "flag: Amount mismatch",
+    "props": {
+     "flag": "Amount mismatch"
+    },
+    "screenshot": "screenshots/04-admin/states/A-OrderDetails--flag-amount-mismatch.png",
+    "preview": "preview-html/A-OrderDetails--flag-amount-mismatch.html"
+   },
+   {
+    "label": "flag: Duplicate payment",
+    "props": {
+     "flag": "Duplicate payment"
+    },
+    "screenshot": "screenshots/04-admin/states/A-OrderDetails--flag-duplicate-payment.png",
+    "preview": "preview-html/A-OrderDetails--flag-duplicate-payment.html"
+   },
+   {
+    "label": "dialog: mark as shipped",
+    "props": {
+     "dialog": "mark as shipped"
+    },
+    "screenshot": "screenshots/04-admin/states/A-OrderDetails--dialog-mark-as-shipped.png",
+    "preview": "preview-html/A-OrderDetails--dialog-mark-as-shipped.html"
+   },
+   {
+    "label": "dialog: cancel & refund",
+    "props": {
+     "dialog": "cancel & refund"
+    },
+    "screenshot": "screenshots/04-admin/states/A-OrderDetails--dialog-cancel-and-refund.png",
+    "preview": "preview-html/A-OrderDetails--dialog-cancel-and-refund.html"
+   },
+   {
+    "label": "dialog: refund",
+    "props": {
+     "dialog": "refund"
+    },
+    "screenshot": "screenshots/04-admin/states/A-OrderDetails--dialog-refund.png",
+    "preview": "preview-html/A-OrderDetails--dialog-refund.html"
+   },
+   {
+    "label": "dialog: refund error",
+    "props": {
+     "dialog": "refund error"
+    },
+    "screenshot": "screenshots/04-admin/states/A-OrderDetails--dialog-refund-error.png",
+    "preview": "preview-html/A-OrderDetails--dialog-refund-error.html"
+   }
+  ]
+ },
+ {
+  "id": "A-PackingSlip",
+  "title": "Packing slip (print)",
+  "group": "04-admin",
+  "route": "/admin/orders/:id/packing-slip",
+  "designWidth": 794,
+  "designHeight": 1123,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/04-admin/A-PackingSlip.png",
+  "preview": "preview-html/A-PackingSlip.html",
+  "source": "source-dc/A-PackingSlip.dc.html",
+  "states": []
+ },
+ {
+  "id": "A-Products",
+  "title": "Products",
+  "group": "04-admin",
+  "route": "/admin/products",
+  "designWidth": 1440,
+  "designHeight": 960,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/04-admin/A-Products.png",
+  "preview": "preview-html/A-Products.html",
+  "source": "source-dc/A-Products.dc.html",
+  "states": [
+   {
+    "label": "empty: on",
+    "props": {
+     "empty": true
+    },
+    "screenshot": "screenshots/04-admin/states/A-Products--empty-on.png",
+    "preview": "preview-html/A-Products--empty-on.html"
+   },
+   {
+    "label": "showMenu: on",
+    "props": {
+     "showMenu": true
+    },
+    "screenshot": "screenshots/04-admin/states/A-Products--showMenu-on.png",
+    "preview": "preview-html/A-Products--showMenu-on.html"
+   }
+  ]
+ },
+ {
+  "id": "A-ProductEditor",
+  "title": "Product editor",
+  "group": "04-admin",
+  "route": "/admin/products/new · /admin/products/:id",
+  "designWidth": 1440,
+  "designHeight": 4468,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/04-admin/A-ProductEditor.png",
+  "preview": "preview-html/A-ProductEditor.html",
+  "source": "source-dc/A-ProductEditor.dc.html",
+  "states": [
+   {
+    "label": "unsaved: off",
+    "props": {
+     "unsaved": false
+    },
+    "screenshot": "screenshots/04-admin/states/A-ProductEditor--unsaved-off.png",
+    "preview": "preview-html/A-ProductEditor--unsaved-off.html"
+   }
+  ]
+ },
+ {
+  "id": "A-Categories",
+  "title": "Categories",
+  "group": "04-admin",
+  "route": "/admin/categories",
+  "designWidth": 1440,
+  "designHeight": 966,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/04-admin/A-Categories.png",
+  "preview": "preview-html/A-Categories.html",
+  "source": "source-dc/A-Categories.dc.html",
+  "states": [
+   {
+    "label": "empty: on",
+    "props": {
+     "empty": true
+    },
+    "screenshot": "screenshots/04-admin/states/A-Categories--empty-on.png",
+    "preview": "preview-html/A-Categories--empty-on.html"
+   }
+  ]
+ },
+ {
+  "id": "A-Coupons",
+  "title": "Coupons",
+  "group": "04-admin",
+  "route": "/admin/coupons",
+  "designWidth": 1440,
+  "designHeight": 960,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/04-admin/A-Coupons.png",
+  "preview": "preview-html/A-Coupons.html",
+  "source": "source-dc/A-Coupons.dc.html",
+  "states": [
+   {
+    "label": "empty: on",
+    "props": {
+     "empty": true
+    },
+    "screenshot": "screenshots/04-admin/states/A-Coupons--empty-on.png",
+    "preview": "preview-html/A-Coupons--empty-on.html"
+   }
+  ]
+ },
+ {
+  "id": "A-CouponEditor",
+  "title": "Coupon editor",
+  "group": "04-admin",
+  "route": "/admin/coupons/new · /admin/coupons/:id",
+  "designWidth": 1440,
+  "designHeight": 1185,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/04-admin/A-CouponEditor.png",
+  "preview": "preview-html/A-CouponEditor.html",
+  "source": "source-dc/A-CouponEditor.dc.html",
+  "states": []
+ },
+ {
+  "id": "A-Customers",
+  "title": "Customers",
+  "group": "04-admin",
+  "route": "/admin/customers",
+  "designWidth": 1440,
+  "designHeight": 960,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/04-admin/A-Customers.png",
+  "preview": "preview-html/A-Customers.html",
+  "source": "source-dc/A-Customers.dc.html",
+  "states": [
+   {
+    "label": "empty: on",
+    "props": {
+     "empty": true
+    },
+    "screenshot": "screenshots/04-admin/states/A-Customers--empty-on.png",
+    "preview": "preview-html/A-Customers--empty-on.html"
+   }
+  ]
+ },
+ {
+  "id": "A-CustomerDetails",
+  "title": "Customer details",
+  "group": "04-admin",
+  "route": "/admin/customers/:id",
+  "designWidth": 1440,
+  "designHeight": 960,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/04-admin/A-CustomerDetails.png",
+  "preview": "preview-html/A-CustomerDetails.html",
+  "source": "source-dc/A-CustomerDetails.dc.html",
+  "states": [
+   {
+    "label": "status: Blocked",
+    "props": {
+     "status": "Blocked"
+    },
+    "screenshot": "screenshots/04-admin/states/A-CustomerDetails--status-blocked.png",
+    "preview": "preview-html/A-CustomerDetails--status-blocked.html"
+   },
+   {
+    "label": "confirmBlock: on",
+    "props": {
+     "confirmBlock": true
+    },
+    "screenshot": "screenshots/04-admin/states/A-CustomerDetails--confirmBlock-on.png",
+    "preview": "preview-html/A-CustomerDetails--confirmBlock-on.html"
+   }
+  ]
+ },
+ {
+  "id": "A-Admins",
+  "title": "Admins",
+  "group": "04-admin",
+  "route": "/admin/admins",
+  "designWidth": 1440,
+  "designHeight": 960,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/04-admin/A-Admins.png",
+  "preview": "preview-html/A-Admins.html",
+  "source": "source-dc/A-Admins.dc.html",
+  "states": [
+   {
+    "label": "confirmRemove: on",
+    "props": {
+     "confirmRemove": true
+    },
+    "screenshot": "screenshots/04-admin/states/A-Admins--confirmRemove-on.png",
+    "preview": "preview-html/A-Admins--confirmRemove-on.html"
+   }
+  ]
+ },
+ {
+  "id": "A-Settings",
+  "title": "Settings",
+  "group": "04-admin",
+  "route": "/admin/settings",
+  "designWidth": 1440,
+  "designHeight": 2946,
+  "screenshotScale": 1,
+  "screenshot": "screenshots/04-admin/A-Settings.png",
+  "preview": "preview-html/A-Settings.html",
+  "source": "source-dc/A-Settings.dc.html",
+  "states": []
+ }
+]

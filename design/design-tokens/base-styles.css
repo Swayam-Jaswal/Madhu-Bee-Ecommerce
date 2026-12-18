@@ -1,0 +1,37 @@
+/* The shared classes every storefront page uses (copied from the designs). */
+body{margin:0;background:#FBF7EF}
+a{color:#2B2016}a:hover{color:#8A5A0E}
+.f{font-family:Fraunces,Georgia,serif;font-weight:400;letter-spacing:-.015em}
+.ey{font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8A5A0E}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:999px;background:#2B2016;color:#FBF7EF;font:500 15px Inter,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer;box-sizing:border-box}
+.btn:hover{background:#4A3A28;color:#FBF7EF}
+.btn2{background:transparent;color:#2B2016;box-shadow:inset 0 0 0 1.5px #2B2016}.btn2:hover{background:#F3EBDD;color:#2B2016}
+.btnh{background:#E3B04B;color:#2B2016}.btnh:hover{background:#D19A33;color:#2B2016}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;height:52px;border-radius:999px;border:1px solid #9C8B70;background:#FFFFFF;font:500 15px Inter,system-ui,sans-serif;color:#2B2016;cursor:pointer;width:100%}
+.in{height:52px;border:1px solid #9C8B70;border-radius:10px;background:#FFFDF8;padding:0 14px;font:400 15px Inter,system-ui,sans-serif;color:#2B2016;box-sizing:border-box;width:100%}
+.fd{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:500}
+.err{font-weight:500;color:#A3361F;font-size:13px}
+.lk{color:#8A5A0E;text-decoration:underline;text-underline-offset:4px;font-weight:500}
+.card{display:flex;flex-direction:column;gap:18px;padding:28px;border-radius:16px;background:#FFFDF8;box-shadow:inset 0 0 0 1px #E4D9C6}
+.lab{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#6E5F4E}
+.row{display:flex;justify-content:space-between;gap:16px;font-size:15px}
+.qb{width:40px;height:40px;border:0;background:transparent;border-radius:50%;color:#2B2016;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.nv{display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;border-radius:10px;text-decoration:none;font-size:15px;color:#2B2016}
+details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(180deg)}
+
+/* Phone pages also hide the scrollbar of sideways-scrolling chip rows. */
+[style*="overflow-x: auto"]{scrollbar-width:none}[style*="overflow-x: auto"]::-webkit-scrollbar{display:none}
+
+/* Admin pages add these on top of the storefront classes. */
+.in{height:44px;font-size:14px}
+.sb{height:40px;padding:0 16px;font-size:14px}
+.pn{background:#FFFDF8;border-radius:14px;box-shadow:inset 0 0 0 1px #E4D9C6;padding:24px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;min-width:0}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6E5F4E;padding:12px 14px;border-bottom:1px solid #E4D9C6;white-space:nowrap}
+.t td{padding:13px 14px;border-bottom:1px solid #EFE6D6;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+.t code,.t .nw{white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.tab{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:500;text-decoration:none;color:#2B2016;white-space:nowrap}
+.tl{height:36px;padding:0 4px;border:0;background:transparent;font:500 13px Inter,system-ui,sans-serif;color:#2B2016;text-decoration:underline;text-underline-offset:3px;cursor:pointer}

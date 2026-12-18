@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini cart (mobile)</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBF7EF}
+a{color:#2B2016}a:hover{color:#8A5A0E}
+.f{font-family:Fraunces,Georgia,serif;font-weight:400;letter-spacing:-.015em}
+.ey{font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8A5A0E}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:999px;background:#2B2016;color:#FBF7EF;font:500 15px Inter,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer;box-sizing:border-box}
+.btn:hover{background:#4A3A28;color:#FBF7EF}
+.btn2{background:transparent;color:#2B2016;box-shadow:inset 0 0 0 1.5px #2B2016}.btn2:hover{background:#F3EBDD;color:#2B2016}
+.btnh{background:#E3B04B;color:#2B2016}.btnh:hover{background:#D19A33;color:#2B2016}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;height:52px;border-radius:999px;border:1px solid #9C8B70;background:#FFFFFF;font:500 15px Inter,system-ui,sans-serif;color:#2B2016;cursor:pointer;width:100%}
+.in{height:52px;border:1px solid #9C8B70;border-radius:10px;background:#FFFDF8;padding:0 14px;font:400 15px Inter,system-ui,sans-serif;color:#2B2016;box-sizing:border-box;width:100%}
+.fd{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:500}
+.err{font-weight:500;color:#A3361F;font-size:13px}
+.lk{color:#8A5A0E;text-decoration:underline;text-underline-offset:4px;font-weight:500}
+.card{display:flex;flex-direction:column;gap:18px;padding:28px;border-radius:16px;background:#FFFDF8;box-shadow:inset 0 0 0 1px #E4D9C6}
+.lab{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#6E5F4E}
+.row{display:flex;justify-content:space-between;gap:16px;font-size:15px}
+.qb{width:40px;height:40px;border:0;background:transparent;border-radius:50%;color:#2B2016;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.nv{display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;border-radius:10px;text-decoration:none;font-size:15px;color:#2B2016}
+details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(180deg)}
+[style*="overflow-x: auto"]{scrollbar-width:none}[style*="overflow-x: auto"]::-webkit-scrollbar{display:none}
+body{margin:0}
+</style>
+</head>
+<body>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FBF7EF; font-family: Inter, system-ui, sans-serif; color: #2B2016">
+  
+  
+
+<header style="width: 100%; background: #FBF7EF; font-family: Inter, system-ui, sans-serif; color: #2B2016; border-bottom: 1px solid #E4D9C6">
+  <div style="background: #2B2016; color: #F3EBDD; font-size: 12px; display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; text-align: center">
+    <span>Free shipping on orders above ₹999</span>
+  </div>
+  <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 64px; padding: 0 8px">
+    <div style="display: flex; align-items: center">
+      <button type="button" aria-label="Open menu" style="width: 44px; height: 44px; border: 0; background: transparent; color: #2B2016; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"></path></svg></button>
+      <button type="button" aria-label="Search" style="width: 44px; height: 44px; border: 0; background: transparent; color: #2B2016; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button>
+    </div>
+    <a href="M-Home.html" aria-label="Madhu-Bee home" style="display: flex; text-decoration: none">
+      
+
+<div style="display: inline-flex; flex-direction: row; align-items: center; gap: 7px; font-family: Inter, system-ui, sans-serif; color: #2B2016">
+  <svg viewBox="0 0 48 54" role="img" aria-label="Madhu-Bee mark" style="flex: none; display: block; width: 28px; height: 32px">
+    <defs><clippath id="mbCut"><rect x="0" y="0" width="48" height="30.2"></rect><rect x="0" y="32.8" width="48" height="3.4"></rect><rect x="0" y="38.8" width="48" height="20"></rect></clippath></defs>
+    <path d="M24 2.5L44.5 14.25V39.75L24 51.5L3.5 39.75V14.25Z" fill="none" stroke="#D19A33" stroke-width="3" stroke-linejoin="round"></path>
+    <ellipse cx="14" cy="21" rx="6" ry="3.4" transform="rotate(-28 14 21)" fill="#D19A33" fill-opacity=".35" stroke="#D19A33" stroke-width="1.8"></ellipse>
+    <ellipse cx="34" cy="21" rx="6" ry="3.4" transform="rotate(28 34 21)" fill="#D19A33" fill-opacity=".35" stroke="#D19A33" stroke-width="1.8"></ellipse>
+    <path d="M24 11C27.5 16.5 33.5 23 33.5 32.5C33.5 39.5 29 45 24 45C19 45 14.5 39.5 14.5 32.5C14.5 23 20.5 16.5 24 11Z" fill="#2B2016" clip-path="url(#mbCut)"></path>
+  </svg>
+  
+    <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 5px">
+      <span style="font-family: Fraunces, Georgia, serif; font-size: 22px; line-height: 1; font-weight: 500; letter-spacing: -0.015em; white-space: nowrap; display: flex; align-items: center">Madhu<svg viewBox="0 0 10 11" aria-hidden="true" style="width: 0.3em; height: 0.33em; margin: 0.12em 0.07em 0"><path d="M5 .5L9.5 3v5L5 10.5.5 8V3z" fill="#D19A33"></path></svg>Bee</span>
+      
+    </div>
+  
+</div>
+
+    </a>
+    <div style="display: flex; align-items: center; justify-content: flex-end">
+      <a href="M-Login.html" aria-label="Log in" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #2B2016"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg></a>
+      <a href="M-Cart.html" aria-label="Cart, 2 items" style="position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #2B2016">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
+        
+          <span style="position: absolute; top: 3px; right: 1px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: #E3B04B; color: #2B2016; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">2</span>
+        
+      </a>
+    </div>
+  </div>
+</header>
+
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(43,32,22,.5)"></div>
+  <aside role="dialog" aria-modal="true" aria-labelledby="mc-title" style="position: absolute; left: 0; right: 0; bottom: 0; top: 72px; background: #FBF7EF; border-radius: 20px 20px 0 0; display: flex; flex-direction: column; overflow: hidden">
+    <span aria-hidden="true" style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: #E4D9C6; margin-top: 10px"></span>
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 20px 14px">
+      <h2 id="mc-title" class="f" style="margin: 0; font-size: 26px">Your cart <span style="font-family: Inter, system-ui, sans-serif; font-size: 14px; color: #6E5F4E">(0)</span></h2>
+      <button type="button" aria-label="Close cart" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #F3EBDD; color: #2B2016; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    </div>
+    
+      <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 32px; text-align: center">
+        <svg viewBox="0 0 48 54" width="64" height="72" aria-hidden="true"><path d="M24 2.5L44.5 14.25V39.75L24 51.5L3.5 39.75V14.25Z" fill="#F3EBDD" stroke="#D19A33" stroke-width="2" stroke-linejoin="round"></path><path d="M16 22h16l-1.2 15H17.2z M20 22v-2a4 4 0 0 1 8 0v2" fill="none" stroke="#8A5A0E" stroke-width="1.8" stroke-linejoin="round"></path></svg>
+        <p class="f" style="margin: 0; font-size: 24px">Your cart is empty</p>
+        <a class="btn" href="M-Shop.html" style="width: 100%">Shop candles</a>
+      </div>
+    
+    
+  </aside>
+  
+</div>
+</body>
+</html>

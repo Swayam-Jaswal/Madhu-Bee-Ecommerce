@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Header</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<header style="width: 100%; background: #FBF7EF; font-family: Inter, system-ui, sans-serif; color: #2B2016">
+  <div style="background: #2B2016; color: #F3EBDD; font-size: 13px; display: flex; justify-content: center; align-items: center; gap: 10px; min-height: 40px; padding: 0 16px; flex-wrap: wrap">
+    <span>Free shipping on orders above ₹999</span>
+    <span aria-hidden="true" style="color: #C9B89D">·</span>
+    <a href="Shop.dc.html" style="color: #E3B04B; text-underline-offset: 3px">Shop candles</a>
+  </div>
+  <div style="max-width: 1280px; margin: 0 auto; padding: 0 40px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; height: 100px">
+    <form role="search" style="margin: 0">
+      <label style="display: flex; align-items: center; gap: 10px; height: 44px; width: 100%; max-width: 300px; padding: 0 18px; border: 1px solid #9C8B70; border-radius: 999px; background: #FFFDF8; box-sizing: border-box; color: #6E5F4E">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search</span>
+        <input type="search" placeholder="Search candles" style="border: 0; background: transparent; font: 400 15px Inter, system-ui, sans-serif; color: #2B2016; flex: 1; min-width: 0; outline: none">
+      </label>
+    </form>
+    <a href="Home.dc.html" aria-label="Madhu-Bee home" style="text-decoration: none; display: flex">
+      <dc-import name="Logo" size="{{ 30 }}" hint-size="230px,44px"></dc-import>
+    </a>
+    <div style="display: flex; justify-content: flex-end; align-items: center; gap: 6px">
+      <sc-if value="{{loggedIn}}" hint-placeholder-val="{{ false }}">
+        <a href="Account.dc.html" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px 0 6px; border-radius: 999px; text-decoration: none; color: #2B2016; font-size: 14px; font-weight: 500">
+          <span style="width: 32px; height: 32px; border-radius: 50%; background: #E3B04B; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px">A</span>
+          Ananya
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </a>
+      </sc-if>
+      <sc-if value="{{loggedOut}}" hint-placeholder-val="{{ true }}">
+        <a href="Login.dc.html" style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; text-decoration: none; color: #2B2016; font-size: 14px; font-weight: 500">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+          Log in
+        </a>
+      </sc-if>
+      <a href="Cart.dc.html" aria-label="Cart, {{cart}} items" style="position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #2B2016">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <sc-if value="{{hasCart}}" hint-placeholder-val="{{ true }}">
+          <span style="position: absolute; top: 2px; right: 0; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #E3B04B; color: #2B2016; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{cart}}</span>
+        </sc-if>
+      </a>
+    </div>
+  </div>
+  <nav aria-label="Main" style="border-top: 1px solid #E4D9C6; border-bottom: 1px solid #E4D9C6">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 0 40px; box-sizing: border-box; display: flex; justify-content: center; gap: 4px 36px; flex-wrap: wrap">
+      <sc-for list="{{nav}}" as="n" hint-placeholder-count="8">
+        <a href="{{n.href}}" style="height: 52px; display: flex; align-items: center; font-size: 14px; font-weight: 500; text-decoration: none; color: #2B2016; box-shadow: {{n.line}}">{{n.label}}</a>
+      </sc-for>
+    </div>
+  </nav>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"loggedIn":{"editor":"boolean","default":false},"cart":{"editor":"int","default":2,"min":0,"max":99},"active":{"editor":"enum","options":["","shop","pillar","jar","tealight","taper","gift","about","care"],"default":""},"$preview":{"width":1440,"height":190}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? '';
+    const items = [
+      ['shop', 'Shop', 'Shop.dc.html'], ['pillar', 'Pillar candles', 'Shop.dc.html'], ['jar', 'Jar candles', 'Shop.dc.html'],
+      ['tealight', 'Tealights', 'Shop.dc.html'], ['taper', 'Tapers', 'Shop.dc.html'], ['gift', 'Gift sets', 'Shop.dc.html'],
+      ['about', 'Our story', 'About.dc.html'], ['care', 'Candle care', 'CandleCare.dc.html']
+    ];
+    const cart = Number(this.props.cart ?? 2);
+    const loggedIn = !!this.props.loggedIn;
+    return {
+      nav: items.map(([k, label, href]) => ({ label, href, line: k === active ? 'inset 0 -2px 0 #E3B04B' : 'none' })),
+      cart, hasCart: cart > 0, loggedIn, loggedOut: !loggedIn
+    };
+  }
+}
+</script>
+</body>
+</html>

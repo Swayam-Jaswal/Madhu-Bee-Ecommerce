@@ -1,0 +1,17 @@
+<svg width="400" height="500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <ellipse cx="200" cy="440" rx="112" ry="13" fill="#5A3A10" fill-opacity=".13"/>
+      <rect x="133" y="252" width="134" height="180" rx="14" fill="#F3EBDD"/>
+      <rect x="230" y="252" width="37" height="180" rx="10" fill="#D3C3A6" fill-opacity=".45"/>
+      <ellipse cx="200" cy="252" rx="67" ry="10" fill="#F8F1E5"/>
+      <ellipse cx="200" cy="253" rx="46" ry="6" fill="#E6D8BF"/>
+      <g transform="translate(200 246) scale(.9)">
+        <g opacity="1"><circle cx="0" cy="-30" r="92" fill="#FFD27A" fill-opacity=".14"/><circle cx="0" cy="-30" r="52" fill="#FFD27A" fill-opacity=".22"/><path d="M0 -58C8 -44 14 -32 12 -18C10 -6 -10 -6 -12 -18C-14 -32 -8 -44 0 -58Z" fill="#F5A83C"/><path d="M0 -36C4 -29 6 -23 5 -17C4 -12 -4 -12 -5 -17C-6 -23 -4 -29 0 -36Z" fill="#FFF1C9"/></g>
+        <path d="M0 -6Q2.5 2 0 12" stroke="#3B2A1A" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </g>
+      <rect x="124" y="172" width="152" height="266" rx="20" fill="#FFFFFF" fill-opacity=".22" stroke="#7A5A30" stroke-opacity=".38" stroke-width="2"/>
+      <ellipse cx="200" cy="173" rx="76" ry="11" fill="none" stroke="#7A5A30" stroke-opacity=".38" stroke-width="2"/>
+      <rect x="138" y="196" width="9" height="218" rx="4.5" fill="#FFFFFF" fill-opacity=".5"/>
+      <rect x="152" y="318" width="96" height="70" rx="4" fill="#2B2016"/>
+      <path d="M200 330L207 334V342L200 346L193 342V334Z" fill="none" stroke="#E3B04B" stroke-width="1.6"/>
+      <text x="200" y="370" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" letter-spacing="2" fill="#E3B04B">MADHU-BEE</text>
+    </svg>

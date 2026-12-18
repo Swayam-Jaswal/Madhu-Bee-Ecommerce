@@ -1,0 +1,827 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-18T15:05:00Z"
+ },
+ "title": "Madhu-Bee website",
+ "launch": {
+  "view": "canvas",
+  "page": "brand"
+ },
+ "pages": [
+  {
+   "id": "brand",
+   "name": "Brand & logo"
+  },
+  {
+   "id": "desktop",
+   "name": "Storefront · Desktop"
+  },
+  {
+   "id": "mobile",
+   "name": "Storefront · Mobile"
+  },
+  {
+   "id": "admin",
+   "name": "Admin"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1400,
+   "title": "Brand board & logo",
+   "page": "brand"
+  },
+  "Logo.dc.html": {
+   "x": 0,
+   "y": 1800,
+   "w": 560,
+   "h": 260,
+   "title": "Logo",
+   "page": "brand"
+  },
+  "Candle.dc.html": {
+   "x": 640,
+   "y": 1800,
+   "w": 400,
+   "h": 500,
+   "title": "Candle illustration",
+   "page": "brand"
+  },
+  "ProductCard.dc.html": {
+   "x": 1120,
+   "y": 1800,
+   "w": 300,
+   "h": 500,
+   "title": "Product card",
+   "page": "brand"
+  },
+  "HeaderM.dc.html": {
+   "x": 1500,
+   "y": 1800,
+   "w": 390,
+   "h": 100,
+   "title": "Header · mobile",
+   "page": "brand"
+  },
+  "FooterM.dc.html": {
+   "x": 1970,
+   "y": 1800,
+   "w": 390,
+   "h": 752,
+   "title": "Footer · mobile",
+   "page": "brand"
+  },
+  "AdminNav.dc.html": {
+   "x": 2440,
+   "y": 1800,
+   "w": 248,
+   "h": 960,
+   "title": "Admin menu",
+   "page": "brand"
+  },
+  "Header.dc.html": {
+   "x": 0,
+   "y": 2920,
+   "w": 1440,
+   "h": 190,
+   "title": "Header · desktop",
+   "page": "brand"
+  },
+  "Footer.dc.html": {
+   "x": 0,
+   "y": 3230,
+   "w": 1440,
+   "h": 385,
+   "title": "Footer · desktop",
+   "page": "brand"
+  },
+  "Home.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 5058,
+   "title": "Home",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Shop.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 2123,
+   "title": "Shop · Category · Search",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Product.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 3087,
+   "title": "Product",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "MiniCart.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Mini cart",
+   "page": "desktop",
+   "is_interactive": true
+  },
+  "Cart.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 1447,
+   "title": "Cart",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Checkout.dc.html": {
+   "x": 7600,
+   "y": 0,
+   "w": 1440,
+   "h": 1868,
+   "title": "Checkout",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OrderSuccess.dc.html": {
+   "x": 9120,
+   "y": 0,
+   "w": 1440,
+   "h": 1433,
+   "title": "Order success",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Account.dc.html": {
+   "x": 0,
+   "y": 5458,
+   "w": 1440,
+   "h": 2003,
+   "title": "Account",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Orders.dc.html": {
+   "x": 1520,
+   "y": 5458,
+   "w": 1440,
+   "h": 1303,
+   "title": "My orders",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "OrderDetails.dc.html": {
+   "x": 3040,
+   "y": 5458,
+   "w": 1440,
+   "h": 1812,
+   "title": "Order details",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Addresses.dc.html": {
+   "x": 4560,
+   "y": 5458,
+   "w": 1440,
+   "h": 1706,
+   "title": "Addresses",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Login.dc.html": {
+   "x": 0,
+   "y": 7861,
+   "w": 1440,
+   "h": 1380,
+   "title": "Log in",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Signup.dc.html": {
+   "x": 1520,
+   "y": 7861,
+   "w": 1440,
+   "h": 1380,
+   "title": "Sign up",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "CompleteSignup.dc.html": {
+   "x": 3040,
+   "y": 7861,
+   "w": 1440,
+   "h": 1380,
+   "title": "Complete sign-up",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "ForgotPassword.dc.html": {
+   "x": 4560,
+   "y": 7861,
+   "w": 1440,
+   "h": 1380,
+   "title": "Forgot password",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "ResetPassword.dc.html": {
+   "x": 6080,
+   "y": 7861,
+   "w": 1440,
+   "h": 1380,
+   "title": "Reset password",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "About.dc.html": {
+   "x": 0,
+   "y": 9641,
+   "w": 1440,
+   "h": 4059,
+   "title": "Our story",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "CandleCare.dc.html": {
+   "x": 1520,
+   "y": 9641,
+   "w": 1440,
+   "h": 2236,
+   "title": "Candle care guide",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "FAQ.dc.html": {
+   "x": 3040,
+   "y": 9641,
+   "w": 1440,
+   "h": 2401,
+   "title": "FAQ",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Contact.dc.html": {
+   "x": 4560,
+   "y": 9641,
+   "w": 1440,
+   "h": 1694,
+   "title": "Contact",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Policy.dc.html": {
+   "x": 6080,
+   "y": 9641,
+   "w": 1440,
+   "h": 1938,
+   "title": "Policy pages",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "NotFound.dc.html": {
+   "x": 7600,
+   "y": 9641,
+   "w": 1440,
+   "h": 1284,
+   "title": "Not found / error",
+   "page": "desktop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "M-Home.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 5850,
+   "title": "Home · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "M-Shop.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 2364,
+   "title": "Shop · Category · Search · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "M-Product.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 3344,
+   "title": "Product · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "M-MiniCart.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Mini cart · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "M-Cart.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 1961,
+   "title": "Cart · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "M-Checkout.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 2370,
+   "title": "Checkout · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "M-OrderSuccess.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 1865,
+   "title": "Order success · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "M-Account.dc.html": {
+   "x": 0,
+   "y": 6250,
+   "w": 390,
+   "h": 2415,
+   "title": "Account · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "M-Orders.dc.html": {
+   "x": 470,
+   "y": 6250,
+   "w": 390,
+   "h": 1664,
+   "title": "My orders · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "M-OrderDetails.dc.html": {
+   "x": 940,
+   "y": 6250,
+   "w": 390,
+   "h": 2289,
+   "title": "Order details · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "M-Addresses.dc.html": {
+   "x": 1410,
+   "y": 6250,
+   "w": 390,
+   "h": 2325,
+   "title": "Addresses · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "M-Login.dc.html": {
+   "x": 0,
+   "y": 9065,
+   "w": 390,
+   "h": 1622,
+   "title": "Log in · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "M-Signup.dc.html": {
+   "x": 470,
+   "y": 9065,
+   "w": 390,
+   "h": 1607,
+   "title": "Sign up · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "M-CompleteSignup.dc.html": {
+   "x": 940,
+   "y": 9065,
+   "w": 390,
+   "h": 1546,
+   "title": "Complete sign-up · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "M-ForgotPassword.dc.html": {
+   "x": 1410,
+   "y": 9065,
+   "w": 390,
+   "h": 1432,
+   "title": "Forgot password · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "M-ResetPassword.dc.html": {
+   "x": 1880,
+   "y": 9065,
+   "w": 390,
+   "h": 1510,
+   "title": "Reset password · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "M-About.dc.html": {
+   "x": 0,
+   "y": 11087,
+   "w": 390,
+   "h": 3574,
+   "title": "Our story · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "M-CandleCare.dc.html": {
+   "x": 470,
+   "y": 11087,
+   "w": 390,
+   "h": 2741,
+   "title": "Candle care guide · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "M-FAQ.dc.html": {
+   "x": 940,
+   "y": 11087,
+   "w": 390,
+   "h": 2334,
+   "title": "FAQ · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "M-Contact.dc.html": {
+   "x": 1410,
+   "y": 11087,
+   "w": 390,
+   "h": 2185,
+   "title": "Contact · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "M-Policy.dc.html": {
+   "x": 1880,
+   "y": 11087,
+   "w": 390,
+   "h": 2057,
+   "title": "Policy pages · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "M-NotFound.dc.html": {
+   "x": 2350,
+   "y": 11087,
+   "w": 390,
+   "h": 1668,
+   "title": "Not found / error · mobile",
+   "page": "mobile",
+   "is_interactive": true
+  },
+  "A-Overview.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2042,
+   "title": "Overview",
+   "page": "admin",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "A-Orders.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 960,
+   "title": "Orders",
+   "page": "admin",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "A-OrderDetails.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1088,
+   "title": "Order details",
+   "page": "admin",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "A-PackingSlip.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 794,
+   "h": 1123,
+   "title": "Packing slip (print)",
+   "page": "admin",
+   "is_interactive": true,
+   "paper": "a4",
+   "print": "flow"
+  },
+  "A-Products.dc.html": {
+   "x": 0,
+   "y": 2442,
+   "w": 1440,
+   "h": 960,
+   "title": "Products",
+   "page": "admin",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "A-ProductEditor.dc.html": {
+   "x": 1520,
+   "y": 2442,
+   "w": 1440,
+   "h": 4483,
+   "title": "Product editor",
+   "page": "admin",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "A-Categories.dc.html": {
+   "x": 3040,
+   "y": 2442,
+   "w": 1440,
+   "h": 966,
+   "title": "Categories",
+   "page": "admin",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "A-Coupons.dc.html": {
+   "x": 0,
+   "y": 7325,
+   "w": 1440,
+   "h": 960,
+   "title": "Coupons",
+   "page": "admin",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "A-CouponEditor.dc.html": {
+   "x": 1520,
+   "y": 7325,
+   "w": 1440,
+   "h": 1185,
+   "title": "Coupon editor",
+   "page": "admin",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "A-Customers.dc.html": {
+   "x": 3040,
+   "y": 7325,
+   "w": 1440,
+   "h": 960,
+   "title": "Customers",
+   "page": "admin",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "A-CustomerDetails.dc.html": {
+   "x": 4560,
+   "y": 7325,
+   "w": 1440,
+   "h": 960,
+   "title": "Customer details",
+   "page": "admin",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "A-Admins.dc.html": {
+   "x": 0,
+   "y": 8910,
+   "w": 1440,
+   "h": 960,
+   "title": "Admins",
+   "page": "admin",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "A-Settings.dc.html": {
+   "x": 1520,
+   "y": 8910,
+   "w": 1440,
+   "h": 2946,
+   "title": "Settings",
+   "page": "admin",
+   "is_interactive": true,
+   "expand": "fill"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Logo.dc.html",
+  "Candle.dc.html",
+  "ProductCard.dc.html",
+  "HeaderM.dc.html",
+  "FooterM.dc.html",
+  "AdminNav.dc.html",
+  "Header.dc.html",
+  "Footer.dc.html",
+  "Home.dc.html",
+  "Shop.dc.html",
+  "Product.dc.html",
+  "MiniCart.dc.html",
+  "Cart.dc.html",
+  "Checkout.dc.html",
+  "OrderSuccess.dc.html",
+  "Account.dc.html",
+  "Orders.dc.html",
+  "OrderDetails.dc.html",
+  "Addresses.dc.html",
+  "Login.dc.html",
+  "Signup.dc.html",
+  "CompleteSignup.dc.html",
+  "ForgotPassword.dc.html",
+  "ResetPassword.dc.html",
+  "About.dc.html",
+  "CandleCare.dc.html",
+  "FAQ.dc.html",
+  "Contact.dc.html",
+  "Policy.dc.html",
+  "NotFound.dc.html",
+  "M-Home.dc.html",
+  "M-Shop.dc.html",
+  "M-Product.dc.html",
+  "M-MiniCart.dc.html",
+  "M-Cart.dc.html",
+  "M-Checkout.dc.html",
+  "M-OrderSuccess.dc.html",
+  "M-Account.dc.html",
+  "M-Orders.dc.html",
+  "M-OrderDetails.dc.html",
+  "M-Addresses.dc.html",
+  "M-Login.dc.html",
+  "M-Signup.dc.html",
+  "M-CompleteSignup.dc.html",
+  "M-ForgotPassword.dc.html",
+  "M-ResetPassword.dc.html",
+  "M-About.dc.html",
+  "M-CandleCare.dc.html",
+  "M-FAQ.dc.html",
+  "M-Contact.dc.html",
+  "M-Policy.dc.html",
+  "M-NotFound.dc.html",
+  "A-Overview.dc.html",
+  "A-Orders.dc.html",
+  "A-OrderDetails.dc.html",
+  "A-PackingSlip.dc.html",
+  "A-Products.dc.html",
+  "A-ProductEditor.dc.html",
+  "A-Categories.dc.html",
+  "A-Coupons.dc.html",
+  "A-CouponEditor.dc.html",
+  "A-Customers.dc.html",
+  "A-CustomerDetails.dc.html",
+  "A-Admins.dc.html",
+  "A-Settings.dc.html"
+ ],
+ "notes": {
+  "t_comp": {
+   "x": 0,
+   "y": 1520,
+   "text": "Shared components",
+   "kind": "title1",
+   "maxW": 2700,
+   "page": "brand"
+  },
+  "t_desktop_0": {
+   "x": 0,
+   "y": -280,
+   "text": "Shop & buy",
+   "kind": "title1",
+   "maxW": 10560,
+   "page": "desktop"
+  },
+  "t_desktop_1": {
+   "x": 0,
+   "y": 5178,
+   "text": "Your account",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "desktop"
+  },
+  "t_desktop_2": {
+   "x": 0,
+   "y": 7581,
+   "text": "Sign up & log in",
+   "kind": "title1",
+   "maxW": 7520,
+   "page": "desktop"
+  },
+  "t_desktop_3": {
+   "x": 0,
+   "y": 9361,
+   "text": "Story, help & policies",
+   "kind": "title1",
+   "maxW": 9040,
+   "page": "desktop"
+  },
+  "t_mobile_0": {
+   "x": 0,
+   "y": -280,
+   "text": "Shop & buy",
+   "kind": "title1",
+   "maxW": 3210,
+   "page": "mobile"
+  },
+  "t_mobile_1": {
+   "x": 0,
+   "y": 5970,
+   "text": "Your account",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "mobile"
+  },
+  "t_mobile_2": {
+   "x": 0,
+   "y": 8785,
+   "text": "Sign up & log in",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "mobile"
+  },
+  "t_mobile_3": {
+   "x": 0,
+   "y": 10807,
+   "text": "Story, help & policies",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "mobile"
+  },
+  "t_admin_0": {
+   "x": 0,
+   "y": -280,
+   "text": "Daily work",
+   "kind": "title1",
+   "maxW": 5354,
+   "page": "admin"
+  },
+  "t_admin_1": {
+   "x": 0,
+   "y": 2162,
+   "text": "Catalogue",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "admin"
+  },
+  "t_admin_2": {
+   "x": 0,
+   "y": 7045,
+   "text": "Coupons & customers",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "admin"
+  },
+  "t_admin_3": {
+   "x": 0,
+   "y": 8630,
+   "text": "Team & settings",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "admin"
+  }
+ },
+ "designSystems": []
+}

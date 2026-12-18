@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Classic Honeycomb Pillar — Madhu-Bee</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBF7EF}
+a{color:#2B2016}a:hover{color:#8A5A0E}
+.f{font-family:Fraunces,Georgia,serif;font-weight:400;letter-spacing:-.015em}
+.ey{font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8A5A0E}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 30px;border-radius:999px;background:#2B2016;color:#FBF7EF;font:500 16px Inter,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer;box-sizing:border-box}
+.btn:hover{background:#4A3A28;color:#FBF7EF}
+.btnh{background:#E3B04B;color:#2B2016}.btnh:hover{background:#D19A33;color:#2B2016}
+.btn:disabled{background:#E4D9C6;color:#6E5F4E;cursor:not-allowed}
+.lk{color:#8A5A0E;text-decoration:underline;text-underline-offset:4px}
+details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(180deg)}
+.dt{display:grid;grid-template-columns:180px 1fr;gap:12px 24px;font-size:15px;margin:0}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #FBF7EF; font-family: Inter, system-ui, sans-serif; color: #2B2016">
+  <dc-import name="Header" active="pillar" hint-size="100%,193px"></dc-import>
+  <main style="max-width: 1280px; width: 100%; margin: 0 auto; padding: 28px 40px 104px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+    <nav aria-label="Breadcrumb" style="font-size: 13px; color: #6E5F4E; display: flex; gap: 8px; flex-wrap: wrap">
+      <a href="Home.dc.html" style="color: #6E5F4E">Home</a><span aria-hidden="true">/</span><a href="Shop.dc.html" style="color: #6E5F4E">Pillar candles</a><span aria-hidden="true">/</span><span aria-current="page" style="color: #2B2016">Classic Honeycomb Pillar</span>
+    </nav>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 48px 64px; align-items: flex-start">
+      <div style="flex: 1 1 560px; min-width: 0; display: flex; gap: 16px; align-items: flex-start">
+        <div role="list" aria-label="Product photos" style="display: flex; flex-direction: column; gap: 12px; flex: none; width: 88px">
+          <sc-for list="{{thumbs}}" as="t" hint-placeholder-count="4">
+            <button type="button" role="listitem" aria-label="{{t.label}}" style="padding: 0; border: 0; background: transparent; border-radius: 8px; overflow: hidden; cursor: pointer; box-shadow: {{t.ring}}">
+              <dc-import name="Candle" kind="pillar" tone="{{t.tone}}" lit="{{t.lit}}" hint-size="88px,110px"></dc-import>
+            </button>
+          </sc-for>
+        </div>
+        <div style="flex: 1; min-width: 0; position: relative; border-radius: 14px; overflow: hidden">
+          <dc-import name="Candle" kind="pillar" tone="{{tone}}" hint-size="100%,700px"></dc-import>
+          <button type="button" aria-label="Open photo full size" style="position: absolute; right: 16px; bottom: 16px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #FBF7EF; color: #2B2016; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 14px rgba(43,32,22,.12)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>
+          <span style="position: absolute; left: 16px; bottom: 16px; font-size: 12px; font-weight: 500; background: #FBF7EF; padding: 6px 10px; border-radius: 999px">1 / 4</span>
+        </div>
+      </div>
+
+      <div style="flex: 1 1 420px; min-width: 0; max-width: 520px; display: flex; flex-direction: column; gap: 28px">
+        <div style="display: flex; flex-direction: column; gap: 14px">
+          <span class="ey">Pillar candles</span>
+          <h1 class="f" style="margin: 0; font-size: 46px; line-height: 1.08; font-weight: 400">Classic Honeycomb Pillar</h1>
+          <p style="margin: 0; font-size: 16px; line-height: 1.65; color: #6E5F4E">A solid beeswax pillar with a honeycomb surface that catches the light.</p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap">
+            <span style="font-size: 30px; font-weight: 600; letter-spacing: -0.01em">{{price}}</span>
+            <s style="font-size: 17px; color: #6E5F4E">{{mrp}}</s>
+            <span style="font-size: 13px; font-weight: 600; color: #FBF7EF; background: #8A5A0E; padding: 4px 9px; border-radius: 999px">{{off}}</span>
+          </div>
+          <span style="font-size: 13px; color: #6E5F4E">MRP {{mrp}} (incl. of all taxes)</span>
+        </div>
+
+        <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+          <legend style="font-size: 14px; padding: 0 0 12px"><span style="font-weight: 600">Colour:</span> {{toneName}}</legend>
+          <div style="display: flex; gap: 12px">
+            <button type="button" aria-pressed="{{natPressed}}" aria-label="Natural" style="width: 48px; height: 48px; border-radius: 50%; border: 0; background: #E3B04B; cursor: pointer; box-shadow: {{natRing}}"></button>
+            <button type="button" aria-pressed="{{ivPressed}}" aria-label="Ivory" style="width: 48px; height: 48px; border-radius: 50%; border: 0; background: #F3EBDD; cursor: pointer; box-shadow: {{ivRing}}"></button>
+          </div>
+        </fieldset>
+        <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+          <legend style="font-size: 14px; padding: 0 0 12px"><span style="font-weight: 600">Size:</span> {{size}}</legend>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap">
+            <sc-for list="{{sizes}}" as="s" hint-placeholder-count="3">
+              <button type="button" aria-pressed="{{s.pressed}}" style="min-width: 96px; height: 48px; padding: 0 18px; border-radius: 999px; border: 0; font: 500 14px Inter, system-ui, sans-serif; cursor: pointer; background: {{s.bg}}; color: {{s.fg}}; box-shadow: {{s.ring}}; text-decoration: {{s.strike}}">{{s.name}}</button>
+            </sc-for>
+          </div>
+        </fieldset>
+
+        <sc-if value="{{stockLine}}" hint-placeholder-val="{{ false }}">
+          <span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #A3361F"><span style="width: 8px; height: 8px; border-radius: 50%; background: #A3361F"></span>{{stockLine}}</span>
+        </sc-if>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center">
+          <div role="group" aria-label="Quantity" style="display: flex; align-items: center; height: 56px; border-radius: 999px; box-shadow: inset 0 0 0 1px #9C8B70; padding: 0 6px">
+            <button type="button" aria-label="Decrease quantity" style="width: 44px; height: 44px; border: 0; background: transparent; border-radius: 50%; color: #2B2016; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <span style="width: 32px; text-align: center; font-size: 16px; font-weight: 600">1</span>
+            <button type="button" aria-label="Increase quantity" style="width: 44px; height: 44px; border: 0; background: transparent; border-radius: 50%; color: #2B2016; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+          <sc-if value="{{inStock}}" hint-placeholder-val="{{ true }}">
+            <a class="btn" href="MiniCart.dc.html" style="flex: 1; min-width: 160px">Add to cart</a>
+          </sc-if>
+          <sc-if value="{{soldOut}}" hint-placeholder-val="{{ false }}">
+            <button type="button" class="btn" disabled="{{ true }}" style="flex: 1; min-width: 160px">Sold out</button>
+          </sc-if>
+        </div>
+        <sc-if value="{{inStock}}" hint-placeholder-val="{{ true }}">
+          <a class="btn btnh" href="Checkout.dc.html" style="margin-top: -14px">Buy now</a>
+        </sc-if>
+
+        <div style="display: flex; align-items: center; gap: 12px; font-size: 14px; padding: 16px 18px; background: #F3EBDD; border-radius: 12px">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#8A5A0E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+          Free shipping above ₹999 · Ships in 1–2 business days
+        </div>
+
+        <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; font-size: 14px">
+          <li style="display: flex; gap: 10px; align-items: flex-start"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#8A5A0E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M5 12l5 5 9-10"/></svg>100% pure Himalayan beeswax</li>
+          <li style="display: flex; gap: 10px; align-items: flex-start"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#8A5A0E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M5 12l5 5 9-10"/></svg>Cotton wick</li>
+          <li style="display: flex; gap: 10px; align-items: flex-start"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#8A5A0E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M5 12l5 5 9-10"/></svg>Natural honey aroma</li>
+          <li style="display: flex; gap: 10px; align-items: flex-start"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#8A5A0E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M5 12l5 5 9-10"/></svg>Hand-poured in small batches</li>
+        </ul>
+
+        <div style="border-top: 1px solid #E4D9C6">
+          <details open="{{ true }}" style="border-bottom: 1px solid #E4D9C6">
+            <summary style="display: flex; justify-content: space-between; align-items: center; min-height: 60px; font-size: 16px; font-weight: 600">Description<svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <div style="padding: 0 0 22px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.7; color: #4A3B2C">
+              <p style="margin: 0">Poured from pure Himalayan beeswax into a honeycomb mould, so its surface looks like comb fresh from the hive.</p>
+              <p style="margin: 0">It burns slowly with a warm, bright flame and a faint scent of honey. Stand it on a heatproof plate and enjoy it for about 40 hours.</p>
+            </div>
+          </details>
+          <details open="{{ true }}" style="border-bottom: 1px solid #E4D9C6">
+            <summary style="display: flex; justify-content: space-between; align-items: center; min-height: 60px; font-size: 16px; font-weight: 600">Details<svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <dl class="dt" style="padding: 0 0 22px">
+              <dt style="color: #6E5F4E">Wax</dt><dd style="margin: 0">100% pure Himalayan beeswax</dd>
+              <dt style="color: #6E5F4E">Wick</dt><dd style="margin: 0">Cotton</dd>
+              <dt style="color: #6E5F4E">Scent</dt><dd style="margin: 0">Natural honey</dd>
+              <dt style="color: #6E5F4E">Burn time</dt><dd style="margin: 0">{{burn}}</dd>
+              <dt style="color: #6E5F4E">Dimensions</dt><dd style="margin: 0">{{dims}}</dd>
+              <dt style="color: #6E5F4E">Net weight</dt><dd style="margin: 0">{{weight}}</dd>
+              <dt style="color: #6E5F4E">Country of origin</dt><dd style="margin: 0">India</dd>
+            </dl>
+          </details>
+          <details style="border-bottom: 1px solid #E4D9C6">
+            <summary style="display: flex; justify-content: space-between; align-items: center; min-height: 60px; font-size: 16px; font-weight: 600">Candle care<svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <p style="margin: 0; padding: 0 0 22px; font-size: 15px; line-height: 1.7; color: #4A3B2C">Trim the wick to 5 mm before each burn. Let the first burn melt the top evenly. Burn up to 3 hours at a time, away from drafts, and never leave it unattended.</p>
+          </details>
+          <details style="border-bottom: 1px solid #E4D9C6">
+            <summary style="display: flex; justify-content: space-between; align-items: center; min-height: 60px; font-size: 16px; font-weight: 600">Shipping &amp; returns<svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <p style="margin: 0; padding: 0 0 22px; font-size: 15px; line-height: 1.7; color: #4A3B2C">Free shipping above ₹999, otherwise ₹99. Ships in 1–2 business days. Damaged on arrival? Tell us within 48 hours with photos. <a class="lk" href="Policy.dc.html">Shipping</a> · <a class="lk" href="Policy.dc.html">Refunds</a></p>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <section aria-labelledby="h-info" style="margin-top: 24px; border: 1px solid #E4D9C6; border-radius: 16px; padding: 32px 36px; display: flex; flex-direction: column; gap: 20px">
+      <h2 id="h-info" style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #6E5F4E">Product information</h2>
+      <dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 18px 40px; font-size: 14px">
+        <div style="display: flex; flex-direction: column; gap: 4px"><dt style="color: #6E5F4E">Generic name</dt><dd style="margin: 0">Beeswax candle</dd></div>
+        <div style="display: flex; flex-direction: column; gap: 4px"><dt style="color: #6E5F4E">Net quantity</dt><dd style="margin: 0">{{weight}}</dd></div>
+        <div style="display: flex; flex-direction: column; gap: 4px"><dt style="color: #6E5F4E">MRP</dt><dd style="margin: 0">{{mrp}} (incl. of all taxes)</dd></div>
+        <div style="display: flex; flex-direction: column; gap: 4px"><dt style="color: #6E5F4E">Country of origin</dt><dd style="margin: 0">India</dd></div>
+        <div style="display: flex; flex-direction: column; gap: 4px"><dt style="color: #6E5F4E">Manufactured &amp; packed by</dt><dd style="margin: 0">[Legal name], [full address]</dd></div>
+        <div style="display: flex; flex-direction: column; gap: 4px"><dt style="color: #6E5F4E">Consumer care</dt><dd style="margin: 0">[Store email] · [Phone number]</dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="h-more" style="padding-top: 48px; display: flex; flex-direction: column; gap: 32px">
+      <h2 id="h-more" class="f" style="margin: 0; font-size: 40px; line-height: 1.1">You may also like</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 40px 24px">
+        <sc-for list="{{more}}" as="item" hint-placeholder-count="4">
+          <dc-import name="ProductCard" p="{{ item }}" hint-size="100%,470px"></dc-import>
+        </sc-for>
+      </div>
+    </section>
+  </main>
+  <div style="margin-top: auto"><dc-import name="Footer" hint-size="100%,470px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["in stock","low stock","sold out"],"default":"in stock"},"colour":{"editor":"enum","options":["Natural","Ivory"],"default":"Natural"},"$preview":{"width":1440,"height":3400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.props.state ?? 'in stock';
+    const col = this.props.colour ?? 'Natural';
+    const nat = col === 'Natural';
+    const sel = st === 'low stock' ? 'Large' : 'Medium';
+    const V = { Medium: ['₹799', '₹849', '−6%', '40 hours', '7 × 10 cm', '400 g'], Large: ['₹1,099', '₹1,199', '−8%', '60 hours', '9 × 15 cm', '800 g'] }[sel];
+    const ring = (on) => on ? '0 0 0 2px #FBF7EF, 0 0 0 4px #2B2016' : 'inset 0 0 0 1px rgba(43,32,22,.28)';
+    const N = { hex: '#E3B04B', name: 'Natural' }, I = { hex: '#F3EBDD', name: 'Ivory' };
+    const soldOut = st === 'sold out';
+    return {
+      tone: nat ? 'natural' : 'ivory', toneName: col,
+      natRing: ring(nat), ivRing: ring(!nat), natPressed: String(nat), ivPressed: String(!nat),
+      thumbs: [
+        { tone: nat ? 'natural' : 'ivory', lit: true, label: 'Photo 1, lit', ring: '0 0 0 2px #2B2016' },
+        { tone: nat ? 'natural' : 'ivory', lit: false, label: 'Photo 2, unlit', ring: 'none' },
+        { tone: nat ? 'ivory' : 'natural', lit: true, label: 'Photo 3, other colour lit', ring: 'none' },
+        { tone: nat ? 'ivory' : 'natural', lit: false, label: 'Photo 4, other colour unlit', ring: 'none' }
+      ],
+      price: V[0], mrp: V[1], off: V[2], burn: V[3], dims: V[4], weight: V[5], size: sel,
+      sizes: ['Small', 'Medium', 'Large'].map((n) => {
+        const on = n === sel;
+        const out = soldOut && on;
+        return { name: n, pressed: String(on), bg: on && !out ? '#2B2016' : 'transparent', fg: on && !out ? '#FBF7EF' : (out ? '#6E5F4E' : '#2B2016'), ring: out ? 'inset 0 0 0 1.5px #2B2016' : (on ? 'none' : 'inset 0 0 0 1px #9C8B70'), strike: out ? 'line-through' : 'none' };
+      }),
+      stockLine: st === 'low stock' ? 'Only 3 left' : (soldOut ? 'Sold out' : ''),
+      inStock: !soldOut, soldOut,
+      more: [
+        { name: 'Hand-dipped Tapers', cat: 'Tapers', price: 'From ₹449', mrp: '₹499', off: '−10%', kind: 'taper', tone: 'ivory', colors: [N, I], colorNames: 'Natural, Ivory' },
+        { name: 'Himalayan Glow Jar Candle', cat: 'Jar candles', price: 'From ₹699', kind: 'jar', tone: 'natural' },
+        { name: 'Pure Beeswax Tealights', cat: 'Tealights', price: 'From ₹399', kind: 'tealight', tone: 'natural' },
+        { name: 'Gift Set — Pillar & Tealights', cat: 'Gift sets', price: '₹1,499', mrp: '₹1,699', off: '−12%', kind: 'giftset', tone: 'natural', add: true }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

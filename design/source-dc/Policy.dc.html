@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Policies — Madhu-Bee</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBF7EF}
+a{color:#2B2016}a:hover{color:#8A5A0E}
+.f{font-family:Fraunces,Georgia,serif;font-weight:400;letter-spacing:-.015em}
+.ey{font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8A5A0E}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:999px;background:#2B2016;color:#FBF7EF;font:500 15px Inter,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer;box-sizing:border-box}
+.btn:hover{background:#4A3A28;color:#FBF7EF}
+.btn2{background:transparent;color:#2B2016;box-shadow:inset 0 0 0 1.5px #2B2016}.btn2:hover{background:#F3EBDD;color:#2B2016}
+.btnh{background:#E3B04B;color:#2B2016}.btnh:hover{background:#D19A33;color:#2B2016}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;height:52px;border-radius:999px;border:1px solid #9C8B70;background:#FFFFFF;font:500 15px Inter,system-ui,sans-serif;color:#2B2016;cursor:pointer;width:100%}
+.in{height:52px;border:1px solid #9C8B70;border-radius:10px;background:#FFFDF8;padding:0 14px;font:400 15px Inter,system-ui,sans-serif;color:#2B2016;box-sizing:border-box;width:100%}
+.fd{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:500}
+.err{font-weight:500;color:#A3361F;font-size:13px}
+.lk{color:#8A5A0E;text-decoration:underline;text-underline-offset:4px;font-weight:500}
+.card{display:flex;flex-direction:column;gap:18px;padding:28px;border-radius:16px;background:#FFFDF8;box-shadow:inset 0 0 0 1px #E4D9C6}
+.lab{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#6E5F4E}
+.row{display:flex;justify-content:space-between;gap:16px;font-size:15px}
+.qb{width:40px;height:40px;border:0;background:transparent;border-radius:50%;color:#2B2016;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.nv{display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;border-radius:10px;text-decoration:none;font-size:15px;color:#2B2016}
+details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(180deg)}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #FBF7EF; font-family: Inter, system-ui, sans-serif; color: #2B2016">
+  <dc-import name="Header"  hint-size="100%,193px"></dc-import>
+  <main style="max-width: 1280px; width: 100%; margin: 0 auto; padding: 64px 40px 112px; box-sizing: border-box; display: flex; flex-direction: column; gap: 40px">
+    <div style="display: flex; flex-direction: column; gap: 16px; padding-bottom: 32px; border-bottom: 1px solid #E4D9C6">
+      <span class="ey">Policies</span>
+      <h1 class="f" style="margin: 0; font-size: 64px; line-height: 1.02; font-weight: 300">{{title}}</h1>
+      <span style="font-size: 14px; color: #6E5F4E">Last updated 18 Dec 2026</span>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 40px 80px; align-items: flex-start">
+      <nav aria-label="On this page" style="flex: 1 1 220px; max-width: 260px; display: flex; flex-direction: column; gap: 2px">
+        <span class="lab" style="padding: 0 16px 10px">On this page</span>
+        <sc-for list="{{sections}}" as="s" hint-placeholder-count="6"><a href="#{{s.id}}" style="display: flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 8px; font-size: 14px; text-decoration: none; color: #4A3B2C">{{s.h}}</a></sc-for>
+        <div style="margin-top: 20px; padding: 16px; border-radius: 12px; background: #F3EBDD; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+          <a href="Policy.dc.html" style="text-decoration: none">Shipping</a><a href="Policy.dc.html" style="text-decoration: none">Refund &amp; cancellation</a><a href="Policy.dc.html" style="text-decoration: none">Privacy</a><a href="Policy.dc.html" style="text-decoration: none">Terms</a>
+        </div>
+      </nav>
+      <article style="flex: 999 1 560px; min-width: 0; max-width: 760px; display: flex; flex-direction: column; gap: 40px">
+        <sc-for list="{{sections}}" as="s" hint-placeholder-count="6">
+          <section id="{{s.id}}" style="display: flex; flex-direction: column; gap: 14px">
+            <h2 class="f" style="margin: 0; font-size: 30px; font-weight: 400">{{s.h}}</h2>
+            <p style="margin: 0; font-size: 16px; line-height: 1.75; color: #4A3B2C">{{s.p}}</p>
+            <ul style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 16px; line-height: 1.6; color: #4A3B2C"><sc-for list="{{s.list}}" as="li" hint-placeholder-count="0"><li>{{li}}</li></sc-for></ul>
+          </section>
+        </sc-for>
+        <p style="margin: 0; padding: 24px; border-radius: 12px; background: #F3EBDD; font-size: 15px; line-height: 1.6">Questions about this policy? <a class="lk" href="Contact.dc.html">Contact us</a></p>
+      </article>
+    </div>
+  </main>
+  <div style="margin-top: auto"><dc-import name="Footer" hint-size="100%,470px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"policy": {"editor": "enum", "options": ["Shipping policy", "Refund &amp; cancellation policy", "Privacy policy", "Terms of service"], "default": "Shipping policy"}, "$preview": {"width": 1440, "height": 2300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D = {"Shipping policy": [{"id": "s0", "h": "Where we ship", "p": "We ship to addresses across India. We don’t ship outside India yet. [EDIT]", "list": []}, {"id": "s1", "h": "Shipping charges", "p": "Shipping is ₹99 per order, and free on orders above ₹999.", "list": ["Orders below ₹999: ₹99", "Orders of ₹999 or more: free"]}, {"id": "s2", "h": "Dispatch time", "p": "Orders are packed and handed to the courier within 1–2 business days.", "list": []}, {"id": "s3", "h": "Delivery time", "p": "Most orders arrive within 3–7 business days, depending on your pincode.", "list": []}, {"id": "s4", "h": "Tracking", "p": "When your order ships, we email you the courier name and a tracking link. You’ll find it in My orders too.", "list": []}, {"id": "s5", "h": "Damaged in transit", "p": "If a candle arrives damaged, email us within 48 hours with photos of the item and the box, and we’ll send a replacement or refund.", "list": []}], "Refund & cancellation policy": [{"id": "s0", "h": "Cancelling before shipping", "p": "You can cancel any time before your order ships. We refund the full amount to your original payment method.", "list": []}, {"id": "s1", "h": "Damaged or defective items", "p": "Report damage or a defect within 48 hours of delivery, with photos. We’ll send a replacement or refund you.", "list": []}, {"id": "s2", "h": "Items that can’t be returned", "p": "For hygiene and safety we can’t accept returns of candles that have been lit or used.", "list": []}, {"id": "s3", "h": "Refund timelines", "p": "Refunds reach your account within [5–7] business days of approval, depending on your bank. [EDIT]", "list": []}, {"id": "s4", "h": "How to ask for a refund", "p": "Use the Contact page or reply to your order email with your order number and photos.", "list": []}], "Privacy policy": [{"id": "s0", "h": "What we collect", "p": "Your name, email, mobile number and delivery addresses, and the orders you place. [EDIT]", "list": []}, {"id": "s1", "h": "Why we collect it", "p": "To deliver your orders, send order updates and answer your questions.", "list": []}, {"id": "s2", "h": "Payments", "p": "Payments are handled by Razorpay. We never see or store your card details.", "list": []}, {"id": "s3", "h": "Google sign-in", "p": "If you sign in with Google, we receive your name, email and profile photo from Google.", "list": []}, {"id": "s4", "h": "Cookies", "p": "We use one essential session cookie to keep you logged in and your cart saved. No tracking cookies.", "list": []}, {"id": "s5", "h": "Who we share data with", "p": "Only our courier, payment and email providers, and only what they need to do their job.", "list": []}, {"id": "s6", "h": "How long we keep data", "p": "Order records are kept as tax law requires. Profiles are deleted when you delete your account. [EDIT]", "list": []}, {"id": "s7", "h": "Your rights", "p": "You can access, correct or delete your data at any time from your account, or by contacting us.", "list": []}, {"id": "s8", "h": "Grievance officer", "p": "[Officer name], [email], [phone].", "list": []}], "Terms of service": [{"id": "s0", "h": "Using the site", "p": "[Terms text for this section] [EDIT]", "list": []}, {"id": "s1", "h": "Products and prices", "p": "[Terms text for this section] [EDIT]", "list": []}, {"id": "s2", "h": "Orders and payment", "p": "[Terms text for this section] [EDIT]", "list": []}, {"id": "s3", "h": "Shipping", "p": "[Terms text for this section] [EDIT]", "list": []}, {"id": "s4", "h": "Cancellations and refunds", "p": "[Terms text for this section] [EDIT]", "list": []}, {"id": "s5", "h": "Intellectual property", "p": "[Terms text for this section] [EDIT]", "list": []}, {"id": "s6", "h": "Liability", "p": "[Terms text for this section] [EDIT]", "list": []}, {"id": "s7", "h": "Governing law", "p": "[Terms text for this section] [EDIT]", "list": []}, {"id": "s8", "h": "Contact", "p": "[Terms text for this section] [EDIT]", "list": []}]};
+    const t = this.props.policy ?? 'Shipping policy';
+    return { title: t, sections: D[t] || D['Shipping policy'] };
+  }
+}
+</script>
+</body>
+</html>

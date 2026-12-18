@@ -1,0 +1,53 @@
+:root {
+  /* Colour */
+  --mb-ivory: #FBF7EF;  /* page background */
+  --mb-wax: #F3EBDD;  /* panels, admin sidebar, order summary, hover fill of outline buttons */
+  --mb-sand: #EEE2CB;  /* product image backdrop */
+  --mb-surface: #FFFDF8;  /* cards and inputs */
+  --mb-white: #FFFFFF;  /* Google button, packing slip paper */
+  --mb-honey: #E3B04B;  /* accent: Buy now, badges, progress bars, cart count */
+  --mb-honey-deep: #D19A33;  /* logo stroke, honey button hover */
+  --mb-amber: #8A5A0E;  /* links, eyebrow labels, discounts, link hover */
+  --mb-amber-mid: #A66F14;  /* revenue bars, big amber numerals (404, About 01/02/03) */
+  --mb-propolis: #2B2016;  /* text, primary buttons, dark sections, footer */
+  --mb-propolis-hover: #4A3A28;  /* primary button hover */
+  --mb-muted: #6E5F4E;  /* secondary text */
+  --mb-line: #E4D9C6;  /* card outlines, dividers */
+  --mb-line-soft: #EFE6D6;  /* table row dividers */
+  --mb-input-border: #9C8B70;  /* input, select and outline-chip borders */
+  --mb-toggle-off: #D8CCB8;  /* switch track when off */
+  --mb-error: #A3361F;  /* errors, destructive actions */
+  --mb-on-dark: #F3EBDD;  /* text on propolis */
+  --mb-on-dark-muted: #C9B89D;  /* secondary text on propolis */
+  --mb-whatsapp: #1FA855;  /* floating WhatsApp button */
+  --mb-chart-orders: #8C7B66;  /* orders bars in the admin chart */
+  /* Status chips: background / text */
+  --mb-status-confirmed-bg: #F6E6C2; --mb-status-confirmed-fg: #6B4510;  /* confirmed / to ship / pending */
+  --mb-status-shipped-bg: #DCE6F0; --mb-status-shipped-fg: #35587A;  /* shipped / scheduled */
+  --mb-status-delivered-bg: #E1E9D5; --mb-status-delivered-fg: #4E6B2E;  /* delivered / active / published / processed */
+  --mb-status-cancelled-bg: #F3DDD6; --mb-status-cancelled-fg: #A3361F;  /* cancelled / blocked / expired / failed */
+  --mb-status-refunded-bg: #E9E2EE; --mb-status-refunded-fg: #5E4A72;  /* refunded / used up */
+  --mb-status-unpaid-bg: #EDE7DC; --mb-status-unpaid-fg: #5A4D40;  /* unpaid / draft / inactive */
+  /* Type */
+  --mb-font-display: 'Fraunces', Georgia, serif;
+  --mb-font-body: 'Inter', system-ui, sans-serif;
+  --mb-display-tracking: -0.015em;
+  /* Radius */
+  --mb-radius-pill: 999px;
+  --mb-radius-input: 10px;
+  --mb-radius-card: 16px;
+  --mb-radius-admin-panel: 14px;
+  --mb-radius-image: 8px;
+  --mb-radius-small: 6px;
+  /* Shadows (borders are drawn as inset rings) */
+  --mb-ring-card: inset 0 0 0 1px #E4D9C6;
+  --mb-ring-outline-button: inset 0 0 0 1.5px #2B2016;
+  --mb-shadow-float: 0 8px 24px rgba(43, 32, 22, 0.28);
+  /* Layout */
+  --mb-container: 1280px;
+  --mb-gutter: 40px;          /* desktop side padding */
+  --mb-gutter-phone: 20px;
+  --mb-admin-sidebar: 248px;
+  --mb-control-height: 52px;  /* storefront buttons and inputs */
+  --mb-control-height-admin: 44px;
+}

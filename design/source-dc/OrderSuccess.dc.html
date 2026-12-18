@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order confirmed — Madhu-Bee</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBF7EF}
+a{color:#2B2016}a:hover{color:#8A5A0E}
+.f{font-family:Fraunces,Georgia,serif;font-weight:400;letter-spacing:-.015em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 28px;border-radius:999px;background:#2B2016;color:#FBF7EF;font:500 15px Inter,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer;box-sizing:border-box}
+.btn:hover{background:#4A3A28;color:#FBF7EF}
+.btn2{background:transparent;color:#2B2016;box-shadow:inset 0 0 0 1.5px #2B2016}.btn2:hover{background:#F3EBDD;color:#2B2016}
+.lab{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#6E5F4E}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #FBF7EF; font-family: Inter, system-ui, sans-serif; color: #2B2016">
+  <dc-import name="Header" logged-in="{{ true }}" cart="{{ 0 }}" hint-size="100%,193px"></dc-import>
+  <main style="max-width: 880px; width: 100%; margin: 0 auto; padding: 64px 40px 104px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 28px; text-align: center">
+    <sc-if value="{{confirmed}}" hint-placeholder-val="{{ true }}">
+      <div style="position: relative; width: 112px; height: 126px">
+        <svg viewBox="0 0 48 54" width="112" height="126" aria-hidden="true"><path d="M24 2.5L44.5 14.25V39.75L24 51.5L3.5 39.75V14.25Z" fill="#E3B04B"/><path d="M15 27.5l6 6 12-13" fill="none" stroke="#2B2016" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 14px; align-items: center">
+        <h1 class="f" style="margin: 0; font-size: 52px; line-height: 1.05; font-weight: 300">Thank you! Your order is confirmed.</h1>
+        <p style="margin: 0; font-size: 16px; color: #6E5F4E">Order <strong style="color: #2B2016">MB-100023</strong> · We’ve sent a confirmation to ananya@example.com</p>
+      </div>
+      <div style="width: 100%; text-align: left; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 20px; margin-top: 12px">
+        <section style="display: flex; flex-direction: column; gap: 16px; padding: 28px; border-radius: 16px; background: #FFFDF8; box-shadow: inset 0 0 0 1px #E4D9C6">
+          <h2 class="lab" style="margin: 0">Items</h2>
+          <div style="display: flex; gap: 14px; align-items: center"><div style="width: 64px; flex: none; border-radius: 8px; overflow: hidden"><dc-import name="Candle" kind="pillar" hint-size="64px,80px"></dc-import></div><div style="display: flex; flex-direction: column; gap: 3px"><span class="f" style="font-size: 17px">Classic Honeycomb Pillar</span><span style="font-size: 13px; color: #6E5F4E">Natural / Medium · Qty 1</span></div></div>
+          <div style="display: flex; gap: 14px; align-items: center"><div style="width: 64px; flex: none; border-radius: 8px; overflow: hidden"><dc-import name="Candle" kind="tealight" hint-size="64px,80px"></dc-import></div><div style="display: flex; flex-direction: column; gap: 3px"><span class="f" style="font-size: 17px">Pure Beeswax Tealights</span><span style="font-size: 13px; color: #6E5F4E">Pack of 12 · Qty 1</span></div></div>
+          <div style="display: flex; justify-content: space-between; padding-top: 14px; border-top: 1px solid #E4D9C6; font-size: 16px"><span>Total paid</span><strong>₹1,398</strong></div>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 16px; padding: 28px; border-radius: 16px; background: #F3EBDD">
+          <h2 class="lab" style="margin: 0">Delivering to</h2>
+          <p style="margin: 0; font-size: 15px; line-height: 1.6"><strong>Ananya Sharma</strong><br>Flat 12B, Lotus Residency, Linking Road, Bandra West, near Bandra Station<br>Mumbai, Maharashtra 400050<br><span style="color: #6E5F4E">98765 43210</span></p>
+          <div style="display: flex; gap: 12px; align-items: flex-start; padding-top: 14px; border-top: 1px solid #E4D9C6; font-size: 14px; line-height: 1.5">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#8A5A0E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+            Ships in 1–2 business days · Delivered in 3–7 business days
+          </div>
+        </section>
+      </div>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 8px">
+        <a class="btn" href="OrderDetails.dc.html">View order</a>
+        <a class="btn btn2" href="Shop.dc.html">Continue shopping</a>
+      </div>
+    </sc-if>
+    <sc-if value="{{waiting}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 80px 0">
+        <svg viewBox="0 0 48 54" width="96" height="108" aria-hidden="true"><path d="M24 2.5L44.5 14.25V39.75L24 51.5L3.5 39.75V14.25Z" fill="none" stroke="#E4D9C6" stroke-width="3" stroke-linejoin="round"/><path d="M24 2.5L44.5 14.25V39.75" fill="none" stroke="#D19A33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 15C26.5 19 29.5 23 29.5 29C29.5 33 27 36 24 36C21 36 18.5 33 18.5 29C18.5 23 21.5 19 24 15Z" fill="#E3B04B"/></svg>
+        <h1 class="f" style="margin: 0; font-size: 44px; line-height: 1.1; font-weight: 300">{{waitTitle}}</h1>
+        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #6E5F4E; max-width: 520px">{{waitText}}</p>
+        <sc-if value="{{slow}}" hint-placeholder-val="{{ false }}"><a class="btn btn2" href="Orders.dc.html">Go to My orders</a></sc-if>
+      </div>
+    </sc-if>
+  </main>
+  <div style="margin-top: auto"><dc-import name="Footer" hint-size="100%,470px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["confirmed","still confirming","taking longer"],"default":"confirmed"},"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.props.state ?? 'confirmed';
+    const slow = s === 'taking longer';
+    return {
+      confirmed: s === 'confirmed', waiting: s !== 'confirmed', slow,
+      waitTitle: slow ? 'We’re confirming your payment' : 'Confirming your payment…',
+      waitText: slow ? 'We’re confirming your payment. You’ll get an email shortly — see My orders.' : 'This can take up to a minute. Please keep this page open.'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coupon editor — Madhu-Bee admin</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBF7EF}
+a{color:#2B2016}a:hover{color:#8A5A0E}
+.f{font-family:Fraunces,Georgia,serif;font-weight:400;letter-spacing:-.015em}
+.ey{font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8A5A0E}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:999px;background:#2B2016;color:#FBF7EF;font:500 15px Inter,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer;box-sizing:border-box}
+.btn:hover{background:#4A3A28;color:#FBF7EF}
+.btn2{background:transparent;color:#2B2016;box-shadow:inset 0 0 0 1.5px #2B2016}.btn2:hover{background:#F3EBDD;color:#2B2016}
+.btnh{background:#E3B04B;color:#2B2016}.btnh:hover{background:#D19A33;color:#2B2016}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;height:52px;border-radius:999px;border:1px solid #9C8B70;background:#FFFFFF;font:500 15px Inter,system-ui,sans-serif;color:#2B2016;cursor:pointer;width:100%}
+.in{height:52px;border:1px solid #9C8B70;border-radius:10px;background:#FFFDF8;padding:0 14px;font:400 15px Inter,system-ui,sans-serif;color:#2B2016;box-sizing:border-box;width:100%}
+.fd{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:500}
+.err{font-weight:500;color:#A3361F;font-size:13px}
+.lk{color:#8A5A0E;text-decoration:underline;text-underline-offset:4px;font-weight:500}
+.card{display:flex;flex-direction:column;gap:18px;padding:28px;border-radius:16px;background:#FFFDF8;box-shadow:inset 0 0 0 1px #E4D9C6}
+.lab{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#6E5F4E}
+.row{display:flex;justify-content:space-between;gap:16px;font-size:15px}
+.qb{width:40px;height:40px;border:0;background:transparent;border-radius:50%;color:#2B2016;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.nv{display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;border-radius:10px;text-decoration:none;font-size:15px;color:#2B2016}
+details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(180deg)}
+.in{height:44px;font-size:14px}
+.sb{height:40px;padding:0 16px;font-size:14px}
+.pn{background:#FFFDF8;border-radius:14px;box-shadow:inset 0 0 0 1px #E4D9C6;padding:24px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;min-width:0}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6E5F4E;padding:12px 14px;border-bottom:1px solid #E4D9C6;white-space:nowrap}
+.t td{padding:13px 14px;border-bottom:1px solid #EFE6D6;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+.t code,.t .nw{white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.tab{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:500;text-decoration:none;color:#2B2016;white-space:nowrap}
+.tl{height:36px;padding:0 4px;border:0;background:transparent;font:500 13px Inter,system-ui,sans-serif;color:#2B2016;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #FBF7EF; font-family: Inter, system-ui, sans-serif; color: #2B2016">
+  
+  <div style="flex: 1 1 248px; max-width: 248px; background: #F3EBDD; border-right: 1px solid #E4D9C6"><dc-import name="AdminNav" active="coupons" hint-size="248px,960px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 6px"><a href="A-Coupons.dc.html" style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; text-decoration: none; color: #6E5F4E; min-height: 32px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Coupons</a>
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+        <div style="display: flex; flex-direction: column; gap: 6px"><h1 class="f" style="margin: 0; font-size: 36px; line-height: 1.1">WELCOME10</h1><span style="font-size: 14px; color: #6E5F4E">Used 21 times · <a class="lk" href="A-Orders.dc.html">View orders</a></span></div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center"><button type="button" class="btn btn2 sb">Cancel</button><button type="button" class="btn sb">Save coupon</button></div>
+      </div></div>
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <section class="pn" aria-labelledby="h-c1" style="gap: 18px"><h2 id="h-c1" class="f" style="margin: 0; font-size: 22px">Code</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px 20px"><label class="fd">Code *<input class="in" value="WELCOME10" style="text-transform: uppercase; letter-spacing: .06em; font-weight: 600"><span style="font-weight: 400; font-size: 12px; color: #6E5F4E">4–20 letters and numbers, saved in capitals</span></label><label class="fd">Description shown to customers<input class="in" value="10% off your first order"><span style="align-self: flex-end; font-weight: 400; font-size: 12px; color: #6E5F4E">24 / 120</span></label></div>
+        </section>
+        <section class="pn" aria-labelledby="h-c2" style="gap: 18px"><h2 id="h-c2" class="f" style="margin: 0; font-size: 22px">Offer</h2>
+          <fieldset style="border: 0; margin: 0; padding: 0"><legend style="font-size: 13px; font-weight: 500; padding-bottom: 10px">Type *</legend><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 10px"><label style="display: flex; gap: 12px; padding: 16px; border-radius: 12px; cursor: pointer; background: #FBF7EF; box-shadow: inset 0 0 0 2px #2B2016"><input type="radio" name="type" checked="{{ true }}" style="width: 18px; height: 18px; margin: 2px 0 0; accent-color: #2B2016; flex: none"><span style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 14px">Percent off</strong><span style="font-size: 12px; color: #6E5F4E">e.g. 10% off</span></span></label><label style="display: flex; gap: 12px; padding: 16px; border-radius: 12px; cursor: pointer; background: transparent; box-shadow: inset 0 0 0 1px #9C8B70"><input type="radio" name="type"  style="width: 18px; height: 18px; margin: 2px 0 0; accent-color: #2B2016; flex: none"><span style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 14px">Flat amount off</strong><span style="font-size: 12px; color: #6E5F4E">e.g. ₹100 off</span></span></label><label style="display: flex; gap: 12px; padding: 16px; border-radius: 12px; cursor: pointer; background: transparent; box-shadow: inset 0 0 0 1px #9C8B70"><input type="radio" name="type"  style="width: 18px; height: 18px; margin: 2px 0 0; accent-color: #2B2016; flex: none"><span style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 14px">Free shipping</strong><span style="font-size: 12px; color: #6E5F4E">No value needed</span></span></label></div></fieldset>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px 20px"><label class="fd">Value *<span style="display: flex; align-items: center; height: 44px; border: 1px solid #9C8B70; border-radius: 10px; background: #FFFDF8; overflow: hidden"><input value="10" inputmode="numeric" style="flex: 1; min-width: 0; height: 100%; padding: 0 14px; border: 0; background: transparent; font: 400 14px Inter, system-ui, sans-serif; color: #2B2016; outline: none"><span style="padding: 0 14px; color: #6E5F4E; font-weight: 400">%</span></span><span style="font-weight: 400; font-size: 12px; color: #6E5F4E">1 to 90</span></label><label class="fd">Maximum discount<span style="display: flex; align-items: center; height: 44px; border: 1px solid #9C8B70; border-radius: 10px; background: #FFFDF8; overflow: hidden"><span style="padding: 0 0 0 14px; color: #6E5F4E; font-weight: 400">₹</span><input value="200" inputmode="numeric" style="flex: 1; min-width: 0; height: 100%; padding: 0 10px; border: 0; background: transparent; font: 400 14px Inter, system-ui, sans-serif; color: #2B2016; outline: none"></span><span style="font-weight: 400; font-size: 12px; color: #6E5F4E">Percent coupons only</span></label><label class="fd">Minimum order subtotal<span style="display: flex; align-items: center; height: 44px; border: 1px solid #9C8B70; border-radius: 10px; background: #FFFDF8; overflow: hidden"><span style="padding: 0 0 0 14px; color: #6E5F4E; font-weight: 400">₹</span><input placeholder="No minimum" inputmode="numeric" style="flex: 1; min-width: 0; height: 100%; padding: 0 10px; border: 0; background: transparent; font: 400 14px Inter, system-ui, sans-serif; color: #2B2016; outline: none"></span></label></div>
+        </section>
+        <section class="pn" aria-labelledby="h-c3" style="gap: 18px"><h2 id="h-c3" class="f" style="margin: 0; font-size: 22px">Limits</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px 20px"><label class="fd">Starts<span style="position: relative; display: block"><input class="in" value="1 Dec 2026, 12:00 am" style="width: 100%; box-sizing: border-box; padding-right: 40px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #6E5F4E; pointer-events: none"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span></label><label class="fd">Ends<span style="position: relative; display: block"><input class="in" placeholder="No end date" style="width: 100%; box-sizing: border-box; padding-right: 40px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #6E5F4E; pointer-events: none"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span style="font-weight: 400; font-size: 12px; color: #6E5F4E">Optional</span></label><label class="fd">Total uses allowed<input class="in" placeholder="Unlimited" inputmode="numeric"><span style="font-weight: 400; font-size: 12px; color: #6E5F4E">Blank = unlimited</span></label><label class="fd">Uses per customer<input class="in" value="1" inputmode="numeric"></label></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 0 32px"><label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 500; min-height: 44px; cursor: pointer">First order only<span style="position: relative; width: 44px; height: 26px; border-radius: 999px; background: #2B2016; flex: none"><input type="checkbox" style="position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer" aria-checked="true"><span style="position: absolute; top: 3px; left: 21px; width: 20px; height: 20px; border-radius: 50%; background: #FBF7EF"></span></span></label><label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 500; min-height: 44px; cursor: pointer">Active<span style="position: relative; width: 44px; height: 26px; border-radius: 999px; background: #2B2016; flex: none"><input type="checkbox" style="position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer" aria-checked="true"><span style="position: absolute; top: 3px; left: 21px; width: 20px; height: 20px; border-radius: 50%; background: #FBF7EF"></span></span></label></div>
+        </section>
+      </div>
+      <aside aria-label="Summary" style="flex: 1 1 300px; max-width: 360px; display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: 14px; background: #2B2016; color: #F3EBDD">
+        <span class="lab" style="color: #E3B04B">Customers will see</span>
+        <div style="display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 12px; background: #FBF7EF; color: #2B2016; box-shadow: inset 0 0 0 1px #D19A33"><strong style="letter-spacing: .06em">WELCOME10</strong><span style="font-size: 13px; color: #6E5F4E">10% off your first order</span></div>
+        <span class="lab" style="color: #E3B04B; padding-top: 6px">In plain words</span>
+        <p class="f" style="margin: 0; font-size: 20px; line-height: 1.4; font-weight: 300">10% off, up to ₹200, on any order. First order only. One use per customer. Starts 1 Dec 2026, no end date.</p>
+      </aside>
+    </div>
+  </main>
+  
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Log in — Madhu-Bee</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBF7EF}
+a{color:#2B2016}a:hover{color:#8A5A0E}
+.f{font-family:Fraunces,Georgia,serif;font-weight:400;letter-spacing:-.015em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:999px;background:#2B2016;color:#FBF7EF;font:500 15px Inter,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer;box-sizing:border-box}
+.btn:hover{background:#4A3A28;color:#FBF7EF}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;height:52px;border-radius:999px;border:1px solid #9C8B70;background:#FFFFFF;font:500 15px Inter,system-ui,sans-serif;color:#2B2016;cursor:pointer;width:100%}
+.in{height:52px;border:1px solid #9C8B70;border-radius:10px;background:#FFFDF8;padding:0 14px;font:400 15px Inter,system-ui,sans-serif;color:#2B2016;box-sizing:border-box;width:100%}
+.fd{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:500}
+.lk{color:#8A5A0E;text-decoration:underline;text-underline-offset:4px;font-weight:500}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #FBF7EF; font-family: Inter, system-ui, sans-serif; color: #2B2016">
+  <dc-import name="Header" hint-size="100%,193px"></dc-import>
+  <main style="max-width: 1280px; width: 100%; margin: 0 auto; padding: 56px 40px 104px; box-sizing: border-box; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 56px; align-items: center">
+    <div style="max-width: 440px; width: 100%; justify-self: center; display: flex; flex-direction: column; gap: 24px">
+      <sc-if value="{{fromCheckout}}" hint-placeholder-val="{{ true }}">
+        <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px; background: #F6E6C2"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Log in to continue to checkout</span>
+      </sc-if>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <h1 class="f" style="margin: 0; font-size: 48px; line-height: 1.05; font-weight: 300">Welcome back</h1>
+        <p style="margin: 0; font-size: 15px; color: #6E5F4E">Log in to see your orders and check out faster.</p>
+      </div>
+      <sc-if value="{{msg}}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 10px; background: {{msgBg}}; color: {{msgFg}}; font-size: 14px; font-weight: 500">
+          {{msg}}
+          <sc-if value="{{resend}}" hint-placeholder-val="{{ false }}"><button type="button" style="align-self: flex-start; height: 32px; padding: 0; border: 0; background: transparent; font: 600 14px Inter, system-ui, sans-serif; color: #8A5A0E; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Resend link</button></sc-if>
+        </div>
+      </sc-if>
+      <button type="button" class="gbtn"><span aria-hidden="true" style="font: 700 18px Inter, system-ui, sans-serif; color: #4285F4">G</span>Continue with Google</button>
+      <div style="display: flex; align-items: center; gap: 14px; font-size: 13px; color: #6E5F4E"><span style="flex: 1; height: 1px; background: #E4D9C6"></span>or<span style="flex: 1; height: 1px; background: #E4D9C6"></span></div>
+      <form style="display: flex; flex-direction: column; gap: 18px; margin: 0">
+        <label class="fd">Email *<input class="in" type="email" value="ananya@example.com" autocomplete="email"></label>
+        <label class="fd">
+          <span style="display: flex; justify-content: space-between">Password *<a href="ForgotPassword.dc.html" class="lk" style="font-size: 13px">Forgot password?</a></span>
+          <span style="position: relative; display: block"><input class="in" type="password" value="password1" autocomplete="current-password" style="padding-right: 64px"><button type="button" style="position: absolute; right: 4px; top: 4px; height: 44px; padding: 0 12px; border: 0; background: transparent; font: 500 13px Inter, system-ui, sans-serif; color: #2B2016; cursor: pointer">Show</button></span>
+        </label>
+        <a class="btn" href="{{next}}" style="width: 100%; margin-top: 4px">Log in</a>
+      </form>
+      <p style="margin: 0; font-size: 14px; color: #4A3B2C; text-align: center">New here? <a class="lk" href="Signup.dc.html">Create an account</a></p>
+    </div>
+    <div aria-hidden="true" style="border-radius: 20px; overflow: hidden; background: #2B2016; height: 640px; display: flex; flex-direction: column">
+      <div style="padding: 40px 44px 0; color: #F3EBDD"><span class="f" style="font-size: 30px; line-height: 1.2; font-weight: 300">Pure Himalayan beeswax, <em style="color: #E3B04B">poured by hand</em></span></div>
+      <div style="flex: 1; min-height: 0; display: flex; justify-content: center"><div style="height: 100%; aspect-ratio: 4 / 5"><dc-import name="Candle" kind="taper" tone="natural" bg="#2B2016" hint-size="100%,520px"></dc-import></div></div>
+    </div>
+  </main>
+  <div style="margin-top: auto"><dc-import name="Footer" hint-size="100%,470px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"message":{"editor":"enum","options":["none","wrong email or password","unfinished sign-up","uses Google","blocked","too many attempts"],"default":"none"},"fromCheckout":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const m = this.props.message ?? 'none';
+    const T = {
+      'wrong email or password': 'Wrong email or password.',
+      'unfinished sign-up': 'Finish creating your account — we’ve emailed you a link.',
+      'uses Google': 'This account uses Google sign-in.',
+      'blocked': 'Your account has been blocked. Please contact us.',
+      'too many attempts': 'Too many attempts. Please try again in a few minutes.'
+    };
+    const err = m === 'wrong email or password' || m === 'blocked' || m === 'too many attempts';
+    const fc = this.props.fromCheckout ?? true;
+    return { msg: T[m] || '', resend: m === 'unfinished sign-up', msgBg: err ? '#F7E1DA' : '#F6E6C2', msgFg: err ? '#7A2716' : '#2B2016', fromCheckout: fc, next: fc ? 'Checkout.dc.html' : 'Account.dc.html' };
+  }
+}
+</script>
+</body>
+</html>

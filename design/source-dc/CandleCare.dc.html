@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Candle care guide — Madhu-Bee</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBF7EF}
+a{color:#2B2016}a:hover{color:#8A5A0E}
+.f{font-family:Fraunces,Georgia,serif;font-weight:400;letter-spacing:-.015em}
+.ey{font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8A5A0E}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:999px;background:#2B2016;color:#FBF7EF;font:500 15px Inter,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer;box-sizing:border-box}
+.btn:hover{background:#4A3A28;color:#FBF7EF}
+.btn2{background:transparent;color:#2B2016;box-shadow:inset 0 0 0 1.5px #2B2016}.btn2:hover{background:#F3EBDD;color:#2B2016}
+.btnh{background:#E3B04B;color:#2B2016}.btnh:hover{background:#D19A33;color:#2B2016}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;height:52px;border-radius:999px;border:1px solid #9C8B70;background:#FFFFFF;font:500 15px Inter,system-ui,sans-serif;color:#2B2016;cursor:pointer;width:100%}
+.in{height:52px;border:1px solid #9C8B70;border-radius:10px;background:#FFFDF8;padding:0 14px;font:400 15px Inter,system-ui,sans-serif;color:#2B2016;box-sizing:border-box;width:100%}
+.fd{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:500}
+.err{font-weight:500;color:#A3361F;font-size:13px}
+.lk{color:#8A5A0E;text-decoration:underline;text-underline-offset:4px;font-weight:500}
+.card{display:flex;flex-direction:column;gap:18px;padding:28px;border-radius:16px;background:#FFFDF8;box-shadow:inset 0 0 0 1px #E4D9C6}
+.lab{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#6E5F4E}
+.row{display:flex;justify-content:space-between;gap:16px;font-size:15px}
+.qb{width:40px;height:40px;border:0;background:transparent;border-radius:50%;color:#2B2016;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.nv{display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;border-radius:10px;text-decoration:none;font-size:15px;color:#2B2016}
+details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(180deg)}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #FBF7EF; font-family: Inter, system-ui, sans-serif; color: #2B2016">
+  <dc-import name="Header" active="care" hint-size="100%,193px"></dc-import>
+  <main style="display: flex; flex-direction: column">
+    <section style="max-width: 1280px; width: 100%; margin: 0 auto; padding: 64px 40px 64px; box-sizing: border-box; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 48px 80px; align-items: center">
+      <div style="display: flex; flex-direction: column; gap: 22px">
+        <span class="ey">Candle care guide</span>
+        <h1 class="f" style="margin: 0; font-size: 72px; line-height: 1.02; font-weight: 300">A little care, a lot more light</h1>
+        <p style="margin: 0; font-size: 18px; line-height: 1.65; color: #4A3B2C; max-width: 520px">Beeswax is a natural wax and rewards a few good habits. Follow these and your candles will burn longer, cleaner and more evenly.</p>
+      </div>
+      <div style="border-radius: 20px; overflow: hidden; height: 440px"><dc-import name="Candle" kind="pillar" ratio="3 / 2" bg="#F3EBDD" hint-size="100%,440px"></dc-import></div>
+    </section>
+    <section aria-label="Care tips" style="max-width: 1280px; width: 100%; margin: 0 auto; padding: 24px 40px 40px; box-sizing: border-box">
+      <ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 20px">
+        <sc-for list="{{tips}}" as="t" hint-placeholder-count="7">
+          <li style="display: flex; gap: 22px; padding: 32px; border-radius: 16px; background: #FFFDF8; box-shadow: inset 0 0 0 1px #E4D9C6">
+            <svg viewBox="0 0 48 54" width="48" height="54" aria-hidden="true" style="flex: none"><path d="M24 2.5L44.5 14.25V39.75L24 51.5L3.5 39.75V14.25Z" fill="#F3EBDD" stroke="#D19A33" stroke-width="2.4" stroke-linejoin="round"/><text x="24" y="33" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="18" fill="#8A5A0E">{{t.n}}</text></svg>
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <h2 class="f" style="margin: 0; font-size: 24px; font-weight: 500">{{t.title}}</h2>
+              <p style="margin: 0; font-size: 15px; line-height: 1.7; color: #4A3B2C">{{t.text}}</p>
+            </div>
+          </li>
+        </sc-for>
+      </ol>
+    </section>
+    <section style="max-width: 1280px; width: 100%; margin: 0 auto; padding: 40px 40px 112px; box-sizing: border-box">
+      <div style="background: #2B2016; color: #F3EBDD; border-radius: 20px; padding: 56px 64px; display: flex; justify-content: space-between; align-items: center; gap: 32px; flex-wrap: wrap">
+        <div style="display: flex; flex-direction: column; gap: 12px; max-width: 620px"><h2 class="f" style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 300">Ready for your next candle?</h2><p style="margin: 0; font-size: 16px; color: #C9B89D">Every Madhu-Bee candle comes with these care tips in the box.</p></div>
+        <a class="btn btnh" href="Shop.dc.html">Shop candles <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </section>
+  </main>
+  <div style="margin-top: auto"><dc-import name="Footer" hint-size="100%,470px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 2400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { tips: [{"n": "1", "title": "The first burn", "text": "Let the first burn melt the whole top to the edges, about 1 hour per 2.5 cm of width. This stops tunnelling later."}, {"n": "2", "title": "Trim the wick", "text": "Before each burn, trim the wick to about 5 mm. A short wick gives a calm, bright flame without smoke."}, {"n": "3", "title": "How long to burn", "text": "Burn for up to 3 hours at a time, then let the candle cool fully before lighting it again."}, {"n": "4", "title": "Away from drafts", "text": "Fans, open windows and AC vents make the flame flicker and the wax drip. Find a still spot."}, {"n": "5", "title": "Never leave it unattended", "text": "Keep candles away from children, pets, curtains and anything that can catch fire. Put it out before you leave the room."}, {"n": "6", "title": "Storing candles", "text": "Keep candles somewhere cool, dark and dry, lying flat or upright, away from direct sun."}, {"n": "7", "title": "The white “bloom”", "text": "Pure beeswax can grow a soft white film over time. It is natural. Wipe it with a soft cloth or warm it gently with a hairdryer."}] };
+  }
+}
+</script>
+</body>
+</html>

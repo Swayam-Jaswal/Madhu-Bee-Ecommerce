@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admins — Madhu-Bee admin</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBF7EF}
+a{color:#2B2016}a:hover{color:#8A5A0E}
+.f{font-family:Fraunces,Georgia,serif;font-weight:400;letter-spacing:-.015em}
+.ey{font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8A5A0E}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:999px;background:#2B2016;color:#FBF7EF;font:500 15px Inter,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer;box-sizing:border-box}
+.btn:hover{background:#4A3A28;color:#FBF7EF}
+.btn2{background:transparent;color:#2B2016;box-shadow:inset 0 0 0 1.5px #2B2016}.btn2:hover{background:#F3EBDD;color:#2B2016}
+.btnh{background:#E3B04B;color:#2B2016}.btnh:hover{background:#D19A33;color:#2B2016}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;height:52px;border-radius:999px;border:1px solid #9C8B70;background:#FFFFFF;font:500 15px Inter,system-ui,sans-serif;color:#2B2016;cursor:pointer;width:100%}
+.in{height:52px;border:1px solid #9C8B70;border-radius:10px;background:#FFFDF8;padding:0 14px;font:400 15px Inter,system-ui,sans-serif;color:#2B2016;box-sizing:border-box;width:100%}
+.fd{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:500}
+.err{font-weight:500;color:#A3361F;font-size:13px}
+.lk{color:#8A5A0E;text-decoration:underline;text-underline-offset:4px;font-weight:500}
+.card{display:flex;flex-direction:column;gap:18px;padding:28px;border-radius:16px;background:#FFFDF8;box-shadow:inset 0 0 0 1px #E4D9C6}
+.lab{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#6E5F4E}
+.row{display:flex;justify-content:space-between;gap:16px;font-size:15px}
+.qb{width:40px;height:40px;border:0;background:transparent;border-radius:50%;color:#2B2016;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.nv{display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;border-radius:10px;text-decoration:none;font-size:15px;color:#2B2016}
+details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(180deg)}
+.in{height:44px;font-size:14px}
+.sb{height:40px;padding:0 16px;font-size:14px}
+.pn{background:#FFFDF8;border-radius:14px;box-shadow:inset 0 0 0 1px #E4D9C6;padding:24px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;min-width:0}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6E5F4E;padding:12px 14px;border-bottom:1px solid #E4D9C6;white-space:nowrap}
+.t td{padding:13px 14px;border-bottom:1px solid #EFE6D6;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+.t code,.t .nw{white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.tab{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:500;text-decoration:none;color:#2B2016;white-space:nowrap}
+.tl{height:36px;padding:0 4px;border:0;background:transparent;font:500 13px Inter,system-ui,sans-serif;color:#2B2016;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #FBF7EF; font-family: Inter, system-ui, sans-serif; color: #2B2016">
+  
+  <div style="flex: 1 1 248px; max-width: 248px; background: #F3EBDD; border-right: 1px solid #E4D9C6"><dc-import name="AdminNav" active="admins" hint-size="248px,960px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+        <div style="display: flex; flex-direction: column; gap: 6px"><h1 class="f" style="margin: 0; font-size: 36px; line-height: 1.1">Admins</h1><span style="font-size: 14px; color: #6E5F4E">People who can open this admin area</span></div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center"></div>
+      </div></div>
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <section class="pn" aria-label="Admins" style="flex: 999 1 560px; padding: 8px 8px 0"><div style="overflow-x: auto"><table class="t"><thead><tr><th scope="col" style="width: 34%; text-align: left">Admin</th><th scope="col" style="width: 30%; text-align: left">Email</th><th scope="col" style="width: 22%; text-align: left">Last login</th><th scope="col" style="width: 14%; text-align: right"></th></tr></thead><tbody><tr><td style="text-align: left"><span style="display: flex; align-items: center; gap: 10px"><span style="width: 32px; height: 32px; border-radius: 50%; background: #2B2016; color: #F3EBDD; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px">R</span><strong>Rahul</strong><span class="chip" style="background: #F6E6C2; color: #6B4510">You</span></span></td><td style="text-align: left">rahul@[your-domain]</td><td style="text-align: left">18 Dec 2026, 6:37 pm</td><td style="text-align: right"><span style="font-size: 12px; color: #6E5F4E">Can’t remove yourself</span></td></tr><tr><td style="text-align: left"><span style="display: flex; align-items: center; gap: 10px"><span style="width: 32px; height: 32px; border-radius: 50%; background: #E3B04B; color: #2B2016; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px">S</span><strong>[Second admin]</strong></span></td><td style="text-align: left">[email]</td><td style="text-align: left">14 Dec 2026, 10:02 am</td><td style="text-align: right"><button type="button" class="tl" style="color: #A3361F">Remove</button></td></tr></tbody></table></div><p style="margin: 0; padding: 12px 14px 16px; font-size: 12px; color: #6E5F4E">There must be at least one admin. You can’t remove yourself or the last admin.</p></section>
+      <section class="pn" aria-labelledby="h-add" style="flex: 1 1 320px; max-width: 400px">
+        <h2 id="h-add" class="f" style="margin: 0; font-size: 22px">Add admin</h2>
+        <label class="fd">Email *<input class="in" type="email" value="newperson@example.com" aria-invalid="true" style="border-color: #A3361F; box-shadow: inset 0 0 0 1px #A3361F"><span class="err">No confirmed account with this email — ask them to sign up first.</span></label>
+        <button type="button" class="btn sb" style="align-self: flex-start">Add admin</button>
+      </section>
+    </div>
+    <sc-if value="{{confirm}}" hint-placeholder-val="{{ false }}">
+      <div aria-hidden="true" style="position: fixed; inset: 0; background: rgba(43,32,22,.45); z-index: 40"></div>
+      <div role="alertdialog" aria-modal="true" aria-labelledby="rm-t" style="position: fixed; top: 160px; left: 50%; transform: translateX(-50%); width: 440px; max-width: calc(100% - 32px); z-index: 41; background: #FBF7EF; border-radius: 16px; padding: 28px; box-shadow: 0 24px 60px rgba(43,32,22,.3); display: flex; flex-direction: column; gap: 16px; box-sizing: border-box">
+        <h2 id="rm-t" class="f" style="margin: 0; font-size: 26px">Remove this admin?</h2>
+        <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4A3B2C">They’ll keep their customer account but lose access to the admin area.</p>
+        <div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" class="btn btn2 sb">Cancel</button><button type="button" class="btn sb" style="background: #A3361F">Remove admin</button></div>
+      </div>
+    </sc-if>
+  </main>
+  
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"confirmRemove": {"editor": "boolean", "default": false}, "$preview": {"width": 1440, "height": 1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { confirm: !!this.props.confirmRemove };
+  }
+}
+</script>
+</body>
+</html>

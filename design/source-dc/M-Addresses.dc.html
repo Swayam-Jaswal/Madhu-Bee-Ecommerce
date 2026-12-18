@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Addresses (mobile)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBF7EF}
+a{color:#2B2016}a:hover{color:#8A5A0E}
+.f{font-family:Fraunces,Georgia,serif;font-weight:400;letter-spacing:-.015em}
+.ey{font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8A5A0E}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:999px;background:#2B2016;color:#FBF7EF;font:500 15px Inter,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer;box-sizing:border-box}
+.btn:hover{background:#4A3A28;color:#FBF7EF}
+.btn2{background:transparent;color:#2B2016;box-shadow:inset 0 0 0 1.5px #2B2016}.btn2:hover{background:#F3EBDD;color:#2B2016}
+.btnh{background:#E3B04B;color:#2B2016}.btnh:hover{background:#D19A33;color:#2B2016}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;height:52px;border-radius:999px;border:1px solid #9C8B70;background:#FFFFFF;font:500 15px Inter,system-ui,sans-serif;color:#2B2016;cursor:pointer;width:100%}
+.in{height:52px;border:1px solid #9C8B70;border-radius:10px;background:#FFFDF8;padding:0 14px;font:400 15px Inter,system-ui,sans-serif;color:#2B2016;box-sizing:border-box;width:100%}
+.fd{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:500}
+.err{font-weight:500;color:#A3361F;font-size:13px}
+.lk{color:#8A5A0E;text-decoration:underline;text-underline-offset:4px;font-weight:500}
+.card{display:flex;flex-direction:column;gap:18px;padding:28px;border-radius:16px;background:#FFFDF8;box-shadow:inset 0 0 0 1px #E4D9C6}
+.lab{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#6E5F4E}
+.row{display:flex;justify-content:space-between;gap:16px;font-size:15px}
+.qb{width:40px;height:40px;border:0;background:transparent;border-radius:50%;color:#2B2016;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.nv{display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;border-radius:10px;text-decoration:none;font-size:15px;color:#2B2016}
+details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(180deg)}
+[style*="overflow-x: auto"]{scrollbar-width:none}[style*="overflow-x: auto"]::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 100vh; display: flex; flex-direction: column; background: #FBF7EF; font-family: Inter, system-ui, sans-serif; color: #2B2016; overflow: hidden">
+  <dc-import name="HeaderM" logged-in="{{ true }}" hint-size="100%,101px"></dc-import>
+  <main style="padding: 24px 20px 48px; display: flex; flex-direction: column; gap: 18px">
+    <h1 class="f" style="margin: 0; font-size: 38px; font-weight: 300">Addresses</h1>
+    <nav aria-label="Account" style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 0 20px"><a href="M-Account.dc.html" style="flex: none; display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 500; text-decoration: none; box-shadow: inset 0 0 0 1px #9C8B70; color: #2B2016">Profile</a><a href="M-Orders.dc.html" style="flex: none; display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 500; text-decoration: none; box-shadow: inset 0 0 0 1px #9C8B70; color: #2B2016">My orders</a><a href="M-Addresses.dc.html" aria-current="page" style="flex: none; display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 500; text-decoration: none; background: #2B2016; color: #FBF7EF">Addresses</a><button type="button" style="flex: none; height: 40px; padding: 0 12px; border: 0; background: transparent; font: 500 14px Inter, system-ui, sans-serif; color: #6E5F4E">Log out</button></nav>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div style="padding: 28px; border-radius: 16px; background: #F3EBDD"><p class="f" style="margin: 0; font-size: 22px">No saved addresses yet.</p></div></sc-if>
+    <sc-if value="{{list}}" hint-placeholder-val="{{ true }}">
+      <article style="display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 16px; background: #FFFDF8; box-shadow: inset 0 0 0 2px #E3B04B">
+        <div style="display: flex; gap: 8px; align-items: center"><strong style="font-size: 15px">Ananya Sharma</strong><span style="font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; background: #E3B04B; padding: 2px 7px; border-radius: 999px">Default</span></div>
+        <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #4A3B2C">Flat 12B, Lotus Residency, Linking Road, Bandra West · Landmark: near Bandra Station · Mumbai, Maharashtra 400050 · 98765 43210</p>
+        <div style="display: flex; gap: 14px; border-top: 1px solid #E4D9C6"><button type="button" style="height: 44px; padding: 0 4px; border: 0; background: transparent; font: 500 14px Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; color: #2B2016">Edit</button><button type="button" style="height: 44px; padding: 0 4px; border: 0; background: transparent; font: 500 14px Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; color: #A3361F">Delete</button></div>
+      </article>
+      <article style="display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 16px; background: #FFFDF8; box-shadow: inset 0 0 0 1px #E4D9C6">
+        <strong style="font-size: 15px">Ananya Sharma</strong>
+        <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #4A3B2C">[Second address line 1] · [City, state, pincode] · 98765 43210</p>
+        <div style="display: flex; gap: 14px; border-top: 1px solid #E4D9C6"><button type="button" style="height: 44px; padding: 0 4px; border: 0; background: transparent; font: 500 14px Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; color: #2B2016">Edit</button><button type="button" style="height: 44px; padding: 0 4px; border: 0; background: transparent; font: 500 14px Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; color: #A3361F">Delete</button><button type="button" style="height: 44px; padding: 0 4px; border: 0; background: transparent; font: 500 14px Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; color: #2B2016">Set as default</button></div>
+      </article>
+    </sc-if>
+    <sc-if value="{{full}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #6E5F4E">You can save up to 5 addresses.</span></sc-if>
+    <section aria-labelledby="h-add" style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 16px; background: #F3EBDD">
+      <h2 id="h-add" class="f" style="margin: 0; font-size: 22px">Add address</h2>
+      <label class="fd">Full name *<input class="in" value="Ananya Sharma" style="height: 48px"></label>
+      <label class="fd">Mobile number *<input class="in" value="98765 4321" inputmode="numeric" aria-invalid="true" style="height: 48px; border-color: #A3361F; box-shadow: inset 0 0 0 1px #A3361F"><span class="err">Enter a valid 10-digit mobile number</span></label>
+      <label class="fd">Address line 1 *<input class="in" placeholder="Flat, house no., building" style="height: 48px"></label>
+      <label class="fd">Address line 2<input class="in" placeholder="Area, street" style="height: 48px"></label>
+      <label class="fd">Landmark<input class="in" placeholder="Near…" style="height: 48px"></label>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"><label class="fd">City *<input class="in" value="Mumbai" style="height: 48px"></label><label class="fd">Pincode *<input class="in" value="400050" inputmode="numeric" style="height: 48px"></label></div>
+      <label class="fd">State *<select class="in" style="height: 48px"><option>Maharashtra</option><option>Delhi</option><option>Karnataka</option></select></label>
+      <label style="display: flex; align-items: center; gap: 12px; font-size: 14px; min-height: 44px"><input type="checkbox" style="width: 20px; height: 20px; margin: 0; accent-color: #2B2016">Make this my default address</label>
+      <button type="button" class="btn" style="width: 100%">Save address</button>
+      <button type="button" class="btn btn2" style="width: 100%; margin-top: -6px">Cancel</button>
+    </section>
+  </main>
+  <div style="margin-top: auto"><dc-import name="FooterM" hint-size="100%,760px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state": {"editor": "enum", "options": ["saved", "empty", "5 saved"], "default": "saved"}, "$preview": {"width": 390, "height": 1800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.props.state ?? 'saved';
+    return { empty: s === 'empty', list: s !== 'empty', full: s === '5 saved' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Madhu-Bee logo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: inline-flex; flex-direction: {{dir}}; align-items: center; gap: {{gap}}px; font-family: Inter, system-ui, sans-serif; color: {{ink}}">
+  <svg viewBox="0 0 48 54" role="img" aria-label="Madhu-Bee mark" style="flex: none; display: block; width: {{mw}}px; height: {{mh}}px">
+    <defs><clipPath id="mbCut"><rect x="0" y="0" width="48" height="30.2"/><rect x="0" y="32.8" width="48" height="3.4"/><rect x="0" y="38.8" width="48" height="20"/></clipPath></defs>
+    <path d="M24 2.5L44.5 14.25V39.75L24 51.5L3.5 39.75V14.25Z" fill="none" stroke="{{hex}}" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse cx="14" cy="21" rx="6" ry="3.4" transform="rotate(-28 14 21)" fill="{{hex}}" fill-opacity=".35" stroke="{{hex}}" stroke-width="1.8"/>
+    <ellipse cx="34" cy="21" rx="6" ry="3.4" transform="rotate(28 34 21)" fill="{{hex}}" fill-opacity=".35" stroke="{{hex}}" stroke-width="1.8"/>
+    <path d="M24 11C27.5 16.5 33.5 23 33.5 32.5C33.5 39.5 29 45 24 45C19 45 14.5 39.5 14.5 32.5C14.5 23 20.5 16.5 24 11Z" fill="{{flame}}" clip-path="url(#mbCut)"/>
+  </svg>
+  <sc-if value="{{showWord}}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; align-items: {{align}}; gap: {{tg}}px">
+      <span style="font-family: Fraunces, Georgia, serif; font-size: {{size}}px; line-height: 1; font-weight: 500; letter-spacing: -0.015em; white-space: nowrap; display: flex; align-items: center">Madhu<svg viewBox="0 0 10 11" aria-hidden="true" style="width: 0.3em; height: 0.33em; margin: 0.12em 0.07em 0"><path d="M5 .5L9.5 3v5L5 10.5.5 8V3z" fill="{{hex}}"/></svg>Bee</span>
+      <sc-if value="{{tagline}}" hint-placeholder-val="{{ true }}">
+        <span style="font-size: {{ts}}px; line-height: 1; font-weight: 600; letter-spacing: 0.17em; text-transform: uppercase; color: {{muted}}; white-space: nowrap">pure Himalayan beeswax</span>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"size":{"editor":"int","default":44,"min":12,"max":160},"layout":{"editor":"enum","options":["row","stack","mark"],"default":"row"},"onDark":{"editor":"boolean","default":false},"tagline":{"editor":"boolean","default":true},"$preview":{"width":560,"height":260}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = Number(this.props.size ?? 44);
+    const dark = !!this.props.onDark;
+    const layout = this.props.layout ?? 'row';
+    const stack = layout === 'stack';
+    const markOnly = layout === 'mark';
+    const mh = markOnly ? s : (stack ? s * 1.55 : s * 1.45);
+    return {
+      dir: stack ? 'column' : 'row',
+      gap: Math.round(s * (stack ? 0.42 : 0.32)),
+      mw: Math.round(mh * 48 / 54),
+      mh: Math.round(mh),
+      size: s,
+      ts: Math.max(9, Math.round(s * 0.27)),
+      tg: Math.round(s * 0.24),
+      align: stack ? 'center' : 'flex-start',
+      showWord: !markOnly,
+      tagline: this.props.tagline ?? true,
+      ink: dark ? '#F3EBDD' : '#2B2016',
+      flame: dark ? '#F3EBDD' : '#2B2016',
+      hex: dark ? '#E3B04B' : '#D19A33',
+      muted: dark ? '#C9B89D' : '#6E5F4E'
+    };
+  }
+}
+</script>
+</body>
+</html>

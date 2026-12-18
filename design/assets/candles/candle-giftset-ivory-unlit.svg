@@ -1,0 +1,23 @@
+<svg width="400" height="500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <defs><pattern id="mbHex" width="24" height="42" patternUnits="userSpaceOnUse" x="8"><path d="M12 0L24 7V21L12 28L0 21V7Z M12 28V42" fill="none" stroke="#6B4510" stroke-opacity=".2" stroke-width="1.4"/></pattern></defs>
+      <ellipse cx="200" cy="446" rx="146" ry="14" fill="#5A3A10" fill-opacity=".14"/>
+      <path d="M92 302L108 272H292L308 302Z" fill="#1C140D"/>
+      <path d="M150 200H226V302H150Z" fill="#F3EBDD" stroke="#CDBB9C" stroke-width="1.2"/>
+      <path d="M150 200H226V302H150Z" fill="url(#mbHex)"/>
+      <path d="M206 200H226V302H206Z" fill="#D3C3A6" fill-opacity=".5"/>
+      <ellipse cx="188" cy="200" rx="38" ry="7" fill="#F8F1E5" stroke="#CDBB9C" stroke-width="1.2"/>
+      <ellipse cx="188" cy="200.5" rx="25" ry="4" fill="#E6D8BF"/>
+      <g transform="translate(188 195) scale(.72)"><g opacity="0"><circle cx="0" cy="-30" r="92" fill="#FFD27A" fill-opacity=".14"/><circle cx="0" cy="-30" r="52" fill="#FFD27A" fill-opacity=".22"/><path d="M0 -58C8 -44 14 -32 12 -18C10 -6 -10 -6 -12 -18C-14 -32 -8 -44 0 -58Z" fill="#F5A83C"/><path d="M0 -36C4 -29 6 -23 5 -17C4 -12 -4 -12 -5 -17C-6 -23 -4 -29 0 -36Z" fill="#FFF1C9"/></g><path d="M0 -6Q2.5 2 0 12" stroke="#3B2A1A" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+      <g transform="translate(262 290) scale(.78)">
+        <path d="M-44 0V24A44 9 0 0 0 44 24V0Z" fill="#D3CBBC"/><path d="M20 0H44V24A44 9 0 0 1 20 32Z" fill="#B7AC97"/>
+        <ellipse cx="0" cy="0" rx="44" ry="9" fill="#BFB4A0"/><ellipse cx="0" cy=".5" rx="40" ry="7.5" fill="#F8F1E5"/><ellipse cx="0" cy="1" rx="26" ry="4.5" fill="#E6D8BF"/>
+        <path d="M0 -6Q2.5 2 0 12" stroke="#3B2A1A" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </g>
+      <rect x="92" y="302" width="216" height="140" fill="#2B2016"/>
+      <rect x="92" y="302" width="216" height="12" fill="#E3B04B"/>
+      <g transform="translate(176 340)">
+        <path d="M24 2.5L44.5 14.25V39.75L24 51.5L3.5 39.75V14.25Z" fill="none" stroke="#E3B04B" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M24 11C27.5 16.5 33.5 23 33.5 32.5C33.5 39.5 29 45 24 45C19 45 14.5 39.5 14.5 32.5C14.5 23 20.5 16.5 24 11Z" fill="#F3EBDD"/>
+      </g>
+      <text x="200" y="420" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" letter-spacing="3" fill="#C9B89D">MADHU-BEE</text>
+    </svg>

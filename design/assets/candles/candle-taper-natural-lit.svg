@@ -1,0 +1,18 @@
+<svg width="400" height="500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <ellipse cx="200" cy="448" rx="124" ry="13" fill="#5A3A10" fill-opacity=".13"/>
+      <ellipse cx="200" cy="440" rx="104" ry="14" fill="#A87A2E"/>
+      <ellipse cx="200" cy="435" rx="104" ry="13" fill="#C99A45"/>
+      <ellipse cx="200" cy="435" rx="86" ry="9" fill="#B5862F"/>
+      <g transform="translate(170 434)">
+        <path d="M-11 -330C-11 -337 11 -337 11 -330L13.5 -22H-13.5Z" fill="#E3B04B" stroke="#C08A2A" stroke-width="1.2"/>
+        <path d="M3 -334L11 -330L13.5 -22H5Z" fill="#B98326" fill-opacity=".5"/>
+        <rect x="-18" y="-24" width="36" height="24" rx="3" fill="#C99A45"/><rect x="6" y="-24" width="12" height="24" rx="2" fill="#A87A2E"/>
+        <g transform="translate(0 -342) scale(.78)"><g opacity="1"><circle cx="0" cy="-30" r="92" fill="#FFD27A" fill-opacity=".14"/><circle cx="0" cy="-30" r="52" fill="#FFD27A" fill-opacity=".22"/><path d="M0 -58C8 -44 14 -32 12 -18C10 -6 -10 -6 -12 -18C-14 -32 -8 -44 0 -58Z" fill="#F5A83C"/><path d="M0 -36C4 -29 6 -23 5 -17C4 -12 -4 -12 -5 -17C-6 -23 -4 -29 0 -36Z" fill="#FFF1C9"/></g><path d="M0 -6Q2.5 2 0 12" stroke="#3B2A1A" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+      </g>
+      <g transform="translate(230 434)">
+        <path d="M-11 -300C-11 -307 11 -307 11 -300L13.5 -22H-13.5Z" fill="#E3B04B" stroke="#C08A2A" stroke-width="1.2"/>
+        <path d="M3 -304L11 -300L13.5 -22H5Z" fill="#B98326" fill-opacity=".5"/>
+        <rect x="-18" y="-24" width="36" height="24" rx="3" fill="#C99A45"/><rect x="6" y="-24" width="12" height="24" rx="2" fill="#A87A2E"/>
+        <g transform="translate(0 -312) scale(.78)"><g opacity="1"><circle cx="0" cy="-30" r="92" fill="#FFD27A" fill-opacity=".14"/><circle cx="0" cy="-30" r="52" fill="#FFD27A" fill-opacity=".22"/><path d="M0 -58C8 -44 14 -32 12 -18C10 -6 -10 -6 -12 -18C-14 -32 -8 -44 0 -58Z" fill="#F5A83C"/><path d="M0 -36C4 -29 6 -23 5 -17C4 -12 -4 -12 -5 -17C-6 -23 -4 -29 0 -36Z" fill="#FFF1C9"/></g><path d="M0 -6Q2.5 2 0 12" stroke="#3B2A1A" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+      </g>
+    </svg>

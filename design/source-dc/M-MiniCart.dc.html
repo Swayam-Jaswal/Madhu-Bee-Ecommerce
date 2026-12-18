@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mini cart (mobile)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBF7EF}
+a{color:#2B2016}a:hover{color:#8A5A0E}
+.f{font-family:Fraunces,Georgia,serif;font-weight:400;letter-spacing:-.015em}
+.ey{font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8A5A0E}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:999px;background:#2B2016;color:#FBF7EF;font:500 15px Inter,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer;box-sizing:border-box}
+.btn:hover{background:#4A3A28;color:#FBF7EF}
+.btn2{background:transparent;color:#2B2016;box-shadow:inset 0 0 0 1.5px #2B2016}.btn2:hover{background:#F3EBDD;color:#2B2016}
+.btnh{background:#E3B04B;color:#2B2016}.btnh:hover{background:#D19A33;color:#2B2016}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;height:52px;border-radius:999px;border:1px solid #9C8B70;background:#FFFFFF;font:500 15px Inter,system-ui,sans-serif;color:#2B2016;cursor:pointer;width:100%}
+.in{height:52px;border:1px solid #9C8B70;border-radius:10px;background:#FFFDF8;padding:0 14px;font:400 15px Inter,system-ui,sans-serif;color:#2B2016;box-sizing:border-box;width:100%}
+.fd{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:500}
+.err{font-weight:500;color:#A3361F;font-size:13px}
+.lk{color:#8A5A0E;text-decoration:underline;text-underline-offset:4px;font-weight:500}
+.card{display:flex;flex-direction:column;gap:18px;padding:28px;border-radius:16px;background:#FFFDF8;box-shadow:inset 0 0 0 1px #E4D9C6}
+.lab{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#6E5F4E}
+.row{display:flex;justify-content:space-between;gap:16px;font-size:15px}
+.qb{width:40px;height:40px;border:0;background:transparent;border-radius:50%;color:#2B2016;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.nv{display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;border-radius:10px;text-decoration:none;font-size:15px;color:#2B2016}
+details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(180deg)}
+[style*="overflow-x: auto"]{scrollbar-width:none}[style*="overflow-x: auto"]::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FBF7EF; font-family: Inter, system-ui, sans-serif; color: #2B2016">
+  
+  <dc-import name="HeaderM" hint-size="100%,101px"></dc-import>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(43,32,22,.5)"></div>
+  <aside role="dialog" aria-modal="true" aria-labelledby="mc-title" style="position: absolute; left: 0; right: 0; bottom: 0; top: 72px; background: #FBF7EF; border-radius: 20px 20px 0 0; display: flex; flex-direction: column; overflow: hidden">
+    <span aria-hidden="true" style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: #E4D9C6; margin-top: 10px"></span>
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 20px 14px">
+      <h2 id="mc-title" class="f" style="margin: 0; font-size: 26px">Your cart <span style="font-family: Inter, system-ui, sans-serif; font-size: 14px; color: #6E5F4E">({{count}})</span></h2>
+      <button type="button" aria-label="Close cart" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #F3EBDD; color: #2B2016; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+      <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 32px; text-align: center">
+        <svg viewBox="0 0 48 54" width="64" height="72" aria-hidden="true"><path d="M24 2.5L44.5 14.25V39.75L24 51.5L3.5 39.75V14.25Z" fill="#F3EBDD" stroke="#D19A33" stroke-width="2" stroke-linejoin="round"/><path d="M16 22h16l-1.2 15H17.2z M20 22v-2a4 4 0 0 1 8 0v2" fill="none" stroke="#8A5A0E" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <p class="f" style="margin: 0; font-size: 24px">Your cart is empty</p>
+        <a class="btn" href="M-Shop.dc.html" style="width: 100%">Shop candles</a>
+      </div>
+    </sc-if>
+    <sc-if value="{{full}}" hint-placeholder-val="{{ true }}">
+      <div style="padding: 14px 20px; display: flex; flex-direction: column; gap: 8px; background: #F3EBDD">
+        <span style="font-size: 13px">Add <strong>₹51</strong> more for free shipping</span>
+        <div style="height: 6px; border-radius: 999px; background: #E4D9C6"><div style="width: 95%; height: 100%; border-radius: 999px; background: #E3B04B"></div></div>
+      </div>
+      <ul style="list-style: none; margin: 0; padding: 4px 20px; flex: 1; overflow: auto">
+        <sc-for list="{{lines}}" as="l" hint-placeholder-count="2">
+          <li style="display: flex; gap: 14px; padding: 16px 0; border-bottom: 1px solid #E4D9C6">
+            <div style="width: 80px; flex: none; border-radius: 8px; overflow: hidden"><dc-import name="Candle" kind="{{l.kind}}" hint-size="80px,100px"></dc-import></div>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <div style="display: flex; justify-content: space-between; gap: 8px"><span class="f" style="font-size: 16px; line-height: 1.25">{{l.name}}</span><strong style="font-size: 14px">{{l.total}}</strong></div>
+              <span style="font-size: 12px; color: #6E5F4E">{{l.variant}} · {{l.unit}} each</span>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px">
+                <div role="group" aria-label="Quantity" style="display: flex; align-items: center; height: 40px; border-radius: 999px; box-shadow: inset 0 0 0 1px #9C8B70"><button type="button" class="qb" aria-label="Decrease quantity"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><span style="width: 20px; text-align: center; font-size: 14px; font-weight: 600">{{l.qty}}</span><button type="button" class="qb" aria-label="Increase quantity"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+                <button type="button" style="height: 40px; border: 0; background: transparent; font: 500 13px Inter, system-ui, sans-serif; color: #6E5F4E; text-decoration: underline; text-underline-offset: 3px">Remove</button>
+              </div>
+            </div>
+          </li>
+        </sc-for>
+      </ul>
+      <div style="padding: 16px 20px 24px; border-top: 1px solid #E4D9C6; display: flex; flex-direction: column; gap: 12px; background: #FBF7EF">
+        <div class="row" style="font-size: 16px"><span>Subtotal</span><strong>₹948</strong></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"><a class="btn btn2" href="M-Cart.dc.html">View cart</a><a class="btn" href="M-Checkout.dc.html">Checkout</a></div>
+      </div>
+    </sc-if>
+  </aside>
+  
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"empty": {"editor": "boolean", "default": false}, "$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const e = !!this.props.empty;
+    return { empty: e, full: !e, count: e ? 0 : 2, lines: [
+      { name: 'Classic Honeycomb Pillar', variant: 'Natural / Small', unit: '₹549', qty: 1, total: '₹549', kind: 'pillar' },
+      { name: 'Pure Beeswax Tealights', variant: 'Pack of 6', unit: '₹399', qty: 1, total: '₹399', kind: 'tealight' } ] };
+  }
+}
+</script>
+</body>
+</html>

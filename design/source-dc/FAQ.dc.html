@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FAQ — Madhu-Bee</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBF7EF}
+a{color:#2B2016}a:hover{color:#8A5A0E}
+.f{font-family:Fraunces,Georgia,serif;font-weight:400;letter-spacing:-.015em}
+.ey{font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8A5A0E}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:999px;background:#2B2016;color:#FBF7EF;font:500 15px Inter,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer;box-sizing:border-box}
+.btn:hover{background:#4A3A28;color:#FBF7EF}
+.btn2{background:transparent;color:#2B2016;box-shadow:inset 0 0 0 1.5px #2B2016}.btn2:hover{background:#F3EBDD;color:#2B2016}
+.btnh{background:#E3B04B;color:#2B2016}.btnh:hover{background:#D19A33;color:#2B2016}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;height:52px;border-radius:999px;border:1px solid #9C8B70;background:#FFFFFF;font:500 15px Inter,system-ui,sans-serif;color:#2B2016;cursor:pointer;width:100%}
+.in{height:52px;border:1px solid #9C8B70;border-radius:10px;background:#FFFDF8;padding:0 14px;font:400 15px Inter,system-ui,sans-serif;color:#2B2016;box-sizing:border-box;width:100%}
+.fd{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:500}
+.err{font-weight:500;color:#A3361F;font-size:13px}
+.lk{color:#8A5A0E;text-decoration:underline;text-underline-offset:4px;font-weight:500}
+.card{display:flex;flex-direction:column;gap:18px;padding:28px;border-radius:16px;background:#FFFDF8;box-shadow:inset 0 0 0 1px #E4D9C6}
+.lab{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#6E5F4E}
+.row{display:flex;justify-content:space-between;gap:16px;font-size:15px}
+.qb{width:40px;height:40px;border:0;background:transparent;border-radius:50%;color:#2B2016;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.nv{display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;border-radius:10px;text-decoration:none;font-size:15px;color:#2B2016}
+details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(180deg)}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #FBF7EF; font-family: Inter, system-ui, sans-serif; color: #2B2016">
+  <dc-import name="Header"  hint-size="100%,193px"></dc-import>
+  <main style="max-width: 1280px; width: 100%; margin: 0 auto; padding: 64px 40px 112px; box-sizing: border-box; display: flex; flex-direction: column; gap: 48px">
+    <div style="display: flex; flex-direction: column; gap: 18px; max-width: 720px">
+      <span class="ey">Help</span>
+      <h1 class="f" style="margin: 0; font-size: 72px; line-height: 1.02; font-weight: 300">Questions, answered</h1>
+      <p style="margin: 0; font-size: 18px; line-height: 1.6; color: #4A3B2C">Everything about orders, delivery, payments and our candles.</p>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 40px 72px; align-items: flex-start">
+      <nav aria-label="FAQ topics" style="flex: 1 1 220px; max-width: 260px; display: flex; flex-direction: column; gap: 4px">
+        <sc-for list="{{faq}}" as="g" hint-placeholder-count="5"><a href="#{{g.id}}" class="nv" style="font-size: 15px">{{g.g}}</a></sc-for>
+      </nav>
+      <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 48px">
+        <sc-for list="{{faq}}" as="g" hint-placeholder-count="5">
+          <section id="{{g.id}}" style="display: flex; flex-direction: column">
+            <h2 class="f" style="margin: 0 0 12px; font-size: 32px; font-weight: 400">{{g.g}}</h2>
+            <sc-for list="{{g.qs}}" as="q" hint-placeholder-count="3">
+              <details open="{{q.open}}" style="border-bottom: 1px solid #E4D9C6">
+                <summary style="display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; font-size: 17px; font-weight: 500">{{q.q}}<svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+                <p style="margin: 0; padding: 0 40px 22px 0; font-size: 15px; line-height: 1.7; color: #4A3B2C">{{q.a}}</p>
+              </details>
+            </sc-for>
+          </section>
+        </sc-for>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; padding: 36px 40px; border-radius: 16px; background: #F3EBDD">
+          <p class="f" style="margin: 0; font-size: 28px">Still have a question?</p>
+          <a class="btn" href="Contact.dc.html">Contact us</a>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div style="margin-top: auto"><dc-import name="Footer" hint-size="100%,470px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 2500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { faq: [{"g": "Orders & shipping", "qs": [{"q": "Where do you ship?", "a": "Anywhere in India. We don’t ship outside India yet.", "open": true}, {"q": "How long does delivery take?", "a": "Orders ship in 1–2 business days and arrive in 3–7 business days.", "open": false}, {"q": "How do I track my order?", "a": "Once it ships, we email you a tracking link. You’ll also find it in My orders.", "open": false}], "id": "g0"}, {"g": "Payments", "qs": [{"q": "Which payment methods do you accept?", "a": "UPI, credit and debit cards, netbanking and wallets, all through Razorpay.", "open": false}, {"q": "Do you offer cash on delivery?", "a": "No. All orders are paid online when you check out.", "open": false}], "id": "g1"}, {"g": "Cancellations & refunds", "qs": [{"q": "Can I cancel my order?", "a": "Yes, before it ships. You’ll get a full refund to your original payment method.", "open": false}, {"q": "My candle arrived damaged. What now?", "a": "Tell us within 48 hours with photos and we’ll send a replacement or refund you.", "open": false}], "id": "g2"}, {"g": "About our candles", "qs": [{"q": "What is pure beeswax?", "a": "Wax made by honeybees, gently melted and filtered. Nothing is added to our candles.", "open": false}, {"q": "How long do they burn?", "a": "It depends on the size. Each product page lists the burn time, from about 4 hours for a tealight to 60 hours for a large pillar.", "open": false}, {"q": "Are they scented?", "a": "No added scent. Beeswax has its own soft, natural honey aroma.", "open": false}], "id": "g3"}, {"g": "Account", "qs": [{"q": "Do I need an account?", "a": "You can browse and fill your cart without one. You’ll log in or sign up at checkout.", "open": false}, {"q": "How do I reset my password?", "a": "Choose “Forgot password?” on the log in page and we’ll email you a link.", "open": false}], "id": "g4"}] };
+  }
+}
+</script>
+</body>
+</html>

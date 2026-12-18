@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout (mobile)</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBF7EF}
+a{color:#2B2016}a:hover{color:#8A5A0E}
+.f{font-family:Fraunces,Georgia,serif;font-weight:400;letter-spacing:-.015em}
+.ey{font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8A5A0E}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:999px;background:#2B2016;color:#FBF7EF;font:500 15px Inter,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer;box-sizing:border-box}
+.btn:hover{background:#4A3A28;color:#FBF7EF}
+.btn2{background:transparent;color:#2B2016;box-shadow:inset 0 0 0 1.5px #2B2016}.btn2:hover{background:#F3EBDD;color:#2B2016}
+.btnh{background:#E3B04B;color:#2B2016}.btnh:hover{background:#D19A33;color:#2B2016}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;height:52px;border-radius:999px;border:1px solid #9C8B70;background:#FFFFFF;font:500 15px Inter,system-ui,sans-serif;color:#2B2016;cursor:pointer;width:100%}
+.in{height:52px;border:1px solid #9C8B70;border-radius:10px;background:#FFFDF8;padding:0 14px;font:400 15px Inter,system-ui,sans-serif;color:#2B2016;box-sizing:border-box;width:100%}
+.fd{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:500}
+.err{font-weight:500;color:#A3361F;font-size:13px}
+.lk{color:#8A5A0E;text-decoration:underline;text-underline-offset:4px;font-weight:500}
+.card{display:flex;flex-direction:column;gap:18px;padding:28px;border-radius:16px;background:#FFFDF8;box-shadow:inset 0 0 0 1px #E4D9C6}
+.lab{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#6E5F4E}
+.row{display:flex;justify-content:space-between;gap:16px;font-size:15px}
+.qb{width:40px;height:40px;border:0;background:transparent;border-radius:50%;color:#2B2016;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.nv{display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;border-radius:10px;text-decoration:none;font-size:15px;color:#2B2016}
+details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(180deg)}
+[style*="overflow-x: auto"]{scrollbar-width:none}[style*="overflow-x: auto"]::-webkit-scrollbar{display:none}
+body{margin:0}
+</style>
+</head>
+<body>
+<div style="width: 390px; min-height: 100vh; display: flex; flex-direction: column; background: #FBF7EF; font-family: Inter, system-ui, sans-serif; color: #2B2016; overflow: hidden">
+  
+
+<header style="width: 100%; background: #FBF7EF; font-family: Inter, system-ui, sans-serif; color: #2B2016; border-bottom: 1px solid #E4D9C6">
+  <div style="background: #2B2016; color: #F3EBDD; font-size: 12px; display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; text-align: center">
+    <span>Free shipping on orders above ₹999</span>
+  </div>
+  <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 64px; padding: 0 8px">
+    <div style="display: flex; align-items: center">
+      <button type="button" aria-label="Open menu" style="width: 44px; height: 44px; border: 0; background: transparent; color: #2B2016; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"></path></svg></button>
+      <button type="button" aria-label="Search" style="width: 44px; height: 44px; border: 0; background: transparent; color: #2B2016; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button>
+    </div>
+    <a href="M-Home.html" aria-label="Madhu-Bee home" style="display: flex; text-decoration: none">
+      
+
+<div style="display: inline-flex; flex-direction: row; align-items: center; gap: 7px; font-family: Inter, system-ui, sans-serif; color: #2B2016">
+  <svg viewBox="0 0 48 54" role="img" aria-label="Madhu-Bee mark" style="flex: none; display: block; width: 28px; height: 32px">
+    <defs><clippath id="mbCut"><rect x="0" y="0" width="48" height="30.2"></rect><rect x="0" y="32.8" width="48" height="3.4"></rect><rect x="0" y="38.8" width="48" height="20"></rect></clippath></defs>
+    <path d="M24 2.5L44.5 14.25V39.75L24 51.5L3.5 39.75V14.25Z" fill="none" stroke="#D19A33" stroke-width="3" stroke-linejoin="round"></path>
+    <ellipse cx="14" cy="21" rx="6" ry="3.4" transform="rotate(-28 14 21)" fill="#D19A33" fill-opacity=".35" stroke="#D19A33" stroke-width="1.8"></ellipse>
+    <ellipse cx="34" cy="21" rx="6" ry="3.4" transform="rotate(28 34 21)" fill="#D19A33" fill-opacity=".35" stroke="#D19A33" stroke-width="1.8"></ellipse>
+    <path d="M24 11C27.5 16.5 33.5 23 33.5 32.5C33.5 39.5 29 45 24 45C19 45 14.5 39.5 14.5 32.5C14.5 23 20.5 16.5 24 11Z" fill="#2B2016" clip-path="url(#mbCut)"></path>
+  </svg>
+  
+    <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 5px">
+      <span style="font-family: Fraunces, Georgia, serif; font-size: 22px; line-height: 1; font-weight: 500; letter-spacing: -0.015em; white-space: nowrap; display: flex; align-items: center">Madhu<svg viewBox="0 0 10 11" aria-hidden="true" style="width: 0.3em; height: 0.33em; margin: 0.12em 0.07em 0"><path d="M5 .5L9.5 3v5L5 10.5.5 8V3z" fill="#D19A33"></path></svg>Bee</span>
+      
+    </div>
+  
+</div>
+
+    </a>
+    <div style="display: flex; align-items: center; justify-content: flex-end">
+      <a href="M-Account.html" aria-label="Your account" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #2B2016"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg></a>
+      <a href="M-Cart.html" aria-label="Cart, 2 items" style="position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #2B2016">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
+        
+          <span style="position: absolute; top: 3px; right: 1px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: #E3B04B; color: #2B2016; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">2</span>
+        
+      </a>
+    </div>
+  </div>
+</header>
+
+  <main style="padding: 20px 20px 48px; display: flex; flex-direction: column; gap: 16px">
+    <a href="M-Cart.html" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; font-weight: 500; text-decoration: none"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Back to cart</a>
+    <h1 class="f" style="margin: 0; font-size: 38px; font-weight: 300">Checkout</h1>
+    
+    <section style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 16px; background: #FFFDF8; box-shadow: inset 0 0 0 1px #E4D9C6" aria-labelledby="h-a">
+      <div style="display: flex; align-items: center; gap: 12px"><span style="width: 28px; height: 28px; border-radius: 50%; background: #2B2016; color: #FBF7EF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex: none">1</span><h2 id="h-a" class="f" style="margin: 0; font-size: 22px">Delivery address</h2></div>
+      <label style="display: flex; gap: 12px; padding: 16px; border-radius: 12px; box-shadow: inset 0 0 0 2px #2B2016; background: #FBF7EF">
+        <input type="radio" name="a" checked style="width: 20px; height: 20px; margin: 2px 0 0; accent-color: #2B2016; flex: none">
+        <span style="display: flex; flex-direction: column; gap: 3px; font-size: 13px; line-height: 1.5"><span style="display: flex; gap: 8px; align-items: center"><strong style="font-size: 14px">Ananya Sharma</strong><span style="font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; background: #E3B04B; padding: 2px 7px; border-radius: 999px">Default</span></span>Flat 12B, Lotus Residency, Linking Road, Bandra West, near Bandra Station, Mumbai, Maharashtra 400050<span style="color: #6E5F4E">98765 43210</span></span>
+      </label>
+      <label style="display: flex; gap: 12px; padding: 16px; border-radius: 12px; box-shadow: inset 0 0 0 1px #9C8B70">
+        <input type="radio" name="a" style="width: 20px; height: 20px; margin: 2px 0 0; accent-color: #2B2016; flex: none">
+        <span style="display: flex; flex-direction: column; gap: 3px; font-size: 13px; line-height: 1.5"><strong style="font-size: 14px">Ananya Sharma</strong>[Second saved address]<span style="color: #6E5F4E">98765 43210</span></span>
+      </label>
+      <button type="button" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 999px; border: 1.5px dashed #9C8B70; background: transparent; font: 500 14px Inter, system-ui, sans-serif; color: #2B2016">+ Add a new address</button>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 16px; background: #FFFDF8; box-shadow: inset 0 0 0 1px #E4D9C6" aria-labelledby="h-g">
+      <div style="display: flex; align-items: center; gap: 12px"><span style="width: 28px; height: 28px; border-radius: 50%; background: #2B2016; color: #FBF7EF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex: none">2</span><h2 id="h-g" class="f" style="margin: 0; font-size: 22px">Gift note <span style="font-family: Inter, system-ui, sans-serif; font-size: 13px; color: #6E5F4E">optional</span></h2></div>
+      <label style="display: flex; align-items: center; gap: 12px; font-size: 14px; min-height: 44px"><input type="checkbox" checked style="width: 20px; height: 20px; margin: 0; accent-color: #2B2016">Add a gift note</label>
+      <label class="fd">Your note<textarea rows="3" style="border: 1px solid #9C8B70; border-radius: 10px; background: #FFFDF8; padding: 12px; font: 400 15px/1.5 Inter, system-ui, sans-serif; color: #2B2016">Happy birthday, Maa! Love, Ananya</textarea><span style="align-self: flex-end; font-weight: 400; color: #6E5F4E; font-size: 12px">33 / 200</span></label>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 16px; background: #FFFDF8; box-shadow: inset 0 0 0 1px #E4D9C6" aria-labelledby="h-r">
+      <div style="display: flex; align-items: center; gap: 12px"><span style="width: 28px; height: 28px; border-radius: 50%; background: #2B2016; color: #FBF7EF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex: none">3</span><h2 id="h-r" class="f" style="margin: 0; font-size: 22px">Review</h2></div>
+      <div style="display: flex; gap: 12px; align-items: center"><div style="width: 56px; flex: none; border-radius: 6px; overflow: hidden">
+
+<div style="width: 100%; aspect-ratio: 4 / 5; background: #EEE2CB; position: relative; overflow: hidden">
+  
+    <svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+      <defs><pattern id="mbHex" width="24" height="42" patternUnits="userSpaceOnUse" x="8"><path d="M12 0L24 7V21L12 28L0 21V7Z M12 28V42" fill="none" stroke="#6B4510" stroke-opacity=".2" stroke-width="1.4"></path></pattern></defs>
+      <ellipse cx="200" cy="438" rx="118" ry="14" fill="#5A3A10" fill-opacity=".13"></ellipse>
+      <path d="M130 190H270V434A70 12 0 0 1 130 434Z" fill="#E3B04B" stroke="#C08A2A" stroke-width="1.2"></path>
+      <path d="M130 190H270V434A70 12 0 0 1 130 434Z" fill="url(#mbHex)"></path>
+      <path d="M234 190H270V434A70 12 0 0 1 234 444.3Z" fill="#B98326" fill-opacity=".5"></path>
+      <rect x="142" y="190" width="14" height="252" fill="#F2CC74" fill-opacity=".55"></rect>
+      <ellipse cx="200" cy="190" rx="70" ry="12" fill="#EDBE5C" stroke="#C08A2A" stroke-width="1.2"></ellipse>
+      <ellipse cx="200" cy="191" rx="48" ry="7" fill="#D49A38"></ellipse>
+      <g transform="translate(200 184)">
+        <g opacity="1"><circle cx="0" cy="-30" r="92" fill="#FFD27A" fill-opacity=".14"></circle><circle cx="0" cy="-30" r="52" fill="#FFD27A" fill-opacity=".22"></circle><path d="M0 -58C8 -44 14 -32 12 -18C10 -6 -10 -6 -12 -18C-14 -32 -8 -44 0 -58Z" fill="#F5A83C"></path><path d="M0 -36C4 -29 6 -23 5 -17C4 -12 -4 -12 -5 -17C-6 -23 -4 -29 0 -36Z" fill="#FFF1C9"></path></g>
+        <path d="M0 -6Q2.5 2 0 12" stroke="#3B2A1A" stroke-width="3" fill="none" stroke-linecap="round"></path>
+      </g>
+    </svg>
+  
+  
+  
+  
+  
+</div>
+</div><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span class="f" style="font-size: 15px">Classic Honeycomb Pillar</span><span style="font-size: 12px; color: #6E5F4E">Natural / Medium · Qty 1</span></div><strong style="font-size: 14px">₹799</strong></div>
+      <div style="display: flex; gap: 12px; align-items: center"><div style="width: 56px; flex: none; border-radius: 6px; overflow: hidden">
+
+<div style="width: 100%; aspect-ratio: 4 / 5; background: #EEE2CB; position: relative; overflow: hidden">
+  
+  
+  
+    <svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+      <ellipse cx="200" cy="412" rx="150" ry="16" fill="#5A3A10" fill-opacity=".12"></ellipse>
+      <g transform="translate(200 312)">
+        <path d="M-44 0V24A44 9 0 0 0 44 24V0Z" fill="#D3CBBC"></path><path d="M20 0H44V24A44 9 0 0 1 20 32Z" fill="#B7AC97"></path>
+        <ellipse cx="0" cy="0" rx="44" ry="9" fill="#BFB4A0"></ellipse><ellipse cx="0" cy=".5" rx="40" ry="7.5" fill="#EDBE5C"></ellipse><ellipse cx="0" cy="1" rx="26" ry="4.5" fill="#D49A38"></ellipse>
+        <g transform="translate(0 -3) scale(.62)"><g opacity="1"><circle cx="0" cy="-30" r="92" fill="#FFD27A" fill-opacity=".14"></circle><circle cx="0" cy="-30" r="52" fill="#FFD27A" fill-opacity=".22"></circle><path d="M0 -58C8 -44 14 -32 12 -18C10 -6 -10 -6 -12 -18C-14 -32 -8 -44 0 -58Z" fill="#F5A83C"></path><path d="M0 -36C4 -29 6 -23 5 -17C4 -12 -4 -12 -5 -17C-6 -23 -4 -29 0 -36Z" fill="#FFF1C9"></path></g><path d="M0 -6Q2.5 2 0 12" stroke="#3B2A1A" stroke-width="3" fill="none" stroke-linecap="round"></path></g>
+      </g>
+      <g transform="translate(126 366) scale(1.08)">
+        <path d="M-44 0V24A44 9 0 0 0 44 24V0Z" fill="#D3CBBC"></path><path d="M20 0H44V24A44 9 0 0 1 20 32Z" fill="#B7AC97"></path>
+        <ellipse cx="0" cy="0" rx="44" ry="9" fill="#BFB4A0"></ellipse><ellipse cx="0" cy=".5" rx="40" ry="7.5" fill="#EDBE5C"></ellipse><ellipse cx="0" cy="1" rx="26" ry="4.5" fill="#D49A38"></ellipse>
+        <g transform="translate(0 -3) scale(.62)"><g opacity="1"><circle cx="0" cy="-30" r="92" fill="#FFD27A" fill-opacity=".14"></circle><circle cx="0" cy="-30" r="52" fill="#FFD27A" fill-opacity=".22"></circle><path d="M0 -58C8 -44 14 -32 12 -18C10 -6 -10 -6 -12 -18C-14 -32 -8 -44 0 -58Z" fill="#F5A83C"></path><path d="M0 -36C4 -29 6 -23 5 -17C4 -12 -4 -12 -5 -17C-6 -23 -4 -29 0 -36Z" fill="#FFF1C9"></path></g><path d="M0 -6Q2.5 2 0 12" stroke="#3B2A1A" stroke-width="3" fill="none" stroke-linecap="round"></path></g>
+      </g>
+      <g transform="translate(274 366) scale(1.08)">
+        <path d="M-44 0V24A44 9 0 0 0 44 24V0Z" fill="#D3CBBC"></path><path d="M20 0H44V24A44 9 0 0 1 20 32Z" fill="#B7AC97"></path>
+        <ellipse cx="0" cy="0" rx="44" ry="9" fill="#BFB4A0"></ellipse><ellipse cx="0" cy=".5" rx="40" ry="7.5" fill="#EDBE5C"></ellipse><ellipse cx="0" cy="1" rx="26" ry="4.5" fill="#D49A38"></ellipse>
+        <g transform="translate(0 -3) scale(.62)"><g opacity="1"><circle cx="0" cy="-30" r="92" fill="#FFD27A" fill-opacity=".14"></circle><circle cx="0" cy="-30" r="52" fill="#FFD27A" fill-opacity=".22"></circle><path d="M0 -58C8 -44 14 -32 12 -18C10 -6 -10 -6 -12 -18C-14 -32 -8 -44 0 -58Z" fill="#F5A83C"></path><path d="M0 -36C4 -29 6 -23 5 -17C4 -12 -4 -12 -5 -17C-6 -23 -4 -29 0 -36Z" fill="#FFF1C9"></path></g><path d="M0 -6Q2.5 2 0 12" stroke="#3B2A1A" stroke-width="3" fill="none" stroke-linecap="round"></path></g>
+      </g>
+    </svg>
+  
+  
+  
+</div>
+</div><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span class="f" style="font-size: 15px">Pure Beeswax Tealights</span><span style="font-size: 12px; color: #6E5F4E">Pack of 12 · Qty 1</span></div><strong style="font-size: 14px">₹699</strong></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; background: #F3EBDD"><div style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 13px; letter-spacing: .06em">HELLO100</strong><span style="font-size: 12px; color: #6E5F4E">₹100 off orders above ₹999</span></div><button type="button" style="height: 40px; border: 0; background: transparent; font: 500 13px Inter, system-ui, sans-serif; color: #8A5A0E; text-decoration: underline">Remove</button></div>
+      <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid #E4D9C6">
+        <div class="row"><span>Subtotal</span><span>₹1,498</span></div><div class="row"><span>Discount</span><span style="color: #8A5A0E">−₹100</span></div><div class="row"><span>Shipping</span><span>Free</span></div>
+        <div class="row" style="font-size: 18px; font-weight: 600; padding-top: 10px; border-top: 1px solid #E4D9C6"><span>Total</span><span>₹1,398</span></div><span style="font-size: 12px; color: #6E5F4E">incl. of all taxes</span>
+      </div>
+    </section>
+    
+    <div style="padding: 16px; border-radius: 12px; background: #2B2016; color: #F3EBDD; font-size: 14px">We are taking a short break. Orders reopen soon.</div>
+    <p style="margin: 0; display: flex; gap: 8px; justify-content: center; align-items: center; font-size: 12px; color: #4A3B2C; text-align: center"><span style="color: #8A5A0E; display: flex"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>Secure payment by Razorpay — UPI, cards, netbanking, wallets</p>
+  </main>
+  <div style="margin-top: auto">
+
+<footer style="width: 100%; background: #2B2016; color: #F3EBDD; font-family: Inter, system-ui, sans-serif; position: relative; overflow: hidden">
+  <svg aria-hidden="true" style="position: absolute; right: 0; top: 0; width: 220px; height: 260px; opacity: 0.6"><defs><pattern id="mbFootHexM" width="28" height="49" patternUnits="userSpaceOnUse"><path d="M14 0L28 8.2V24.5L14 32.7L0 24.5V8.2Z M14 32.7V49" fill="none" stroke="#E3B04B" stroke-opacity=".16" stroke-width="1"></path></pattern></defs><rect width="100%" height="100%" fill="url(#mbFootHexM)"></rect></svg>
+  <div style="padding: 48px 24px 0; display: flex; flex-direction: column; gap: 36px; position: relative">
+    <div style="display: flex; flex-direction: column; gap: 20px">
+      
+
+<div style="display: inline-flex; flex-direction: row; align-items: center; gap: 9px; font-family: Inter, system-ui, sans-serif; color: #F3EBDD">
+  <svg viewBox="0 0 48 54" role="img" aria-label="Madhu-Bee mark" style="flex: none; display: block; width: 36px; height: 41px">
+    <defs><clippath id="mbCut"><rect x="0" y="0" width="48" height="30.2"></rect><rect x="0" y="32.8" width="48" height="3.4"></rect><rect x="0" y="38.8" width="48" height="20"></rect></clippath></defs>
+    <path d="M24 2.5L44.5 14.25V39.75L24 51.5L3.5 39.75V14.25Z" fill="none" stroke="#E3B04B" stroke-width="3" stroke-linejoin="round"></path>
+    <ellipse cx="14" cy="21" rx="6" ry="3.4" transform="rotate(-28 14 21)" fill="#E3B04B" fill-opacity=".35" stroke="#E3B04B" stroke-width="1.8"></ellipse>
+    <ellipse cx="34" cy="21" rx="6" ry="3.4" transform="rotate(28 34 21)" fill="#E3B04B" fill-opacity=".35" stroke="#E3B04B" stroke-width="1.8"></ellipse>
+    <path d="M24 11C27.5 16.5 33.5 23 33.5 32.5C33.5 39.5 29 45 24 45C19 45 14.5 39.5 14.5 32.5C14.5 23 20.5 16.5 24 11Z" fill="#F3EBDD" clip-path="url(#mbCut)"></path>
+  </svg>
+  
+    <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 7px">
+      <span style="font-family: Fraunces, Georgia, serif; font-size: 28px; line-height: 1; font-weight: 500; letter-spacing: -0.015em; white-space: nowrap; display: flex; align-items: center">Madhu<svg viewBox="0 0 10 11" aria-hidden="true" style="width: 0.3em; height: 0.33em; margin: 0.12em 0.07em 0"><path d="M5 .5L9.5 3v5L5 10.5.5 8V3z" fill="#E3B04B"></path></svg>Bee</span>
+      
+        <span style="font-size: 9px; line-height: 1; font-weight: 600; letter-spacing: 0.17em; text-transform: uppercase; color: #C9B89D; white-space: nowrap">pure Himalayan beeswax</span>
+      
+    </div>
+  
+</div>
+
+      <div style="display: flex; gap: 10px">
+        <a href="#" aria-label="Madhu-Bee on Instagram" style="width: 44px; height: 44px; border-radius: 50%; box-shadow: inset 0 0 0 1px #6E5F4E; display: flex; align-items: center; justify-content: center; color: #F3EBDD"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"></circle></svg></a>
+        <a href="#" aria-label="Madhu-Bee on Facebook" style="width: 44px; height: 44px; border-radius: 50%; box-shadow: inset 0 0 0 1px #6E5F4E; display: flex; align-items: center; justify-content: center; color: #F3EBDD"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"></path></svg></a>
+        <a href="#" aria-label="Madhu-Bee on WhatsApp" style="width: 44px; height: 44px; border-radius: 50%; box-shadow: inset 0 0 0 1px #6E5F4E; display: flex; align-items: center; justify-content: center; color: #F3EBDD"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4A8 8 0 1 1 8.2 19z"></path><path d="M9 9.2c.4 2.4 2.6 4.6 5 5l1-1.2-1.6-1-1 .6c-.8-.4-1.4-1-1.8-1.8l.6-1-1-1.6z"></path></svg></a>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px">
+      <nav aria-label="Shop" style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #E3B04B; padding-bottom: 8px">Shop</span>
+        <a href="M-Shop.html" style="color: #F3EBDD; text-decoration: none; font-size: 14px; padding: 8px 0">Shop all</a>
+        <a href="M-Shop.html" style="color: #F3EBDD; text-decoration: none; font-size: 14px; padding: 8px 0">Pillar candles</a>
+        <a href="M-Shop.html" style="color: #F3EBDD; text-decoration: none; font-size: 14px; padding: 8px 0">Jar candles</a>
+        <a href="M-Shop.html" style="color: #F3EBDD; text-decoration: none; font-size: 14px; padding: 8px 0">Tealights</a>
+        <a href="M-Shop.html" style="color: #F3EBDD; text-decoration: none; font-size: 14px; padding: 8px 0">Tapers</a>
+        <a href="M-Shop.html" style="color: #F3EBDD; text-decoration: none; font-size: 14px; padding: 8px 0">Gift sets</a>
+      </nav>
+      <nav aria-label="Help" style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #E3B04B; padding-bottom: 8px">Help</span>
+        <a href="M-About.html" style="color: #F3EBDD; text-decoration: none; font-size: 14px; padding: 8px 0">About</a>
+        <a href="M-CandleCare.html" style="color: #F3EBDD; text-decoration: none; font-size: 14px; padding: 8px 0">Candle care</a>
+        <a href="M-FAQ.html" style="color: #F3EBDD; text-decoration: none; font-size: 14px; padding: 8px 0">FAQ</a>
+        <a href="M-Contact.html" style="color: #F3EBDD; text-decoration: none; font-size: 14px; padding: 8px 0">Contact</a>
+      </nav>
+      <nav aria-label="Policies" style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #E3B04B; padding-bottom: 8px">Policies</span>
+        <a href="M-Policy.html" style="color: #F3EBDD; text-decoration: none; font-size: 14px; padding: 8px 0">Shipping</a>
+        <a href="M-Policy.html" style="color: #F3EBDD; text-decoration: none; font-size: 14px; padding: 8px 0">Refund &amp; cancellation</a>
+        <a href="M-Policy.html" style="color: #F3EBDD; text-decoration: none; font-size: 14px; padding: 8px 0">Privacy</a>
+        <a href="M-Policy.html" style="color: #F3EBDD; text-decoration: none; font-size: 14px; padding: 8px 0">Terms</a>
+      </nav>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #E3B04B; padding-bottom: 6px">Contact</span>
+        <span style="font-size: 14px">[Store email]</span>
+        <span style="font-size: 14px">[Phone number]</span>
+        <span style="font-size: 14px; line-height: 1.5; color: #C9B89D">[Store address, city, state, pincode]</span>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top: 40px; padding: 20px 24px 28px; border-top: 1px solid #4A3B2C; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #C9B89D; position: relative">
+    <span style="display: flex; align-items: center; gap: 8px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Secure payments by Razorpay</span>
+    <span>© 2026 Madhu-Bee</span>
+  </div>
+  <a href="#" aria-label="Chat with us on WhatsApp" style="position: fixed; right: 16px; bottom: 16px; width: 52px; height: 52px; border-radius: 50%; background: #1FA855; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(43, 32, 22, 0.28); z-index: 20">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4A8 8 0 1 1 8.2 19z"></path><path d="M9 9.2c.4 2.4 2.6 4.6 5 5l1-1.2-1.6-1-1 .6c-.8-.4-1.4-1-1.8-1.8l.6-1-1-1.6z"></path></svg>
+  </a>
+</footer>
+</div>
+</div>
+</body>
+</html>
