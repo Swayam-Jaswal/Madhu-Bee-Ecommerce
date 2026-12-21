@@ -1,0 +1,283 @@
+import { useRef, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Truck, Check, ZoomIn, X } from 'lucide-react';
+import { Cards, Load, useGet, Picture, Stepper } from '@/components/Store';
+import { useSettings } from '@/hooks/useSettings';
+import { useCart } from '@/lib/cart';
+import { formatMoney as money } from '@/lib/money';
+import { PageMeta } from '@/components/common/PageMeta';
+function Options({ p, v, choose }) {
+  return p.options.map((o, i) => {
+    const color = /^colou?r$/i.test(o.name);
+    return (
+      <fieldset key={o.name}>
+        <legend className="mb-3 text-[15px] font-semibold">
+          {color ? 'Colour' : o.name}{' '}
+          <span className="ml-2 font-normal text-muted">{v.optionValues[i]}</span>
+        </legend>
+        <div className="flex flex-wrap gap-3">
+          {o.values.map(({ value, swatch }) => {
+            const selected = v.optionValues[i] === value;
+            const next = p.variants.find(
+              (x) =>
+                x.inStock &&
+                x.optionValues.every((s, j) => s === (j === i ? value : v.optionValues[j])),
+            );
+            return (
+              <button
+                key={value}
+                aria-label={value}
+                title={value}
+                aria-pressed={selected}
+                disabled={!next}
+                onClick={() => choose(next.id)}
+                className={
+                  'min-h-11 rounded-full text-sm font-medium disabled:line-through ' +
+                  (color
+                    ? 'size-11 border border-propolis/25 ' +
+                      (selected ? 'ring-2 ring-propolis ring-offset-4 ring-offset-ivory' : '')
+                    : selected
+                      ? 'bg-propolis px-6 text-ivory'
+                      : 'border border-input-border px-6 hover:bg-wax')
+                }
+                style={{ backgroundColor: swatch || undefined }}
+              >
+                {color ? (!next ? '╱' : '') : value}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+    );
+  });
+}
+function Buy({ p, v, choose, s }) {
+  const [qty, set] = useState(1),
+    [index, select] = useState(0);
+  const modal = useRef(null),
+    navigate = useNavigate();
+  const match = (i) => Number(v.optionValues.includes(i.optionValue));
+  const images = [...p.images].sort((a, b) => match(b) - match(a));
+  const img = images[index];
+  const add = (buy) => {
+    if (useCart.getState().add(p.id, v.id, qty, !buy) && buy) navigate('/checkout');
+  };
+  const details = [
+    ['Wax', p.specs.waxType],
+    ['Wick', p.specs.wick],
+    ['Scent', p.specs.scent],
+    [
+      'Burn time',
+      v.burnTimeHours || p.specs.burnTimeHours
+        ? (v.burnTimeHours || p.specs.burnTimeHours) + ' hours'
+        : null,
+    ],
+    ['Dimensions', v.dimensions || p.specs.dimensions],
+    ['Net weight', v.weightGrams + ' g'],
+    ['Country of origin', p.countryOfOrigin],
+  ];
+  return (
+    <div className="grid items-start gap-7 md:grid-cols-[1.18fr_1fr] md:gap-10 lg:gap-16">
+      <div className="flex min-w-0 flex-col-reverse gap-4 lg:flex-row">
+        <div className="flex gap-3 overflow-auto lg:w-[88px] lg:flex-col">
+          {images.map((x, i) => (
+            <button
+              aria-pressed={i === index}
+              className={
+                'w-16 shrink-0 rounded-image lg:w-full ' +
+                (i === index ? 'border-2 border-propolis' : '')
+              }
+              key={x.url}
+              onClick={() => select(i)}
+            >
+              <Picture image={x} />
+            </button>
+          ))}
+        </div>
+        <button
+          className="relative flex-1"
+          aria-label="Open photo full size"
+          onClick={() => modal.current.showModal()}
+        >
+          <Picture image={img} eager className="rounded-panel" />
+          <span className="absolute bottom-4 left-4 rounded-full bg-ivory px-3 py-1 text-xs">
+            {index + 1} / {images.length}
+          </span>
+          <span className="absolute right-4 bottom-4 rounded-full bg-ivory p-3">
+            <ZoomIn size={20} />
+          </span>
+        </button>
+        <dialog className="m-auto bg-ivory backdrop:bg-black/60" ref={modal}>
+          <button
+            className="absolute top-4 right-4 rounded-full bg-ivory p-3"
+            aria-label="Close"
+            onClick={() => modal.current.close()}
+          >
+            <X />
+          </button>
+          <img
+            className="max-h-[90dvh] w-[min(90vw,800px)] bg-sand object-contain"
+            src={img?.url}
+            alt={img?.alt}
+          />
+        </dialog>
+      </div>
+      <div className="stack gap-6 md:gap-7">
+        <div className="stack gap-3.5">
+          <span className="eyebrow">{p.category.name}</span>
+          <h1 className="font-display text-[34px] leading-[1.08] md:text-[46px]">{p.name}</h1>
+          <p className="leading-relaxed text-muted">{p.shortDescription}</p>
+        </div>
+        <div>
+          <div className="flex items-center gap-3">
+            <strong className="text-[30px] font-semibold">{money(v.price)}</strong>
+            {v.price < v.mrp && (
+              <>
+                <s className="text-muted">{money(v.mrp)}</s>
+                <span className="rounded-full bg-amber px-2.5 py-1 text-xs text-ivory">
+                  −{v.discountPercent}%
+                </span>
+              </>
+            )}
+          </div>
+          <p className="text-sm text-muted">MRP {money(v.mrp)} (incl. of all taxes)</p>
+        </div>
+        <Options {...{ p, v, choose }} />
+        {v.inStock ? (
+          <>
+            <div className="flex items-center gap-4 text-sm font-medium">
+              Quantity <Stepper value={qty} max={v.maxQty} onChange={set} />
+              {v.stockLeft && <span className="text-amber">Only {v.stockLeft} left</span>}
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <button className="pill px-2" onClick={() => add(false)}>
+                Add to cart
+              </button>
+              <button className="pill gold px-2" onClick={() => add(true)}>
+                Buy now
+              </button>
+            </div>
+          </>
+        ) : (
+          <button disabled className="pill">
+            Sold out
+          </button>
+        )}
+        <p className="flex gap-2 text-sm">
+          <Truck className="shrink-0 text-amber" size={20} />
+          Free shipping above {money(s.shipping.freeAbove)} · {s.shipping.dispatchText}
+        </p>
+        <ul className="grid grid-cols-2 gap-3 text-sm">
+          {p.highlights.map((t) => (
+            <li className="flex gap-2" key={t}>
+              <Check className="shrink-0 text-amber" size={18} />
+              {t}
+            </li>
+          ))}
+        </ul>
+        <div className="border-t border-line">
+          <details className="fold">
+            <summary>Description</summary>
+            <p className="whitespace-pre-line">{p.description}</p>
+          </details>
+          <details className="fold">
+            <summary>Details</summary>
+            {details
+              .filter((x) => x[1])
+              .map(([name, t]) => (
+                <p className="between py-1" key={name}>
+                  {name}
+                  <span>{t}</span>
+                </p>
+              ))}
+          </details>
+          <details className="fold">
+            <summary>Candle care</summary>
+            {p.specs.care}{' '}
+            <Link className="link" to="/candle-care">
+              Candle care guide
+            </Link>
+          </details>
+          <details className="fold">
+            <summary>Shipping &amp; returns</summary>
+            {s.shipping.deliveryText}.{' '}
+            <Link className="link" to="/shipping-policy">
+              Shipping policy
+            </Link>{' '}
+            ·{' '}
+            <Link className="link" to="/refund-policy">
+              Refunds and cancellations
+            </Link>
+          </details>
+        </div>
+      </div>
+    </div>
+  );
+}
+export default function Product() {
+  const { slug } = useParams(),
+    [params, set] = useSearchParams();
+  const q = useGet('/products/' + slug + (params.has('preview') ? '?preview=1' : '')),
+    settings = useSettings();
+  if (!q.data || !settings.data) return <Load query={q.data ? settings : q} />;
+  const p = q.data,
+    s = settings.data;
+  const v =
+    p.variants.find((x) => x.id === params.get('variant')) ??
+    p.variants.find((x) => x.inStock) ??
+    p.variants[0];
+  if (!v) return <p className="wrap py-12">This draft has no active variants.</p>;
+  const a = s.store.address;
+  return (
+    <section className="wrap stack gap-7 pt-7 pb-24">
+      <PageMeta title={p.seoTitle || p.name} description={p.seoDescription || p.shortDescription} />
+      <div className="text-[13px] text-muted">
+        <Link to="/">Home</Link> / <Link to={'/shop/' + p.category.slug}>{p.category.name}</Link> /{' '}
+        {p.name}
+      </div>
+      <Buy
+        key={v.id}
+        {...{ p, v, s }}
+        choose={(variant) =>
+          set(
+            { ...Object.fromEntries(params), variant },
+            { replace: true, preventScrollReset: true },
+          )
+        }
+      />
+      <div className="mt-8 rounded-card bg-wax p-6 md:p-9">
+        <h2 className="small-title mb-6">Product information</h2>
+        <dl className="grid gap-x-10 gap-y-[18px] text-sm md:grid-cols-3">
+          {[
+            ['Generic name', p.genericName],
+            ['Net quantity', v.weightGrams + ' g'],
+            ['MRP (incl. of all taxes)', money(v.mrp)],
+            ['Country of origin', p.countryOfOrigin],
+            [
+              'Manufactured & packed by',
+              (s.store.legalName || s.store.name) +
+                ', ' +
+                ([a.line1, a.line2, a.city, a.state, a.pincode].filter(Boolean).join(', ') ||
+                  '[Store address]'),
+            ],
+            [
+              'Consumer care',
+              (s.store.email || '[Store email]') + ' · ' + (s.store.phone || '[Phone number]'),
+            ],
+          ].map(([k, t]) => (
+            <div key={k}>
+              <dt className="mb-1 text-muted">{k}</dt>
+              <dd>{t}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      {!!p.related.length && (
+        <>
+          <h2 className="heading mt-12">You may also like</h2>
+          <Cards items={p.related} />
+        </>
+      )}
+    </section>
+  );
+}

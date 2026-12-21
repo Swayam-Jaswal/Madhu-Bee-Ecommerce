@@ -1,3 +1,4 @@
+import { MiniCart } from '@/pages/Cart';
 import { Outlet, ScrollRestoration } from 'react-router';
 import { Header } from './Header';
 import { Footer } from './Footer';
@@ -10,6 +11,7 @@ export function StoreLayout({ children }) {
       <main id="main" className="flex w-full flex-1 flex-col" tabIndex={-1}>
         {children ?? <Outlet />}
       </main>
+      <MiniCart />
       <Footer />
       <WhatsAppButton />
       <ScrollRestoration />

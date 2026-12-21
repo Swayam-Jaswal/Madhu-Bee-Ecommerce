@@ -19,11 +19,11 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [
       { index: true, lazy: page(() => import('@/pages/Home')) },
-      { path: 'shop', ...p('All candles', 'M3') },
-      { path: 'shop/:categorySlug', ...p('Category', 'M3') },
-      { path: 'search', ...p('Search results', 'M3') },
-      { path: 'products/:slug', ...p('Product', 'M3') },
-      { path: 'cart', ...p('Your cart', 'M4', { noindex: true }) },
+      { path: 'shop', lazy: page(() => import('@/pages/Shop')) },
+      { path: 'shop/:categorySlug', lazy: page(() => import('@/pages/Shop')) },
+      { path: 'search', lazy: page(() => import('@/pages/Shop')) },
+      { path: 'products/:slug', lazy: page(() => import('@/pages/Product')) },
+      { path: 'cart', lazy: page(() => import('@/pages/Cart')) },
       {
         // Logged-in customers only; others go to Log in and come back (pages doc).
         element: <RequireAuth />,

@@ -1,3 +1,4 @@
+import { useCart } from '@/lib/cart';
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router';
 import { Logo } from '@/components/brand/Logo';
@@ -13,6 +14,10 @@ function CartLink({ count, phone = false }) {
   return (
     <Link
       to="/cart"
+      onClick={(e) => {
+        e.preventDefault();
+        useCart.getState().show(true);
+      }}
       aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}
       className="relative flex size-11 items-center justify-center text-propolis"
     >
@@ -38,7 +43,7 @@ export function Header() {
   const nav = useNavItems();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const cartCount = 0; // M4: total quantity from the cart store
+  const cartCount = useCart((s) => s.items.reduce((sum, i) => sum + i.qty, 0));
 
   return (
     <header className="w-full bg-ivory text-propolis">
