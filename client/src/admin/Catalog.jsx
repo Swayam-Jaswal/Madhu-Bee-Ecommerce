@@ -25,7 +25,7 @@ const active = [
 ];
 export function Products() {
   const [f, change, url] = useFilters(),
-    q = useGet('/admin/products?' + url),
+    q = useGet('/admin/products?' + url, { placeholderData: (p) => p }),
     cats = useGet('/admin/categories?limit=100'),
     save = useSave(),
     navigate = useNavigate();
@@ -309,7 +309,7 @@ const state = (c, now) =>
 const path = '/admin/coupons';
 export function Coupons() {
   const [f, change, url] = useFilters(),
-    q = useGet(path + '?' + url),
+    q = useGet(path + '?' + url, { placeholderData: (p) => p }),
     navigate = useNavigate();
   const [now] = useState(() => new Date());
   if (!q.data) return <Load query={q} />;

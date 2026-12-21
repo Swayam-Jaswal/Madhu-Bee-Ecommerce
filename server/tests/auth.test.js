@@ -330,7 +330,8 @@ describe('access control', () => {
 
     const asAdmin = await loggedInClient(admin);
     const res = await asAdmin.get('/api/admin/stats');
-    expect(res.status).toBe(404); // past the guard; the route itself arrives in M7
+    expect(res.status).toBe(200);
+    expect(res.body.days).toHaveLength(30);
   });
 
   it('rejects state-changing requests from another origin', async () => {

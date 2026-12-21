@@ -7,15 +7,12 @@ import { Load, useGet } from '@/components/Store';
 import { formatMoney as money } from '@/lib/money';
 import { formatDate } from '@/lib/dates';
 import { useAuth } from '@/hooks/useAuth';
-function Chart({ days, metric }) {
+function Chart({ days }) {
   const [hover, set] = useState(null),
     [table, toggle] = useState(false);
-  const max = Math.max(...days.map((d) => d[metric]), 1);
-  const fmt = (d) => (metric === 'revenue' ? money(d.revenue) : d.orders);
-  const title = metric === 'orders' ? 'Orders' : 'Revenue';
   return (
     <Panel
-      title={title}
+      title="Revenue and orders per day"
       action={
         <button className="link" onClick={() => toggle(!table)}>
           {table ? 'Show chart' : 'Show as table'}
@@ -23,41 +20,74 @@ function Chart({ days, metric }) {
       }
     >
       {table ? (
-        <Table headers={['Date', title]}>
+        <Table headers={['Date', 'Revenue', 'Orders']}>
           {days.map((d) => (
             <tr key={d.date}>
               <td>{formatDate(d.date)}</td>
-              <td>{fmt(d)}</td>
+              <td>{money(d.revenue)}</td>
+              <td>{d.orders}</td>
             </tr>
           ))}
         </Table>
       ) : (
         <>
-          <span className="h-5 text-muted">
-            {hover ? formatDate(hover.date) + ' · ' + fmt(hover) : 'Daily ' + metric}
-          </span>
-          <div className="flex h-40 items-end gap-[2px] border-b border-line bg-[linear-gradient(#e4d9c6_1px,transparent_1px)] bg-size-[100%_25%]">
-            {days.map((d) => (
-              <button
-                key={d.date}
-                aria-label={formatDate(d.date) + ' ' + fmt(d)}
-                onMouseEnter={() => set(d)}
-                onFocus={() => set(d)}
-                className="flex h-full flex-1 items-end hover:bg-wax"
-              >
-                <span
-                  className={
-                    'w-full rounded-t-sm ' +
-                    (metric === 'orders' ? 'bg-chart-orders' : 'bg-amber-mid')
-                  }
-                  style={{ height: (d[metric] / max) * 100 + '%' }}
-                />
-              </button>
-            ))}
+          <div className="-mt-5 text-xs text-muted" aria-live="polite">
+            {hover
+              ? formatDate(hover.date) +
+                ' · ' +
+                money(hover.revenue) +
+                ' · ' +
+                hover.orders +
+                ' orders'
+              : 'Hover a day to see its numbers'}
           </div>
-          <div className="between text-xs text-muted">
-            {formatDate(days[0].date)}
-            <span>{formatDate(days.at(-1).date)}</span>
+          {['revenue', 'orders'].map((k) => {
+            const max = Math.max(1, ...days.map((d) => d[k]));
+            const revenue = k === 'revenue';
+            return (
+              <div className="stack gap-2" key={k}>
+                <b className="text-xs capitalize">{k}</b>
+                <div className="flex gap-3">
+                  <div className="stack w-10 shrink-0 justify-between text-right text-[11px] text-muted">
+                    {revenue ? money(max) : max}
+                    <span>0</span>
+                  </div>
+                  <div
+                    className={
+                      'flex flex-1 items-end gap-1 border-b border-line bg-[linear-gradient(#e4d9c6_1px,transparent_1px)] bg-size-[100%_25%] ' +
+                      (revenue ? 'h-44' : 'h-24')
+                    }
+                  >
+                    {days.map((d) => (
+                      <button
+                        key={d.date}
+                        aria-label={
+                          formatDate(d.date) + ' ' + (revenue ? money(d[k]) : d[k] + ' orders')
+                        }
+                        onMouseEnter={() => set(d)}
+                        onFocus={() => set(d)}
+                        className="flex h-full min-w-0 flex-1 items-end justify-center hover:bg-wax"
+                      >
+                        <span
+                          className={
+                            'w-full max-w-20 rounded-t-sm ' +
+                            (revenue ? 'bg-amber-mid' : 'bg-chart-orders')
+                          }
+                          style={{ height: (d[k] / max) * 100 + '%' }}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          <div className="between ml-14 text-xs text-muted">
+            {days
+              .filter((_, i) => i % Math.ceil(days.length / 4) === 0 || i === days.length - 1)
+              .map((d) => (
+                <span key={d.date}>{formatDate(d.date).slice(0, -5)}</span>
+              ))}
           </div>
         </>
       )}
@@ -91,21 +121,21 @@ export default function Overview() {
           Orders: d.orders,
           'Average order value': money(d.average),
           'New customers': d.newCustomers,
-          Refunds: d.refunds.count + ' · ' + money(d.refunds.amount),
+          Refunds: d.refunds.count,
         }).map(([k, v]) => (
           <div className="panel stack gap-2" key={k}>
             <span className="text-[13px] text-muted">{k}</span>
             <span className="font-display text-[32px] leading-tight">{v}</span>
+            {k === 'Refunds' && (
+              <span className="text-xs text-muted">{money(d.refunds.amount)} refunded</span>
+            )}
           </div>
         ))}
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Chart key={range} days={d.days} metric="revenue" />
-        <Chart key={'o' + range} days={d.days} metric="orders" />
-      </div>
-      <div className="columns">
+      <Chart key={range} days={d.days} />
+      <div className="grid gap-5 lg:grid-cols-[1.55fr_1fr]">
         <Panel
-          title="To ship"
+          title="To ship · oldest first"
           action={
             <Link className="link" to="orders">
               View all

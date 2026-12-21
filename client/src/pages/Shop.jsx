@@ -1,3 +1,4 @@
+import { SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -128,6 +129,7 @@ export default function Shop() {
         In stock only
         <input
           type="checkbox"
+          className="switch"
           checked={!!f.inStock}
           onChange={() => change({ inStock: f.inStock ? '' : '1' })}
         />
@@ -154,7 +156,7 @@ export default function Shop() {
             <Picture image={cat.image} className="h-64 object-contain" />
           </div>
         ) : (
-          <span className="text-sm text-muted">
+          <span className="hidden text-sm text-muted md:block">
             {count} {count === 1 ? 'candle' : 'candles'}
           </span>
         )}
@@ -187,11 +189,15 @@ export default function Shop() {
           </div>
         </Sheet>
         <div className="stack gap-7">
-          <div className="between border-b border-line pb-5 text-sm">
-            <button className="pill outline-btn min-h-11 md:hidden" onClick={() => show(true)}>
-              Filters
+          <div className="between border-line text-sm md:border-b md:pb-5">
+            <button
+              className="pill outline-btn min-h-11 flex-1 px-3 md:hidden"
+              onClick={() => show(true)}
+            >
+              <SlidersHorizontal size={16} />
+              Filters {chips.length > 0 && '(' + chips.length + ')'}
             </button>
-            <div className="order-last flex flex-wrap gap-2 md:order-first">
+            <div className="order-last flex max-w-full gap-2 overflow-x-auto whitespace-nowrap md:order-first md:flex-wrap">
               {chips.map(([name, remove]) => (
                 <button className="rounded-full bg-wax px-3 py-2" key={name} onClick={remove}>
                   {name} ×
@@ -223,6 +229,7 @@ export default function Shop() {
             <Load query={result} />
           ) : count ? (
             <>
+              <p className="text-sm text-muted md:hidden">{count} candles</p>
               <Cards items={items} listing />
               <p className="text-center text-sm text-muted">
                 Showing {items.length} of {count}

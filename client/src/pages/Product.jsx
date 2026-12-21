@@ -12,7 +12,8 @@ function Options({ p, v, choose }) {
     return (
       <fieldset key={o.name}>
         <legend className="mb-3 text-[15px] font-semibold">
-          {color ? 'Colour' : o.name}{' '}
+          {color ? 'Colour' : o.name}
+          {': '}
           <span className="ml-2 font-normal text-muted">{v.optionValues[i]}</span>
         </legend>
         <div className="flex flex-wrap gap-3">
@@ -32,9 +33,9 @@ function Options({ p, v, choose }) {
                 disabled={!next}
                 onClick={() => choose(next.id)}
                 className={
-                  'min-h-11 rounded-full text-sm font-medium disabled:line-through ' +
+                  'min-h-12 rounded-full text-sm font-medium disabled:line-through ' +
                   (color
-                    ? 'size-11 border border-propolis/25 ' +
+                    ? 'size-12 border border-propolis/25 ' +
                       (selected ? 'ring-2 ring-propolis ring-offset-4 ring-offset-ivory' : '')
                     : selected
                       ? 'bg-propolis px-6 text-ivory'
@@ -50,6 +51,20 @@ function Options({ p, v, choose }) {
       </fieldset>
     );
   });
+}
+function Crumbs({ p, className }) {
+  return (
+    <div className={'text-xs text-muted ' + className}>
+      <Link className="underline md:no-underline" to="/">
+        Home
+      </Link>{' '}
+      /{' '}
+      <Link className="underline md:no-underline" to={'/shop/' + p.category.slug}>
+        {p.category.name}
+      </Link>{' '}
+      / {p.name}
+    </div>
+  );
 }
 function Buy({ p, v, choose, s }) {
   const [qty, set] = useState(1),
@@ -77,20 +92,27 @@ function Buy({ p, v, choose, s }) {
     ['Country of origin', p.countryOfOrigin],
   ];
   return (
-    <div className="grid items-start gap-7 md:grid-cols-[1.18fr_1fr] md:gap-10 lg:gap-16">
-      <div className="flex min-w-0 flex-col-reverse gap-4 lg:flex-row">
-        <div className="flex gap-3 overflow-auto lg:w-[88px] lg:flex-col">
+    <div className="grid items-start gap-5 md:grid-cols-[1.32fr_1fr] md:gap-10 lg:gap-[72px]">
+      <div className="relative -mx-5 flex min-w-0 flex-col-reverse gap-4 md:mx-0 lg:flex-row">
+        <div className="absolute inset-x-0 bottom-0 z-10 flex justify-center overflow-auto md:static md:justify-start md:gap-3 lg:w-[88px] lg:flex-col">
           {images.map((x, i) => (
             <button
+              aria-label={x.alt}
               aria-pressed={i === index}
               className={
-                'w-16 shrink-0 rounded-image lg:w-full ' +
-                (i === index ? 'border-2 border-propolis' : '')
+                'grid h-11 w-8 shrink-0 place-items-center rounded-image md:h-auto md:w-16 lg:w-full ' +
+                (i === index ? 'md:border-2 md:border-propolis' : '')
               }
               key={x.url}
               onClick={() => select(i)}
             >
-              <Picture image={x} />
+              <Picture image={x} className="hidden md:block" />
+              <span
+                className={
+                  'h-1.5 rounded-full md:hidden ' +
+                  (index === i ? 'w-5 bg-propolis' : 'w-1.5 bg-propolis/30')
+                }
+              />
             </button>
           ))}
         </div>
@@ -99,11 +121,11 @@ function Buy({ p, v, choose, s }) {
           aria-label="Open photo full size"
           onClick={() => modal.current.showModal()}
         >
-          <Picture image={img} eager className="rounded-panel" />
-          <span className="absolute bottom-4 left-4 rounded-full bg-ivory px-3 py-1 text-xs">
+          <Picture image={img} eager className="max-md:rounded-none md:rounded-panel" />
+          <span className="absolute bottom-4 left-4 hidden md:block rounded-full bg-ivory px-3 py-1 text-xs">
             {index + 1} / {images.length}
           </span>
-          <span className="absolute right-4 bottom-4 rounded-full bg-ivory p-3">
+          <span className="absolute right-4 top-4 md:top-auto md:bottom-4 rounded-full bg-ivory p-3">
             <ZoomIn size={20} />
           </span>
         </button>
@@ -122,9 +144,10 @@ function Buy({ p, v, choose, s }) {
           />
         </dialog>
       </div>
-      <div className="stack gap-6 md:gap-7">
+      <div className="stack gap-5 md:gap-7">
+        <Crumbs p={p} className="md:hidden" />
         <div className="stack gap-3.5">
-          <span className="eyebrow">{p.category.name}</span>
+          <span className="eyebrow hidden md:block">{p.category.name}</span>
           <h1 className="font-display text-[34px] leading-[1.08] md:text-[46px]">{p.name}</h1>
           <p className="leading-relaxed text-muted">{p.shortDescription}</p>
         </div>
@@ -145,15 +168,13 @@ function Buy({ p, v, choose, s }) {
         <Options {...{ p, v, choose }} />
         {v.inStock ? (
           <>
-            <div className="flex items-center gap-4 text-sm font-medium">
-              Quantity <Stepper value={qty} max={v.maxQty} onChange={set} />
-              {v.stockLeft && <span className="text-amber">Only {v.stockLeft} left</span>}
-            </div>
-            <div className="grid grid-cols-2 gap-3">
+            {v.stockLeft && <span className="text-amber">Only {v.stockLeft} left</span>}
+            <div className="grid grid-cols-[auto_1fr] items-center gap-3">
+              <Stepper value={qty} max={v.maxQty} onChange={set} />
               <button className="pill px-2" onClick={() => add(false)}>
                 Add to cart
               </button>
-              <button className="pill gold px-2" onClick={() => add(true)}>
+              <button className="pill gold col-span-2 px-2" onClick={() => add(true)}>
                 Buy now
               </button>
             </div>
@@ -163,7 +184,7 @@ function Buy({ p, v, choose, s }) {
             Sold out
           </button>
         )}
-        <p className="flex gap-2 text-sm">
+        <p className="flex items-center gap-3 rounded-input bg-wax p-4 text-sm">
           <Truck className="shrink-0 text-amber" size={20} />
           Free shipping above {money(s.shipping.freeAbove)} · {s.shipping.dispatchText}
         </p>
@@ -176,16 +197,16 @@ function Buy({ p, v, choose, s }) {
           ))}
         </ul>
         <div className="border-t border-line">
-          <details className="fold">
+          <details open className="fold">
             <summary>Description</summary>
             <p className="whitespace-pre-line">{p.description}</p>
           </details>
-          <details className="fold">
+          <details open className="fold">
             <summary>Details</summary>
             {details
               .filter((x) => x[1])
               .map(([name, t]) => (
-                <p className="between py-1" key={name}>
+                <p className="grid grid-cols-[36%_1fr] gap-3 py-1" key={name}>
                   {name}
                   <span>{t}</span>
                 </p>
@@ -229,12 +250,9 @@ export default function Product() {
   if (!v) return <p className="wrap py-12">This draft has no active variants.</p>;
   const a = s.store.address;
   return (
-    <section className="wrap stack gap-7 pt-7 pb-24">
+    <section className="wrap stack gap-7 md:pt-7 pb-24">
       <PageMeta title={p.seoTitle || p.name} description={p.seoDescription || p.shortDescription} />
-      <div className="text-[13px] text-muted">
-        <Link to="/">Home</Link> / <Link to={'/shop/' + p.category.slug}>{p.category.name}</Link> /{' '}
-        {p.name}
-      </div>
+      <Crumbs p={p} className="hidden md:block" />
       <Buy
         key={v.id}
         {...{ p, v, s }}
@@ -245,8 +263,8 @@ export default function Product() {
           )
         }
       />
-      <div className="mt-8 rounded-card bg-wax p-6 md:p-9">
-        <h2 className="small-title mb-6">Product information</h2>
+      <div className="mt-8 rounded-card border border-line p-6 md:p-9">
+        <h2 className="eyebrow mb-6 text-muted">Product information</h2>
         <dl className="grid gap-x-10 gap-y-[18px] text-sm md:grid-cols-3">
           {[
             ['Generic name', p.genericName],

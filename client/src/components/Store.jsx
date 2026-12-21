@@ -30,7 +30,7 @@ export function Load({ query: q }) {
 }
 export function Stepper({ value, max, onChange }) {
   return (
-    <div className="inline-flex h-11 items-center gap-1 rounded-full border border-input-border bg-surface text-sm font-medium">
+    <div className="inline-flex h-[52px] items-center gap-1 rounded-full border border-input-border bg-surface text-sm font-medium">
       <button
         aria-label="Decrease quantity"
         className="grid size-11 place-items-center"
@@ -89,9 +89,9 @@ export function Cards({ items, listing = false }) {
                 </span>
               )}
             </div>
-            <div className="eyebrow">{p.category.name}</div>
-            <h3 className="my-2 font-display text-[19px] leading-[1.18] md:text-2xl">{p.name}</h3>
-            <div className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium md:text-base">
+            <div className="eyebrow text-[11px] tracking-[.12em] text-muted">{p.category.name}</div>
+            <h3 className="my-1.5 font-display text-base leading-[1.2] md:text-xl">{p.name}</h3>
+            <div className="flex flex-wrap items-baseline gap-x-1.5 text-sm font-semibold md:text-[15px]">
               {p.priceMin < p.priceMax ? 'From ' : ''}
               {money(p.priceMin)}
               {p.discountPercent > 0 && (
@@ -101,7 +101,7 @@ export function Cards({ items, listing = false }) {
                 </>
               )}
             </div>
-            <div className="mt-3 flex gap-1.5">
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
               {p.swatches.map((x) => (
                 <span
                   className="size-4 rounded-full border border-propolis/25"
@@ -110,12 +110,15 @@ export function Cards({ items, listing = false }) {
                   style={{ background: x.swatch }}
                 />
               ))}
+              <span className="text-xs text-muted">
+                {p.swatches.map((x) => x.value).join(', ')}
+              </span>
               {p.swatchCount > 6 && '+' + (p.swatchCount - 6)}
             </div>
           </Link>
           {p.quickAddVariantId && p.inStock && (
             <button
-              className="pill outline-btn mt-2 w-full"
+              className="pill outline-btn mt-1 min-h-11 w-full text-sm"
               onClick={() => useCart.getState().add(p.id, p.quickAddVariantId)}
             >
               Add to cart

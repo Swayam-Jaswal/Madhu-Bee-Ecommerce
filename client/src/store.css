@@ -104,3 +104,41 @@
     display: block !important;
   }
 }
+
+input.switch {
+  appearance: none;
+  width: 44px;
+  height: 26px;
+  border-radius: 20px;
+  background: #d8ccb8;
+  cursor: pointer;
+  padding: 3px;
+}
+input.switch:checked {
+  background: #2b2016;
+}
+input.switch:before {
+  content: '';
+  display: block;
+  border-radius: 100%;
+  width: 20px;
+  height: 20px;
+  background: #fffdf8;
+  transition: transform 0.15s;
+}
+input.switch:checked:before {
+  transform: translateX(18px);
+}
+.fold summary:after {
+  content: '';
+  height: 9px;
+  width: 9px;
+  border-right: 1.5px solid;
+  border-bottom: 1.5px solid;
+  transform: rotate(45deg);
+  margin-right: 6px;
+}
+.fold[open] summary:after {
+  content: '';
+  transform: rotate(225deg);
+}

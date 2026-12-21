@@ -1,0 +1,193 @@
+// Smoke-test the production bundle on a disposable loopback replica set.
+import { chromium } from 'playwright';
+import { MongoMemoryReplSet } from 'mongodb-memory-server-core';
+import { tmpdir, homedir } from 'node:os';
+import { join } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { once } from 'node:events';
+import assert from 'node:assert/strict';
+const db = await MongoMemoryReplSet.create({
+  binary: { version: '8.2.6', downloadDir: join(homedir(), '.cache', 'mongodb-binaries') },
+  replSet: { count: 1 },
+});
+const url = 'http://127.0.0.1:4219';
+Object.assign(process.env, {
+  MONGODB_URI_TEST: db.getUri('browser_test'),
+  NODE_ENV: 'test',
+  EMAIL_TRANSPORT: 'console',
+  APP_URL: url,
+});
+let browser, http, disconnect;
+try {
+  execFileSync(process.execPath, [join(import.meta.dirname, 'seed.js')], {
+    env: {
+      ...process.env,
+      NODE_ENV: 'development',
+      MONGODB_URI: process.env.MONGODB_URI_TEST,
+      LOG_LEVEL: 'silent',
+    },
+  });
+  const { connectDb, disconnectDb } = await import('../src/config/db.js');
+  disconnect = disconnectDb;
+  await connectDb();
+  const { createApp } = await import('../src/app.js');
+  const { User } = await import('../src/models/User.js');
+  const { hashPassword } = await import('../src/utils/passwords.js');
+  const password = randomUUID();
+  const email = 'browser@example.test';
+  await User.create({
+    email,
+    name: 'Browser Test',
+    passwordHash: await hashPassword(password),
+    emailVerified: true,
+    role: 'admin',
+    addresses: [
+      {
+        fullName: 'Browser Test',
+        phone: '9876543210',
+        line1: '12 Example',
+        city: 'Mumbai',
+        state: 'Maharashtra',
+        stateCode: '27',
+        pincode: '400050',
+        isDefault: true,
+      },
+    ],
+  });
+  http = createApp({ serveClient: true }).listen(4219, '127.0.0.1');
+  await once(http, 'listening');
+  browser = await chromium.launch({ executablePath: process.env.MB_BROWSER });
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(7000);
+  const errors = [];
+  page.on('pageerror', (err) => {
+    errors.push(err.message);
+    console.error(err.message);
+  });
+  page.on('console', (m) => {
+    if (m.type() === 'error') console.error(m.text().slice(0, 200));
+  });
+  page.on('response', (r) => {
+    if (r.status() >= 400) console.error(r.status(), r.url());
+  });
+  const shot = async (name) => {
+    await page.evaluate(() => globalThis.document.fonts.ready);
+    await page.screenshot({ path: join(tmpdir(), 'mb-' + name + '.png'), fullPage: true });
+  };
+  async function visit(path, title, width = 1440) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(url + path);
+    await page.getByRole('heading', { name: title, exact: true }).first().waitFor();
+    await page.waitForLoadState('networkidle');
+    const overflow = await page.evaluate(
+      () => globalThis.document.documentElement.scrollWidth - globalThis.innerWidth,
+    );
+    if (overflow > 1) errors.push('overflow ' + path + ' ' + width + ': ' + overflow);
+    console.log(width, path, await page.title(), overflow);
+  }
+  const product = '/products/classic-honeycomb-pillar';
+  const click = (name) => page.getByRole('button', { name, exact: true }).first().click();
+  for (const w of [1440, 390]) {
+    await visit('/', 'Candlelight from the Himalayan hive', w);
+    await shot('home' + w);
+    await visit('/shop', 'All candles', w);
+    await shot('shop' + w);
+    await visit(product, 'Classic Honeycomb Pillar', w);
+    await click('Ivory');
+    await click('Medium');
+    assert.match(page.url(), /variant=/);
+    await shot('product' + w);
+    await click('Add to cart');
+    await page.getByRole('dialog').getByText('Ivory / Medium', { exact: true }).waitFor();
+    await shot('mini' + w);
+    await page.getByRole('link', { name: 'View cart' }).click();
+    await page.getByPlaceholder('Coupon code').fill('WELCOME10');
+    await click('Apply');
+    await page.getByText('10% off your first order').waitFor();
+    await shot('cart' + w);
+    if (w === 1440) await page.evaluate(() => globalThis.localStorage.removeItem('mb-cart'));
+  }
+  await page.getByRole('link', { name: 'Checkout', exact: true }).click();
+  await page.locator('input[type=email]').fill(email);
+  await page.locator('input[type=password]').fill(password);
+  await click('Log in');
+  await page.waitForURL(url + '/checkout');
+  await page.getByRole('button', { name: /Pay ₹/ }).waitFor();
+  await shot('checkout');
+  await visit('/admin', 'Overview');
+  await shot('overview');
+  for (const name of [
+    'orders',
+    'categories',
+    'products',
+    'coupons',
+    'customers',
+    'admins',
+    'settings',
+  ])
+    await visit('/admin/' + name, name[0].toUpperCase() + name.slice(1));
+  await visit('/admin/products/new', 'New product');
+  await shot('editor');
+  await page.getByLabel('Name *', { exact: true }).fill('Test Jar');
+  await page.getByLabel('Category *').selectOption({ index: 1 });
+  await click('+ Add option');
+  await page.getByLabel('Option name').fill('Color');
+  await page.getByLabel('Option value 1').fill('Gold');
+  await click('+ Add value');
+  await page.getByLabel('Option value 2').fill('White');
+  await click('+ Add option');
+  await page.getByLabel('Option name').last().fill('Size');
+  await page.getByLabel('Option value 1').last().fill('Small');
+  await page.getByRole('button', { name: '+ Add value' }).last().click();
+  await page.getByLabel('Option value 2').last().fill('Large');
+  await click('Generate variants');
+  for (const [label, value] of Object.entries({
+    'Price ₹': '499.50',
+    'MRP ₹': '599',
+    Stock: '12',
+    'Weight g': '100',
+  })) {
+    await page.getByLabel(label, { exact: true }).first().fill(value);
+    await click(label);
+  }
+  await click('Save');
+  await page.waitForURL(/products\/[a-f0-9]{24}$/);
+  const id = page.url().split('/').at(-1);
+  const created = await (await ctx.request.get(url + '/api/admin/products/' + id)).json();
+  assert.equal(created.variants.length, 4);
+  assert.equal(created.variants[0].price, 49950);
+  const published = await ctx.request.put(url + '/api/admin/products/' + id, {
+    headers: { Origin: url },
+    data: {
+      ...created,
+      isActive: true,
+      images: [
+        { url: '/images/candles/candle-jar-natural-lit.svg', alt: 'Test jar', publicId: '' },
+      ],
+    },
+  });
+  assert.equal(published.status(), 200);
+  await visit('/products/test-jar', 'Test Jar', 390);
+  await click('White');
+  await click('Large');
+  await visit('/shop?color=Gold&maxPrice=500', 'All candles', 390);
+  await page.getByRole('heading', { name: 'Test Jar' }).waitFor();
+
+  await visit('/admin/coupons/new', 'Create coupon');
+  await visit('/faq', 'Questions, answered', 360);
+  await visit('/shipping-policy', 'Shipping policy', 390);
+  await visit('/contact', 'We’d love to hear from you', 390);
+  for (const w of [360, 768, 1024, 1280]) {
+    await visit('/', 'Candlelight from the Himalayan hive', w);
+    await visit('/shop', 'All candles', w);
+    await visit(product, 'Classic Honeycomb Pillar', w);
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await browser?.close();
+  http?.close();
+  await disconnect?.();
+  await db.stop();
+}

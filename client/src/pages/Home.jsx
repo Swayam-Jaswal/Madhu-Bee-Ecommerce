@@ -97,31 +97,42 @@ export default function Home() {
               <Link
                 key={c.id}
                 to={'/shop/' + c.slug}
-                className="min-w-40 flex-1 font-display text-[22px] md:min-w-0"
+                className="min-w-40 flex-1 font-display text-[21px] md:min-w-0"
               >
                 <Picture image={c.image} className="mb-4" />
-                {c.name}
+                <span className="between">
+                  {c.name}
+                  <ArrowRight size={18} className="text-amber" />
+                </span>
               </Link>
             ))}
           </div>
         </div>
       </section>
       <section className="wrap grid gap-8 py-14 md:grid-cols-2 md:gap-20 md:py-[104px]">
-        <div className="stack">
+        <div className="stack max-w-[440px]">
           <span className="eyebrow">Why beeswax</span>
           <h2 className="title">Nature’s own candle wax</h2>
           <p className="text-[17px] leading-relaxed text-muted">
             Bees make the wax. We melt it, filter it and pour it. Nothing else goes in.
           </p>
         </div>
-        <div className="grid gap-7">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-x-10 gap-y-11">
           {why.map(([t, d], i) => (
-            <div key={t} className="flex gap-5">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-honey font-display text-xl">
-                {i + 1}
-              </span>
+            <div key={t} className="stack gap-3.5">
+              <svg width="38" height="42" viewBox="0 0 38 42" aria-hidden="true">
+                <path
+                  d="M19 2L36 11V31L19 40L2 31V11Z"
+                  fill="none"
+                  stroke="#d19a33"
+                  strokeWidth="1.5"
+                />
+                <text x="19" y="27" fontSize="17" textAnchor="middle" fill="#8a5a0e">
+                  {i + 1}
+                </text>
+              </svg>
               <div>
-                <h3 className="mb-2 font-display text-2xl">{t}</h3>
+                <h3 className="mb-2 font-display text-2xl font-medium">{t}</h3>
                 <p className="text-[15px] leading-relaxed text-muted">{d}</p>
               </div>
             </div>
@@ -131,7 +142,7 @@ export default function Home() {
       <section className="bg-propolis text-wax">
         <div className="wrap grid items-center gap-6 py-12 md:grid-cols-2 md:gap-20 md:py-0">
           <img
-            className="aspect-square w-full bg-[#3a2c1f] object-contain"
+            className="aspect-square w-full rounded-panel bg-[#3a2c1f] md:my-[72px] object-contain"
             src="/images/candles/candle-jar-natural-lit.svg"
             loading="lazy"
             alt="Beeswax jar candle"

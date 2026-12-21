@@ -129,7 +129,7 @@ export function Toggle({ label, value, onChange }) {
     <label className="flex cursor-pointer items-center gap-3 text-sm font-medium">
       <input
         type="checkbox"
-        className="size-5"
+        className="switch"
         checked={!!value}
         onChange={(e) => onChange(e.target.checked)}
       />
