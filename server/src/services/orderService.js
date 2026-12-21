@@ -79,6 +79,12 @@ export async function checkout(user, data) {
   )
     throw new AppError(409, 'CART_CHANGED', 'Some items changed — please review', q);
   const { subtotal, discount, shippingFee, total } = q;
+  if (!env.isTest && (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET))
+    throw new AppError(
+      503,
+      'PAYMENT_UNAVAILABLE',
+      'Payments are not configured yet. Your cart is saved.',
+    );
   const orderNumber = 'MB-' + (100000 + (await nextNumber('order')));
   let order;
   try {

@@ -104,7 +104,10 @@ import { refundPayment } from '../src/services/razorpay.js';
 it('splits GST in integer paise, rolls over in April IST and guards the last admin', async () => {
   const o = await Order.findOne({ status: 'paid' }).lean();
   for (const state of ['27', '05']) {
-    const { totals: t } = invoiceData(o, { gst: { gstin: state,defaultRate:5,defaultHsn:"3406" }, store: {} });
+    const { totals: t } = invoiceData(o, {
+      gst: { gstin: state, defaultRate: 5, defaultHsn: '3406' },
+      store: {},
+    });
     expect(t.taxable + t.cgst + t.sgst + t.igst).toBe(o.pricing.total);
     expect(t.igst === 0).toBe(state === '27');
   }
@@ -163,4 +166,3 @@ it('ships, downloads a private invoice and issues a credit note', async () => {
   await c.get(file + '/credit-note.pdf').expect(200);
   await admin.get(url).expect(200);
 });
-

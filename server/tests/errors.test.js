@@ -91,20 +91,15 @@ describe('test database guard', () => {
     expect(dbNameFromUri('mongodb://h:27017')).toBe('');
   });
 
-  it('accepts a separate test database', () => {
-    expect(assertSafeTestDb({ MONGODB_URI: dev, MONGODB_URI_TEST: test })).toBe('madhubee_test');
+  it('only accepts the loopback fixture, never an Atlas URI', () => {
+    const local = 'mongodb://127.0.0.1:27017/mb_test?replicaSet=rs0';
+    expect(assertSafeTestDb(local, dev)).toBe('mb_test');
+    expect(() => assertSafeTestDb(test, dev)).toThrow(/local/);
+    expect(() => assertSafeTestDb(local, local)).toThrow(/different database/);
+    expect(() => assertSafeTestDb()).toThrow(/not set/);
+    expect(() => assertSafeTestDb('mongodb://127.0.0.1:27017/')).toThrow(/must name/);
   });
-
-  it('refuses a missing, unnamed, shared or non-test database', () => {
-    expect(() => assertSafeTestDb({ MONGODB_URI: dev })).toThrow(/not set/);
-    expect(() =>
-      assertSafeTestDb({ MONGODB_URI: dev, MONGODB_URI_TEST: 'mongodb://h:1/' }),
-    ).toThrow(/must name/);
-    expect(() => assertSafeTestDb({ MONGODB_URI: test, MONGODB_URI_TEST: test })).toThrow(
-      /different database/,
-    );
-    expect(() => assertSafeTestDb({ MONGODB_URI: dev, MONGODB_URI_TEST: dev })).toThrow(
-      /contain "test"/,
-    );
+  it('rejects unrelated local databases', () => {
+    expect(() => assertSafeTestDb('mongodb://127.0.0.1:27017/dev')).toThrow(/local/);
   });
 });

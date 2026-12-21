@@ -23,8 +23,9 @@ export function useAuth() {
 export function useSetUser() {
   const qc = useQueryClient();
   return (user) => {
+    const previous = qc.getQueryData(authKey)?.user;
     qc.setQueryData(authKey, { user });
-    if (!user)
+    if (!user || previous?.id !== user.id)
       qc.removeQueries({
         predicate: ({ queryKey: [key, path] }) =>
           key === 'me' ||

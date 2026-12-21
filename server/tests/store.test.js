@@ -95,3 +95,84 @@ it('provides product metadata, handles missing slugs, and traps contact spam', a
     .expect(204);
   expect(outbox.at(-1).html).toContain('&lt;script&gt;');
 });
+it('duplicates with fresh IDs and SKUs, and prevents publishing invalid combinations', async () => {
+  const path = '/api/admin/products/' + p.id;
+  const dupe = (await admin.post(path + '/duplicate').expect(201)).body;
+  expect(dupe.isActive).toBe(false);
+  expect(dupe.variants[0].sku).toBe('SKU-0-COPY');
+  expect(dupe.variants[0]._id).not.toBe(p.variants[0]._id);
+  const draft = '/api/products/' + dupe.slug;
+  await client().get(draft).expect(404);
+  await admin.get(draft + '?preview=1').expect(200);
+  await admin
+    .put(path)
+    .send({ ...p, images: [] })
+    .expect(400);
+  const variants = structuredClone(p.variants);
+  variants[0].optionValues = ['Ivory', 'S'];
+  await admin
+    .put(path)
+    .send({ ...p, variants })
+    .expect(400);
+  await admin.delete('/api/admin/categories/' + p.category).expect(409);
+  await admin.delete('/api/admin/products/' + dupe.id).expect(204);
+});
+it('protects admin and customer data and revokes sessions when blocking', async () => {
+  const u = await createUser();
+  const session = await loggedInClient(u);
+  const path = '/api/admin/customers/' + u.id;
+  const result = await admin.get(path).expect(200);
+  expect(JSON.stringify(result.body)).not.toContain('passwordHash');
+  expect(result.body.methods).toContain('Email & password');
+  await admin
+    .patch(path + '/block')
+    .send({ isBlocked: true })
+    .expect(204);
+  await session.get('/api/me').expect(401);
+  await admin
+    .patch(path + '/block')
+    .send({ isBlocked: false })
+    .expect(204);
+  await admin.post('/api/admin/admins').send({ email: u.email }).expect(204);
+  await admin
+    .patch(path + '/block')
+    .send({ isBlocked: true })
+    .expect(404);
+  await admin.delete('/api/admin/admins/' + u.id).expect(204);
+});
+it('checks scheduled, expired, exhausted and inactive offers', async () => {
+  for (const [code, data, reason] of [
+    ['LATE', { startsAt: new Date(Date.now() + 86400000) }, 'NOT_STARTED'],
+    ['GONE', { endsAt: new Date(0) }, 'EXPIRED'],
+    ['FULL', { usageLimit: 1, usedCount: 1 }, 'USED_UP'],
+    ['OFFS', { isActive: false }, 'INVALID'],
+  ]) {
+    await Coupon.create({ code, type: 'percent', value: 10, ...data });
+    const quote = await priceCart({ items: items.slice(0, 1), couponCode: code });
+    expect(quote.coupon.error.code).toBe('COUPON_' + reason);
+    expect(quote.canCheckout).toBe(false);
+  }
+});
+it('rejects stale stock updates, edits settings and reflects store closure immediately', async () => {
+  const path = '/api/admin/products/' + p.id;
+  await admin
+    .put(path)
+    .send({ ...p, name: 'New name' })
+    .expect(200);
+  await admin.put(path).send(p).expect(409);
+  const { storefront, gst } = (await admin.get('/api/admin/settings')).body;
+  await admin
+    .put('/api/admin/settings')
+    .send({ gst: { ...gst, enabled: true } })
+    .expect(400);
+  await admin
+    .put('/api/admin/settings')
+    .send({ storefront: { ...storefront, storeOpen: false } })
+    .expect(200);
+  const q = await client()
+    .post('/api/cart/quote')
+    .send({ items: items.slice(0, 1) })
+    .expect(200);
+  expect(q.body.canCheckout).toBe(false);
+  expect(q.body.storeOpen).toBe(false);
+});

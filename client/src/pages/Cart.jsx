@@ -229,7 +229,7 @@ function Basket({ mini = false }) {
         ) : (
           q.canCheckout && (
             <Link className="pill" to="/checkout" onClick={close}>
-              Checkout →
+              Checkout <span aria-hidden="true">→</span>
             </Link>
           )
         )}

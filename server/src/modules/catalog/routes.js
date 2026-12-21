@@ -333,7 +333,9 @@ management.post('/products/:id/duplicate', validate({ params }), async (req, res
     .filter((v) => !v.retired)
     .map(({ _id, ...v }, i) => ({
       ...v,
-      sku: v.sku.slice(0, 20) + '-' + i + suffix.toUpperCase(),
+      sku:
+        (v.sku.length + suffix.length <= 32 ? v.sku : v.sku.slice(0, 18) + '-' + i) +
+        suffix.toUpperCase(),
     }));
   const doc = await Product.create({
     ...data,

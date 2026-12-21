@@ -36,7 +36,6 @@ const schema = z.object({
       .regex(/^mongodb(\+srv)?:\/\//, 'must start with mongodb:// or mongodb+srv://')
       .optional(),
   ),
-  MONGODB_URI_TEST: optionalString,
   SESSION_SECRET: z.preprocess(
     blankToUndefined,
     z.string().min(32, 'must be at least 32 characters (64+ recommended)').optional(),
@@ -81,10 +80,7 @@ export function parseEnv(source = process.env) {
   if (env.EMAIL_TRANSPORT === 'resend' && !env.RESEND_API_KEY) {
     problems.push('RESEND_API_KEY: required when EMAIL_TRANSPORT=resend');
   }
-  if (env.NODE_ENV === 'test') {
-    // Tests only ever talk to the test database (tests/setup.js checks it).
-    env.MONGODB_URI = env.MONGODB_URI_TEST;
-  } else if (!env.MONGODB_URI && !problems.some((p) => p.startsWith('MONGODB_URI'))) {
+  if (!env.MONGODB_URI && !problems.some((p) => p.startsWith('MONGODB_URI'))) {
     problems.push('MONGODB_URI: required (your MongoDB Atlas connection string)');
   }
   if (problems.length) return { problems };
@@ -105,7 +101,7 @@ function load() {
   if (problems) {
     console.error(
       `\nInvalid or missing environment variables:\n  - ${problems.join('\n  - ')}\n\n` +
-        'Set them in the .env file at the repo root (see .env.example) or in the host environment.\n',
+        'Set them in server/.env, in .env at the repo root (see .env.example) or in the host environment.\n',
     );
     process.exit(1);
   }

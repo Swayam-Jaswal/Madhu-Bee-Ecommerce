@@ -13,7 +13,7 @@ const db = await MongoMemoryReplSet.create({
 });
 const url = 'http://127.0.0.1:4220';
 Object.assign(process.env, {
-  MONGODB_URI_TEST: db.getUri('load_test'),
+  MONGODB_URI: db.getUri('load_test'),
   NODE_ENV: 'test',
   EMAIL_TRANSPORT: 'console',
   APP_URL: url,
@@ -24,7 +24,6 @@ try {
     env: {
       ...process.env,
       NODE_ENV: 'development',
-      MONGODB_URI: process.env.MONGODB_URI_TEST,
       LOG_LEVEL: 'silent',
     },
   });
