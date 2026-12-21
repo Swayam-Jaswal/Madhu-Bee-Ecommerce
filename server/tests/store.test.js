@@ -76,3 +76,22 @@ it('merges duplicates and reports changes', async () => {
   expect(q.subtotal).toBe(200000);
   expect(await Product.countDocuments()).toBe(1);
 });
+import { outbox } from '../src/services/email/send.js';
+import { headForPath } from '../src/services/seo.js';
+it('provides product metadata, handles missing slugs, and traps contact spam', async () => {
+  const c = client();
+  const { head } = await headForPath('/products/honey');
+  expect(head).toContain('Honey candle');
+  expect(head).toContain('AggregateOffer');
+  expect((await headForPath('/shop/missing')).status).toBe(404);
+  expect((await c.get('/sitemap.xml')).text).toContain('/products/honey');
+  expect((await c.get('/robots.txt')).text).toContain('Disallow: /admin');
+  const n = outbox.length;
+  await c.post('/api/contact').send({ website: 'spam' }).expect(204);
+  expect(outbox).toHaveLength(n);
+  await c
+    .post('/api/contact')
+    .send({ name: 'Test Person', email: 'shop@example.com', message: '<script>hello</script>' })
+    .expect(204);
+  expect(outbox.at(-1).html).toContain('&lt;script&gt;');
+});

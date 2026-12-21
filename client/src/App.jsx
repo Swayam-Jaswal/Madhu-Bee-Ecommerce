@@ -1,7 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import { StoreLayout } from '@/components/layout/StoreLayout';
 import { RouteError } from '@/components/common/RouteError';
-import { Placeholder } from '@/pages/Placeholder';
+
 import Cart from '@/pages/Cart';
 import NotFound from '@/pages/NotFound';
 import { RequireAuth } from '@/components/common/RequireAuth';
@@ -9,11 +9,6 @@ import { RequireAuth } from '@/components/common/RequireAuth';
 // Route-level code splitting: each page is its own chunk.
 const page = (load) => async () => ({ Component: (await load()).default });
 
-const p = (title, milestone, extra = {}) => ({
-  element: <Placeholder title={title} milestone={milestone} {...extra} />,
-});
-
-// Every storefront route from spec §15. Placeholders are replaced milestone by milestone.
 export const router = createBrowserRouter([
   {
     element: <StoreLayout />,
@@ -42,14 +37,14 @@ export const router = createBrowserRouter([
       { path: 'complete-signup', lazy: page(() => import('@/pages/auth/CompleteSignup')) },
       { path: 'forgot-password', lazy: page(() => import('@/pages/auth/ForgotPassword')) },
       { path: 'reset-password', lazy: page(() => import('@/pages/auth/ResetPassword')) },
-      { path: 'about', ...p('Our story', 'M8') },
-      { path: 'candle-care', ...p('Candle care guide', 'M8') },
-      { path: 'faq', ...p('FAQ', 'M8') },
-      { path: 'contact', ...p('Contact', 'M8') },
-      { path: 'shipping-policy', ...p('Shipping policy', 'M8') },
-      { path: 'refund-policy', ...p('Refund & cancellation policy', 'M8') },
-      { path: 'privacy-policy', ...p('Privacy policy', 'M8') },
-      { path: 'terms', ...p('Terms of service', 'M8') },
+      { path: 'about', lazy: page(() => import('@/pages/Content')) },
+      { path: 'candle-care', lazy: page(() => import('@/pages/Content')) },
+      { path: 'faq', lazy: page(() => import('@/pages/Content')) },
+      { path: 'contact', lazy: page(() => import('@/pages/Content')) },
+      { path: 'shipping-policy', lazy: page(() => import('@/pages/Content')) },
+      { path: 'refund-policy', lazy: page(() => import('@/pages/Content')) },
+      { path: 'privacy-policy', lazy: page(() => import('@/pages/Content')) },
+      { path: 'terms', lazy: page(() => import('@/pages/Content')) },
       { path: '*', element: <NotFound /> },
     ],
   },

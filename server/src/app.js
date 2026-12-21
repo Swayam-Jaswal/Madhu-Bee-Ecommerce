@@ -1,6 +1,7 @@
 import { catalog } from './modules/catalog/routes.js';
 import { cartRouter } from './modules/cart/routes.js';
 import { orders, webhook } from './modules/orders/routes.js';
+import { contact } from './modules/contact/routes.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -20,7 +21,7 @@ import { adminRouter } from './modules/admin/routes.js';
 import { createSessionMiddleware } from './middleware/session.js';
 import { originCheck } from './middleware/originCheck.js';
 import { createRateLimits } from './middleware/rateLimits.js';
-import { headForPath } from './services/seo.js';
+import { headForPath, seoRoutes } from './services/seo.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const CLIENT_DIST = path.resolve(here, '../../client/dist');
@@ -122,6 +123,7 @@ export function createApp(options = {}) {
   api.use('/auth', authRouter(limits));
   api.use('/me', accountRouter(limits));
   api.use('/admin', adminRouter());
+  api.post('/contact', limits.contact, ...contact);
   api.use(catalog);
   api.use('/cart', cartRouter(limits));
   api.use('/orders', orders(limits));
@@ -129,7 +131,7 @@ export function createApp(options = {}) {
   api.use(apiNotFound);
   app.use('/api', api);
 
-  // M8: /sitemap.xml and /robots.txt.
+  seoRoutes(app);
 
   if (serveClient) {
     const indexHtml = fs.readFileSync(indexPath, 'utf8'); // read once at startup (spec §16)
@@ -151,7 +153,7 @@ export function createApp(options = {}) {
         .status(status)
         .set('Cache-Control', 'no-cache')
         .type('html')
-        .send(indexHtml.replace('<!--app-head-->', head));
+        .send(indexHtml.replace('<!--app-head-->', () => head));
     });
   }
 

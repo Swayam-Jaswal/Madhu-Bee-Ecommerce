@@ -45,8 +45,119 @@ export function renderHead({
 
 const NOINDEX_SECTIONS = ['/admin', '/account', '/checkout', '/cart', '/order'];
 
-/** Head tags for a request path. Async because M8 looks up products and categories. */
+import { Category, Product } from '../models/Commerce.js';
+import mongoose from 'mongoose';
+const publicPaths = [
+  '/',
+  '/shop',
+  '/about',
+  '/candle-care',
+  '/contact',
+  '/faq',
+  '/shipping-policy',
+  '/refund-policy',
+  '/terms',
+  '/privacy-policy',
+];
+const absolute = (path) => new URL(path, env.APP_ORIGIN).href;
+export function seoRoutes(app) {
+  app.get('/robots.txt', (_, res) =>
+    res
+      .type('text/plain')
+      .send(
+        [
+          'User-agent: *',
+          ...['/admin', '/account', '/checkout', '/cart', '/api'].map((p) => 'Disallow: ' + p),
+          'Sitemap: ' + absolute('/sitemap.xml'),
+        ].join('\n'),
+      ),
+  );
+  app.get('/sitemap.xml', async (_, res) => {
+    const cats = await Category.find({ isActive: true }, 'slug updatedAt').lean();
+    const products = await Product.find(
+      { isActive: true, category: mongoose.trusted({ $in: cats.map((c) => c._id) }) },
+      'slug updatedAt',
+    ).lean();
+    const entry = (path, d) =>
+      '<url><loc>' +
+      escapeAttr(absolute(path)) +
+      '</loc>' +
+      (d ? '<lastmod>' + d.toISOString() + '</lastmod>' : '') +
+      '</url>';
+    res
+      .type('application/xml')
+      .send(
+        '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+          [
+            ...publicPaths.map((p) => entry(p)),
+            ...cats.map((c) => entry('/shop/' + c.slug, c.updatedAt)),
+            ...products.map((p) => entry('/products/' + p.slug, p.updatedAt)),
+          ].join('') +
+          '</urlset>',
+      );
+  });
+}
 export async function headForPath(path) {
-  const noindex = NOINDEX_SECTIONS.some((p) => path === p || path.startsWith(`${p}/`));
-  return { status: 200, head: renderHead({ path, noindex }) };
+  const noindex = NOINDEX_SECTIONS.some((p) => path === p || path.startsWith(p + '/'));
+  const missing = {
+    status: 404,
+    head: renderHead({ title: 'Page not found · Madhu-Bee', noindex: true }),
+  };
+  const match = path.match(/^\/(shop|products)\/([a-z0-9-]{1,150})\/?$/);
+  if (!match) {
+    if (
+      !publicPaths.includes(path) &&
+      !noindex &&
+      !/^\/(search|login|signup|complete-signup|forgot-password|reset-password)\/?$/.test(path)
+    )
+      return missing;
+    return { status: 200, head: renderHead({ path, noindex }) };
+  }
+  const product = match[1] === 'products';
+  const x = await (product ? Product : Category).findOne({ slug: match[2], isActive: true }).lean();
+  if (!x || (product && !(await Category.exists({ _id: x.category, isActive: true }))))
+    return missing;
+  const image = (product ? x.images[0] : x.image)?.url;
+  const description =
+    x.seoDescription || x.shortDescription || x.description?.slice(0, 160) || DEFAULT_DESCRIPTION;
+  let head = renderHead({
+    title: x.seoTitle || x.name + ' · Madhu-Bee',
+    description,
+    path,
+    image: image && absolute(image.replace('/image/upload/', '/image/upload/c_fill,w_1200,h_630/')),
+    type: product ? 'product' : 'website',
+  });
+  if (product) {
+    const variants = x.variants.filter((v) => v.isActive);
+    const price = (p) => (p / 100).toFixed(2);
+    const offers = {
+      url: absolute(path),
+      priceCurrency: 'INR',
+      availability:
+        'https://schema.org/' + (variants.some((v) => v.stock) ? 'InStock' : 'OutOfStock'),
+      ...(x.priceMin === x.priceMax
+        ? { '@type': 'Offer', price: price(x.priceMin) }
+        : {
+            '@type': 'AggregateOffer',
+            lowPrice: price(x.priceMin),
+            highPrice: price(x.priceMax),
+            offerCount: variants.length,
+          }),
+    };
+    const ld = {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: x.name,
+      image: x.images.map((i) => absolute(i.url)),
+      description,
+      brand: { '@type': 'Brand', name: 'Madhu-Bee' },
+      sku: variants[0]?.sku,
+      offers,
+    };
+    head +=
+      '<script type="application/ld+json" data-server-head>' +
+      JSON.stringify(ld).replaceAll('<', '\\u003c') +
+      '</script>';
+  }
+  return { status: 200, head };
 }
