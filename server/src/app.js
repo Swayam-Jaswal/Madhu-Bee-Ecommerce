@@ -1,5 +1,6 @@
 import { catalog } from './modules/catalog/routes.js';
 import { cartRouter } from './modules/cart/routes.js';
+import { orders, webhook } from './modules/orders/routes.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -103,7 +104,11 @@ export function createApp(options = {}) {
     }),
   );
 
-  // M5: the Razorpay webhook (raw body) is registered here, before express.json().
+  app.post(
+    '/api/webhooks/razorpay',
+    express.raw({ type: 'application/json', limit: '1mb' }),
+    webhook,
+  );
 
   app.use(express.json({ limit: '100kb' }));
 
@@ -119,6 +124,7 @@ export function createApp(options = {}) {
   api.use('/admin', adminRouter());
   api.use(catalog);
   api.use('/cart', cartRouter(limits));
+  api.use('/orders', orders(limits));
   options.apiRouters?.(api);
   api.use(apiNotFound);
   app.use('/api', api);

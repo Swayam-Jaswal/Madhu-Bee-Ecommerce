@@ -191,14 +191,12 @@ management.get('/uploads/signature', (_, res) => {
   if (!env.CLOUDINARY_API_SECRET)
     throw new AppError(503, 'UPLOAD_UNAVAILABLE', 'Configure Cloudinary to upload photos.');
   const data = { timestamp: Math.floor(Date.now() / 1000), folder: 'madhu-bee/products' };
-  res
-    .set('Cache-Control', 'no-store')
-    .json({
-      ...data,
-      signature: cloud.utils.api_sign_request(data, env.CLOUDINARY_API_SECRET),
-      apiKey: env.CLOUDINARY_API_KEY,
-      cloudName: env.CLOUDINARY_CLOUD_NAME,
-    });
+  res.set('Cache-Control', 'no-store').json({
+    ...data,
+    signature: cloud.utils.api_sign_request(data, env.CLOUDINARY_API_SECRET),
+    apiKey: env.CLOUDINARY_API_KEY,
+    cloudName: env.CLOUDINARY_CLOUD_NAME,
+  });
 });
 async function cleanup(images) {
   for (const { publicId } of images.filter(Boolean)) {

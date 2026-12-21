@@ -26,14 +26,12 @@ describe('profile', () => {
     const c = await loggedInClient(user);
     expect((await c.get('/api/me')).body.user.email).toBe(user.email);
 
-    const res = await c
-      .patch('/api/me')
-      .send({
-        name: '  Ananya S  ',
-        phone: '+91 98765 43210',
-        email: 'hacker@evil.com',
-        role: 'admin',
-      });
+    const res = await c.patch('/api/me').send({
+      name: '  Ananya S  ',
+      phone: '+91 98765 43210',
+      email: 'hacker@evil.com',
+      role: 'admin',
+    });
     expect(res.status).toBe(200);
     expect(res.body.user).toMatchObject({
       name: 'Ananya S',

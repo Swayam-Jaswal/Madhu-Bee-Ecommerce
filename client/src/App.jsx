@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router';
 import { StoreLayout } from '@/components/layout/StoreLayout';
 import { RouteError } from '@/components/common/RouteError';
 import { Placeholder } from '@/pages/Placeholder';
+import Cart from '@/pages/Cart';
 import NotFound from '@/pages/NotFound';
 import { RequireAuth } from '@/components/common/RequireAuth';
 
@@ -23,16 +24,16 @@ export const router = createBrowserRouter([
       { path: 'shop/:categorySlug', lazy: page(() => import('@/pages/Shop')) },
       { path: 'search', lazy: page(() => import('@/pages/Shop')) },
       { path: 'products/:slug', lazy: page(() => import('@/pages/Product')) },
-      { path: 'cart', lazy: page(() => import('@/pages/Cart')) },
+      { path: 'cart', element: <Cart /> },
       {
         // Logged-in customers only; others go to Log in and come back (pages doc).
         element: <RequireAuth />,
         children: [
-          { path: 'checkout', ...p('Checkout', 'M5', { noindex: true }) },
-          { path: 'order/:id/success', ...p('Order success', 'M5', { noindex: true }) },
+          { path: 'checkout', lazy: page(() => import('@/pages/Checkout')) },
+          { path: 'order/:id/success', lazy: page(() => import('@/pages/Orders')) },
           { path: 'account', lazy: page(() => import('@/pages/account/Account')) },
-          { path: 'account/orders', ...p('My orders', 'M5', { noindex: true }) },
-          { path: 'account/orders/:id', ...p('Order details', 'M5', { noindex: true }) },
+          { path: 'account/orders', lazy: page(() => import('@/pages/Orders')) },
+          { path: 'account/orders/:id', lazy: page(() => import('@/pages/Orders')) },
           { path: 'account/addresses', lazy: page(() => import('@/pages/account/Addresses')) },
         ],
       },
