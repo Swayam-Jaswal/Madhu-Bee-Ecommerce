@@ -1,3 +1,6 @@
+import './admin.css';
+import { Products, Coupons, Categories, CouponEditor } from './Catalog';
+import ProductEditor from './ProductEditor';
 import { Route, Routes } from 'react-router';
 import { ButtonLink } from '@/components/ui/button';
 import { PageMeta } from '@/components/common/PageMeta';
@@ -11,19 +14,7 @@ import { AdminPage, ComingSoon } from './components/AdminPage';
 const SCREENS = [
   { path: '', title: 'Overview', subtitle: 'How the store is doing', milestone: 'M7' },
   { path: 'orders/*', title: 'Orders', subtitle: 'Pack, ship and refund orders', milestone: 'M6' },
-  {
-    path: 'products/*',
-    title: 'Products',
-    subtitle: 'Candles, variants and photos',
-    milestone: 'M3',
-  },
-  {
-    path: 'categories',
-    title: 'Categories',
-    subtitle: 'How the shop is organised',
-    milestone: 'M3',
-  },
-  { path: 'coupons/*', title: 'Coupons', subtitle: 'Discount codes', milestone: 'M4' },
+
   {
     path: 'customers/*',
     title: 'Customers',
@@ -62,10 +53,15 @@ function AdminShell() {
   const logout = useLogoutAndLeave();
   if (!isAdmin) return <AccessDenied />;
   return (
-    <div className="grid min-h-dvh grid-cols-[248px_minmax(0,1fr)] bg-ivory">
+    <div className="admin md:grid min-h-dvh grid-cols-[248px_minmax(0,1fr)] bg-ivory">
       <AdminNav user={user} onLogout={logout} />
       <main id="main" className="box-border min-w-0 px-10 pt-8 pb-16">
         <Routes>
+          <Route path="products" element={<Products />} />
+          <Route path="products/:id" element={<ProductEditor />} />
+          <Route path="coupons" element={<Coupons />} />
+          <Route path="coupons/:id" element={<CouponEditor />} />
+          <Route path="categories" element={<Categories />} />
           {SCREENS.map((s) => (
             <Route
               key={s.path}
