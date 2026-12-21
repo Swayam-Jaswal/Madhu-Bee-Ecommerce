@@ -16,12 +16,3 @@ export function AdminPage({ title, subtitle, actions, children }) {
     </div>
   );
 }
-
-export function ComingSoon({ milestone }) {
-  return (
-    <div className="flex flex-col items-start gap-2 rounded-panel bg-surface p-6 shadow-ring">
-      <span className="eyebrow">Coming in {milestone}</span>
-      <p className="m-0 text-sm text-muted">This screen is being built.</p>
-    </div>
-  );
-}

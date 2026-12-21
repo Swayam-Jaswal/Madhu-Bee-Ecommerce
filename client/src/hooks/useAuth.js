@@ -24,7 +24,13 @@ export function useSetUser() {
   const qc = useQueryClient();
   return (user) => {
     qc.setQueryData(authKey, { user });
-    if (!user) qc.removeQueries({ queryKey: ['me'] });
+    if (!user)
+      qc.removeQueries({
+        predicate: ({ queryKey: [key, path] }) =>
+          key === 'me' ||
+          key === 'quote' ||
+          (key === 'store' && (/^\/(orders|admin)/.test(path) || path.includes('preview=1'))),
+      });
   };
 }
 

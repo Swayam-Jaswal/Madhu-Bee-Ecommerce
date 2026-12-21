@@ -9,32 +9,9 @@ import { useLogoutAndLeave } from '@/components/account/AccountLayout';
 import { useAuth } from '@/hooks/useAuth';
 import { ErrorScreen } from '@/pages/NotFound';
 import { AdminNav } from './components/AdminNav';
-import { AdminPage, ComingSoon } from './components/AdminPage';
-
-const SCREENS = [
-  { path: '', title: 'Overview', subtitle: 'How the store is doing', milestone: 'M7' },
-  { path: 'orders/*', title: 'Orders', subtitle: 'Pack, ship and refund orders', milestone: 'M6' },
-
-  {
-    path: 'customers/*',
-    title: 'Customers',
-    subtitle: 'People who have signed up',
-    milestone: 'M6',
-  },
-  {
-    path: 'admins',
-    title: 'Admins',
-    subtitle: 'People who can open this admin area',
-    milestone: 'M6',
-  },
-  {
-    path: 'settings',
-    title: 'Settings',
-    subtitle: 'Store details, shipping, GST and more',
-    milestone: 'M6',
-  },
-];
-
+import { Orders, Order, Customers, Customer, Admins, Settings } from './Operations';
+import Overview from './Overview';
+import { useGet } from '@/components/Store';
 function AccessDenied() {
   return (
     <main className="flex min-h-dvh flex-col items-start justify-center gap-6 px-6 py-16 md:px-16">
@@ -51,10 +28,11 @@ function AccessDenied() {
 function AdminShell() {
   const { user, isAdmin } = useAuth();
   const logout = useLogoutAndLeave();
+  const queue = useGet('/admin/orders?status=paid', { enabled: isAdmin });
   if (!isAdmin) return <AccessDenied />;
   return (
     <div className="admin md:grid min-h-dvh grid-cols-[248px_minmax(0,1fr)] bg-ivory">
-      <AdminNav user={user} onLogout={logout} />
+      <AdminNav toShip={queue.data?.counts.paid} user={user} onLogout={logout} />
       <main id="main" className="box-border min-w-0 px-10 pt-8 pb-16">
         <Routes>
           <Route path="products" element={<Products />} />
@@ -62,17 +40,14 @@ function AdminShell() {
           <Route path="coupons" element={<Coupons />} />
           <Route path="coupons/:id" element={<CouponEditor />} />
           <Route path="categories" element={<Categories />} />
-          {SCREENS.map((s) => (
-            <Route
-              key={s.path}
-              path={s.path}
-              element={
-                <AdminPage title={s.title} subtitle={s.subtitle}>
-                  <ComingSoon milestone={s.milestone} />
-                </AdminPage>
-              }
-            />
-          ))}
+          <Route index element={<Overview />} />
+          <Route path="orders" element={<Orders />} />
+          <Route path="orders/:id" element={<Order />} />
+          <Route path="orders/:id/packing-slip" element={<Order print />} />
+          <Route path="customers" element={<Customers />} />
+          <Route path="customers/:id" element={<Customer />} />
+          <Route path="admins" element={<Admins />} />
+          <Route path="settings" element={<Settings />} />
           <Route path="*" element={<ErrorScreen kind="not-found" />} />
         </Routes>
       </main>
