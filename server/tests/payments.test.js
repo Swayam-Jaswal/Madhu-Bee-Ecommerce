@@ -98,3 +98,69 @@ it('rolls back stock conflicts and alerts on amount mismatch', async () => {
   expect((await Order.findById(m.orderId)).needsAttention).toBe('amount_mismatch');
   await admin.get('/api/admin/products').expect(200);
 });
+import { invoiceData, documentNumber } from '../src/services/invoice.js';
+import { stats } from '../src/modules/admin/stats.js';
+import { refundPayment } from '../src/services/razorpay.js';
+it('splits GST in integer paise, rolls over in April IST and guards the last admin', async () => {
+  const o = await Order.findOne({ status: 'paid' }).lean();
+  for (const state of ['27', '05']) {
+    const { totals: t } = invoiceData(o, { gst: { gstin: state,defaultRate:5,defaultHsn:"3406" }, store: {} });
+    expect(t.taxable + t.cgst + t.sgst + t.igst).toBe(o.pricing.total);
+    expect(t.igst === 0).toBe(state === '27');
+  }
+  const number = async (d) => (await documentNumber(false, null, new Date(d))).number;
+  expect(await number('2024-03-31T18:29Z')).toBe('MB/23-24/00001');
+  expect(await number('2024-03-31T18:30Z')).toBe('MB/24-25/00001');
+  const self = (await admin.get('/api/admin/admins').expect(200)).body[0];
+  expect((await admin.delete('/api/admin/admins/' + self.id).expect(409)).body.error.code).toBe(
+    'LAST_ADMIN',
+  );
+  await admin.get('/api/admin/customers').expect(200);
+  await admin.get('/api/admin/stats').expect(200);
+  await admin.get('/api/admin/orders').expect(200);
+});
+it('counts 00:30 IST, then cancels and restocks only once', async () => {
+  const o = await Order.findOneAndUpdate(
+    { stockDeducted: true },
+    { 'payment.paidAt': new Date('2025-01-01T19:00:00Z') },
+    { returnDocument: 'after' },
+  );
+  const s = await stats('today', new Date('2025-01-02T08:00:00Z'));
+  expect(s.days).toEqual([{ date: '2025-01-02', orders: 1, revenue: 99900 }]);
+  const cancel = () =>
+    admin.post('/api/admin/orders/' + o.id + '/cancel').send({ reason: 'Customer request' });
+  const results = await Promise.all([cancel(), cancel()]);
+  expect(results.map((x) => x.status).sort()).toEqual([200, 409]);
+  expect(refundPayment).toHaveBeenCalledTimes(1);
+  expect((await Product.findById(p.id)).variants[0].stock).toBe(3);
+  expect((await Coupon.findOne()).usedCount).toBe(0);
+});
+it('ships, downloads a private invoice and issues a credit note', async () => {
+  const gst = (await admin.get('/api/admin/settings').expect(200)).body.gst;
+  await admin
+    .put('/api/admin/settings')
+    .send({ gst: { ...gst, enabled: true, legalName: 'Test shop', gstin: '27ABCDE1234F1Z5' } })
+    .expect(200);
+  const o = await start();
+  await capture(o).expect(200);
+  const url = '/api/admin/orders/' + o.orderId;
+  await admin
+    .post(url + '/ship')
+    .send({ courier: 'DTDC', trackingNumber: '123' })
+    .expect(200);
+  const file = '/api/orders/' + o.orderId;
+  await other.get(file + '/invoice.pdf').expect(404);
+  const r = await c.get(file + '/invoice.pdf').expect(200);
+  expect(r.body.subarray(0, 4).toString()).toBe('%PDF');
+  await admin
+    .post(url + '/deliver')
+    .send({})
+    .expect(200);
+  await admin
+    .post(url + '/refund')
+    .send({ reason: 'Damaged' })
+    .expect(200);
+  await c.get(file + '/credit-note.pdf').expect(200);
+  await admin.get(url).expect(200);
+});
+

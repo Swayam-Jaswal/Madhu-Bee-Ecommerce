@@ -1,3 +1,4 @@
+import { pdf } from '../../services/invoice.js';
 import { Router } from 'express';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
@@ -62,6 +63,25 @@ export async function webhook(req, res) {
 export function orders(limits) {
   const r = Router();
   r.use(requireAuth);
+  for (const credit of [false, true]) {
+    r.get(
+      '/:id/' + (credit ? 'credit-note' : 'invoice') + '.pdf',
+      validate({ params }),
+      async (req, res) => {
+        const o = found(
+          await Order.findOne({
+            _id: req.valid.params.id,
+            ...(req.user.role !== 'admin' && { user: req.user._id }),
+          }).lean(),
+        );
+        found(credit ? o.creditNote : o.invoice);
+        res
+          .set('Cache-Control', 'private, no-store')
+          .attachment((credit ? 'credit-note-' : 'invoice-') + o.orderNumber + '.pdf')
+          .send(await pdf(o, credit));
+      },
+    );
+  }
   const body = cart.extend({
     addressId: id,
     giftNote: text(200).nullish(),

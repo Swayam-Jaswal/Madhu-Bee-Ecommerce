@@ -38,6 +38,12 @@ export async function changePassword(user, { currentPassword, newPassword }, cur
 
 /** POST /api/me/delete (spec §6.5): anonymise; orders are kept for tax records. */
 export async function deleteAccount(user, { password }) {
+  if (user.role === 'admin')
+    throw new AppError(
+      409,
+      'CANNOT_MODIFY_SELF',
+      'Ask another admin to remove your admin role before deleting this account.',
+    );
   const full = await User.findById(user._id, 'passwordHash').lean();
   if (full.passwordHash && !(password && (await verifyPassword(password, full.passwordHash)))) {
     throw new AppError(400, 'VALIDATION_ERROR', 'Your password is not right.', {
