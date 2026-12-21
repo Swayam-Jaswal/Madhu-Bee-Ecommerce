@@ -3,7 +3,8 @@
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { promisify } from 'node:util';
+import { execFile } from 'node:child_process';
 import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
 import { request } from 'node:http';
@@ -20,13 +21,17 @@ Object.assign(process.env, {
 });
 let http, disconnect;
 try {
-  execFileSync(process.execPath, [join(import.meta.dirname, '../server/scripts/seed.js')], {
-    env: {
-      ...process.env,
-      NODE_ENV: 'development',
-      LOG_LEVEL: 'silent',
+  await promisify(execFile)(
+    process.execPath,
+    [join(import.meta.dirname, '../server/scripts/seed.js')],
+    {
+      env: {
+        ...process.env,
+        NODE_ENV: 'development',
+        LOG_LEVEL: 'silent',
+      },
     },
-  });
+  );
   const { connectDb, disconnectDb } = await import('../server/src/config/db.js');
   disconnect = disconnectDb;
   await connectDb();

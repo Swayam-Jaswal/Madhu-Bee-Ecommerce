@@ -4,7 +4,8 @@ import { MongoMemoryReplSet } from 'mongodb-memory-server-core';
 import { tmpdir, homedir } from 'node:os';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { promisify } from 'node:util';
+import { execFile } from 'node:child_process';
 import { once } from 'node:events';
 import assert from 'node:assert/strict';
 const db = await MongoMemoryReplSet.create({
@@ -20,7 +21,7 @@ Object.assign(process.env, {
 });
 let browser, http, disconnect;
 try {
-  execFileSync(process.execPath, [join(import.meta.dirname, 'seed.js')], {
+  await promisify(execFile)(process.execPath, [join(import.meta.dirname, 'seed.js')], {
     env: {
       ...process.env,
       NODE_ENV: 'development',
@@ -66,7 +67,7 @@ try {
     console.error(err.message);
   });
   page.on('console', (m) => {
-    if (m.type() === 'error') console.error(m.text().slice(0, 200));
+    if (m.type() === 'error') errors.push(m.text().slice(0, 200));
   });
   page.on('response', (r) => {
     if (r.status() >= 400) console.error(r.status(), r.url());
@@ -87,6 +88,12 @@ try {
     console.log(width, path, await page.title(), overflow);
   }
   const product = '/products/classic-honeycomb-pillar';
+  const preview = await ctx.request.get(url + product);
+  assert.match(preview.headers()['content-security-policy'], /frame-ancestors 'none'/);
+  const html = await preview.text();
+  assert.match(html, /<title[^>]*>Classic Honeycomb Pillar/);
+  assert.match(html, /property="og:image" content="[^"]+candle-pillar/);
+  assert.ok((await (await ctx.request.get(url + '/sitemap.xml')).text()).includes(url + product));
   const click = (name) => page.getByRole('button', { name, exact: true }).first().click();
   for (const w of [1440, 390]) {
     await visit('/', 'Candlelight from the Himalayan hive', w);

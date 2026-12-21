@@ -98,9 +98,10 @@ export function createApp(options = {}) {
 
   app.use(
     helmet({
-      contentSecurityPolicy: env.isProd
-        ? { useDefaults: false, directives: CSP_DIRECTIVES }
-        : false,
+      contentSecurityPolicy:
+        env.isProd || (env.isTest && serveClient)
+          ? { useDefaults: false, directives: CSP_DIRECTIVES }
+          : false,
       crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' }, // Google sign-in popup
       crossOriginEmbedderPolicy: false,
     }),

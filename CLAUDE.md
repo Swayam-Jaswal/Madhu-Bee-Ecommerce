@@ -42,7 +42,7 @@ The repo root is this folder (the spec calls it `madhu-bee/`).
 ## Secrets and environment
 - Never invent secrets, keys, client IDs or connection strings. `.env.example` holds placeholders only. Tell the user exactly which values to fill in and where to get them.
 - A single `.env` at the repo root is shared by server and client. It is never committed. Only `VITE_`-prefixed values reach the browser.
-- Tests use `MONGODB_URI_TEST` only, never the dev or production database.
+- Tests use a disposable local MongoDB replica set only, never the dev or production database.
 
 ## How we work
 1. One milestone per session, in the order in spec §22. Never start the next milestone unless asked.
@@ -64,7 +64,7 @@ The repo root is this folder (the spec calls it `madhu-bee/`).
 | `npm run dev` | server on :4000 (`node --watch`) and client on :5173 (Vite, proxies `/api`) |
 | `npm run build` | build the client into `client/dist` |
 | `npm start` | production server: the API plus the built client |
-| `npm test` | server tests (Vitest + Supertest against `MONGODB_URI_TEST`) |
+| `npm test` | server tests (Vitest + Supertest against disposable local MongoDB) |
 | `npm run lint` | ESLint over the whole repo |
 | `npm run seed` | development seed data; refuses to run in production (added in M3) |
 | `npm run make-admin -- you@example.com` | make a verified user an admin (added in M2) |
