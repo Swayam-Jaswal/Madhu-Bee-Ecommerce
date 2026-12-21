@@ -1,31 +1,30 @@
 # Progress
 
-_Last updated: 19 Dec 2026_
+_Last updated: 22 Dec 2026_
 
 ## Milestones
 
 | # | Milestone | Status |
 |---|---|---|
 | — | Project setup: CLAUDE.md, PROGRESS.md, git | Done |
-| M1 | Foundation | Done (19 Dec 2026), verified against a local throwaway MongoDB; re-check `/api/health` once the Atlas strings are in `.env`. Render deploy is the owner's step (README). |
-| M2 | Auth & accounts | Done (19 Dec 2026), verified against a local throwaway MongoDB; Google sign-in needs the owner's client ID to try for real. |
-| M3 | Catalog | Not started |
-| M4 | Cart & coupons | Not started |
-| M5 | Checkout & payments | Not started |
-| M6 | Fulfilment, GST & admin operations | Not started |
-| M7 | Dashboard | Not started |
-| M8 | Content & SEO | Not started |
-| M9 | Hardening & launch | Not started |
+| M1 | Foundation | Implemented. Atlas health checked. |
+| M2 | Auth & accounts | Implemented. Google credentials pending. |
+| M3 | Catalog | Implemented with seed artwork. Cloudinary upload needs credentials. |
+| M4 | Cart & coupons | Implemented and tested locally. |
+| M5 | Checkout & payments | Implemented with mocked gateway tests. Razorpay test transaction pending. |
+| M6 | Fulfilment, GST & admin operations | Implemented and tested locally. Live refunds and invoice review pending. |
+| M7 | Dashboard | Implemented and tested locally. |
+| M8 | Content & SEO | Implemented. Owner copy and external preview review pending. |
+| M9 | Hardening & launch | Local checks complete. Production launch pending. |
 
-## Working mode (19 Dec 2026)
+## Working mode
 
-The owner asked me to keep building without waiting for answers ("make decisions which will be best for this website"), to continue into M2 after M1, and to match the designs in `design/` exactly. So the decisions below were made by me, not confirmed by the owner. Each one says so. **Owner: please review the "Decided by Claude" items.**
+The owner requested continuous work across milestones, independent decisions, frequent GitHub commits and use of the supplied designs. Earlier milestones and decisions are recorded below for context.
 
 ## Decisions (where the spec was silent or overridden)
 
 - The repo root is `d:\Candle brand website` (the spec's `madhu-bee/`). Both spec files live in `Docs/`.
 - Git default branch is `main`, because Render auto-deploys from `main`.
-- Spec §0.2 says to continue straight to the next milestone. The owner's rule overrides it: one milestone per session, with a plan and go-ahead first. **Exception, 19 Dec 2026:** the owner explicitly asked to continue from M1 into M2 without waiting.
 - `.gitignore` blocks every `.env*` file except `.env.example`. It also ignores `Docs/design files/` (the owner's own extracted copy of the designs, byte-identical to `design/`).
 - `.gitattributes` forces LF line endings (Windows `core.autocrlf` would otherwise convert to CRLF, which breaks Prettier and differs from Render).
 - `Docs/madhu-bee-pages-and-data.md` is the brief for Claude Design. The designs are in `design/` (extracted from `madhu-bee-design.zip`, committed). The designs decide look and copy, and the spec decides behaviour (see CLAUDE.md). `design/spec/pages-and-data.md` is byte-identical to `Docs/madhu-bee-pages-and-data.md`.
@@ -87,13 +86,9 @@ The owner asked me to keep building without waiting for answers ("make decisions
 - `@eslint/js`, `globals`: the "recommended" flat config and the browser/Node globals for ESLint.
 - `@fontsource-variable/fraunces` (in place of `@fontsource/fraunces`; see above). _Decided by Claude, owner to review._
 
-## Known issues
+## Outstanding launch checks
 
-- No `.env` yet: the owner will add the Atlas strings later. Until then `npm run dev` and `npm test` exit with a message naming `MONGODB_URI` / `MONGODB_URI_TEST`. M1 was verified against a throwaway in-memory MongoDB in the scratchpad (not part of the repo).
-- Not deployed to Render yet (owner's step; README → "Deploy to Render").
-- The main JS bundle is ~450 kB (140 kB gzip): React, React Router and TanStack Query. Pages are already split; revisit in M9 (Lighthouse).
-- Google sign-in is untested against real Google (no client ID yet). The server path is covered by tests with a mocked token check. When the client ID is set: try it on http://localhost:5173 and check the browser console for CSP or origin errors (spec §7).
-- `npm run seed` points at `server/scripts/seed.js`, which arrives in M3.
+Provider credentials and a deployed environment are still needed for Google, Cloudinary, Resend, Razorpay, production load, monitoring and a backup restore drill. Replace sample products and [EDIT] placeholders, confirm business details and review tax settings and PDFs before launch.
 
 ## M1 — what was built
 
@@ -114,13 +109,20 @@ The owner asked me to keep building without waiting for answers ("make decisions
 - **Tests (26 new, 39 total):** the five from spec §22 (sign-up → complete-signup → logged in; `SIGNUP_INCOMPLETE`; Google links to an existing email account; password reset signs out other sessions; non-admin 403 on `/api/admin/*`), plus: duplicate and Google-only sign-ups, expired and reused links, token-info, resend/forgot give the same answer either way, wrong password and unknown email look the same, blocked users (login, Google, existing session), new Google accounts, origin check, login rate limit, profile update ignores email/role, phone validation, change password keeps this session and ends others, Google-only users set a password, account deletion (anonymised, signed out everywhere, email reusable), addresses (default rules, partial edit keeps other fields, max 5, validation, another user's address → 404).
 - **Checked in a browser** (headless Chrome against `npm run dev`): wrong-password message, sign-up → email link from the console transport → choose password → logged in on /account, add an address (pincode error, then saved), header menu, phone layouts of Log in and Account, admin "no access" and the admin shell after `make-admin`.
 
-## Next step
+## M3 through M9
 
-M1 and M2 are done. **Next: M3 (Catalog)**: Category and Product models with variants, admin category and product screens with Cloudinary upload and the variant editor, public product and category endpoints, the Shop, Category, Search and Product pages (designs: Shop, M-Shop, Product, M-Product, ProductCard, A-Products, A-ProductEditor, A-Categories), and the seed script.
+- **M3** adds catalog and category management, signed Cloudinary uploads, variant combinations, shop, search, filters, gallery and sample data. The browser test creates four Color × Size variants in admin, publishes through the API with an illustration, and checks selection and filtering.
+- **M4** adds a persistent cart, mini cart, server pricing, coupon links, coupon management and stock adjustments. Prices use integer paise.
+- **M5** adds checkout, Razorpay order creation, signature verification and raw webhooks, transactional payment processing, stock and coupon updates, confirmation mail and order history. Without credentials the cart remains available and checkout stops before taking payment.
+- **M6** adds fulfilment and refund actions, order history, packing slips, invoices, credit notes, store settings, customer controls and admin safeguards. Verify any unclear refund result in Razorpay before retrying.
+- **M7** adds overview statistics and charts with Indian calendar dates. Tests cover midnight and financial year boundaries.
+- **M8** adds content and policy routes, contact mail, metadata, product structured data, robots rules and sitemap. Product HTML, image metadata and sitemap entries were checked locally.
+- **M9** adds compression, preloads, layout fixes, browser checks under production CSP and a loopback load test. Playwright drives Chromium and mongodb-memory-server-core supplies disposable replica sets. The stored design files remain references. Actual cart counts, badges, product data and provider UI can vary from the screenshots.
 
-Before M3 the owner:
-1. Creates `.env` from `.env.example` with `MONGODB_URI` (`madhubee_dev`) and `MONGODB_URI_TEST` (`madhubee_test`), then runs `npm test` and `npm run dev` and opens http://localhost:5173. Sign up: the confirmation link is printed in the terminal (console email transport). Then `npm run make-admin -- your@email` and open /admin.
-2. Optionally adds `GOOGLE_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID` (README → Google sign-in) and tries "Continue with Google".
-3. Creates a Cloudinary account (needed in M3: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`).
-4. Reviews the "Decided by Claude" items above.
-5. Optionally deploys to Render (README); in production M2 also needs `SESSION_SECRET`, `GOOGLE_CLIENT_ID`, `EMAIL_FROM`, `ADMIN_ALERT_EMAIL` and, with `EMAIL_TRANSPORT=resend`, `RESEND_API_KEY`.
+## Verification and launch
+
+- Node 26, lint, production build and 52 server tests. Browser checks at 360, 390, 768, 1024, 1280 and 1440 pixels for home, shop and detail, plus selected admin, checkout and content flows. These checks cover a subset of the design states.
+- The repeat two-minute local load check with 50 simulated shoppers recorded 2,944 requests, zero errors and a 68 ms 95th percentile.
+- Local mobile Lighthouse performance scores were 81 for home and 83 for product, with accessibility and SEO at 100 for both. Local results depend on the machine and network.
+- The owner supplied one Atlas URI. The server accepts server/.env or the root .env. The development database was seeded with five categories, six products and three coupons. Tests use their own loopback databases regardless of developer settings.
+- Follow README for the first verified admin and integrations. Complete the launch checklist in Docs/madhu-bee-spec.md §23 before opening payments.

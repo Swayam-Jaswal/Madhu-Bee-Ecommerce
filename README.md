@@ -11,7 +11,7 @@ One repo, one deploy: Express 5 serves the JSON API under `/api` and the built R
 ## Requirements
 
 - **Node.js 26** (`node --version` → v26.x). Windows: `winget install OpenJS.NodeJS.LTS`.
-- A **MongoDB Atlas** cluster (there is no local database). See "Atlas setup" below.
+- A **MongoDB Atlas** cluster for the application. See "Atlas setup" below.
 
 ## Setup
 
