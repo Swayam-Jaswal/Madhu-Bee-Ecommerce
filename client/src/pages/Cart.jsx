@@ -45,7 +45,7 @@ export function Coupon({ q }) {
   const coupon = useCart((s) => s.coupon);
   const [value, set] = useState(q.coupon?.code ?? '');
   return q.coupon?.applied ? (
-    <div className="between rounded-input bg-surface p-4 text-sm">
+    <div className="between rounded-input bg-surface p-4 text-sm ring-1 ring-honey-deep">
       <div>
         <b>{q.coupon.code}</b>
         <p>{q.coupon.description}</p>
@@ -114,7 +114,8 @@ export function CartLine({ line: l, mini, review }) {
         <div className="flex items-start justify-between gap-2">
           <Link
             className={
-              'font-display leading-tight ' + (mini || review ? 'text-lg' : 'text-xl md:text-2xl')
+              'font-display leading-tight ' +
+              (mini || review ? 'text-lg' : 'text-[17px] md:text-[22px]')
             }
             onClick={() => show(false)}
             to={to}
@@ -139,7 +140,7 @@ export function CartLine({ line: l, mini, review }) {
           </span>
         )}
         {!review && (
-          <div className="between mt-auto">
+          <div className="between mt-auto [&_div]:h-11">
             <Stepper value={l.qty} max={l.maxQty} onChange={(n) => change(l.variantId, n)} />
             <button
               className="underline underline-offset-4"
@@ -204,18 +205,31 @@ function Basket({ mini = false }) {
       <div className={'stack ' + (mini ? '' : 'rounded-card bg-wax p-6 md:p-8')}>
         {!mini && (
           <>
-            <h2 className="small-title">Order summary</h2>
-            {bar}
+            <h2 className="text-sm font-medium">Coupon code</h2>
             <Coupon q={q} />
           </>
         )}
-        <Totals pricing={q} code={q.coupon?.code} />
+        {mini ? (
+          <div>
+            <div className="between border-t border-line py-3 text-lg font-semibold">
+              Subtotal<span>{money(q.subtotal)}</span>
+            </div>
+            <p className="text-sm text-muted">
+              Prices include all taxes. Shipping and coupons at checkout.
+            </p>
+          </div>
+        ) : (
+          <>
+            <Totals pricing={q} code={q.coupon?.code} />
+            {bar}
+          </>
+        )}
         {!q.storeOpen ? (
           <p role="alert">{s?.closedMessage}</p>
         ) : (
           q.canCheckout && (
             <Link className="pill" to="/checkout" onClick={close}>
-              Checkout
+              Checkout →
             </Link>
           )
         )}
@@ -224,8 +238,8 @@ function Basket({ mini = false }) {
             View cart
           </Link>
         ) : (
-          <Link className="more self-center" to="/shop">
-            Continue shopping
+          <Link className="self-center text-sm font-medium" to="/shop">
+            ← Continue shopping
           </Link>
         )}
       </div>

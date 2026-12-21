@@ -71,6 +71,9 @@ export function parseEnv(source = process.env) {
   const env = result.data;
 
   if (env.NODE_ENV === 'production') {
+    if (env.EMAIL_TRANSPORT !== 'resend')
+      problems.push('EMAIL_TRANSPORT: use resend in production');
+    if (!env.APP_URL.startsWith('https://')) problems.push('APP_URL: use HTTPS in production');
     for (const name of PROD_REQUIRED) {
       if (!blankToUndefined(source[name])) problems.push(`${name}: required in production`);
     }

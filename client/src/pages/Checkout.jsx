@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { AddressForm } from '@/components/account/AddressForm';
@@ -28,7 +28,7 @@ function loadPayment() {
 function Heading({ n, children }) {
   return (
     <h2 className="small-title flex items-center gap-3">
-      <span className="grid size-8 place-items-center rounded-full bg-honey font-sans text-sm font-semibold">
+      <span className="grid size-8 place-items-center rounded-full bg-propolis text-ivory font-sans text-sm font-semibold">
         {n}
       </span>
       {children}
@@ -42,6 +42,7 @@ export default function Checkout() {
     settings = useSettings();
   const [chosen, select] = useState(''),
     [adding, add] = useState(false),
+    [gift, toggleGift] = useState(false),
     [giftNote, note] = useState(''),
     [busy, wait] = useState(false),
     [error, fail] = useState('');
@@ -123,6 +124,9 @@ export default function Checkout() {
   return (
     <section className="wrap stack gap-7 pt-8 pb-24 md:pt-10">
       <PageMeta title="Checkout" noindex />
+      <Link className="text-sm font-medium" to="/cart">
+        ← Back to cart
+      </Link>
       <h1 className="title">Checkout</h1>
       <div className="split">
         <div className="stack gap-7">
@@ -133,7 +137,9 @@ export default function Checkout() {
                 key={a.id}
                 className={
                   'flex cursor-pointer items-start gap-4 rounded-panel p-4 ' +
-                  (a.id === addressId ? 'ring-2 ring-honey' : 'shadow-ring')
+                  (a.id === addressId
+                    ? 'ring-2 ring-propolis bg-ivory'
+                    : 'ring-1 ring-input-border')
                 }
               >
                 <input
@@ -145,7 +151,9 @@ export default function Checkout() {
                 />
                 <Address a={a} />
                 {a.isDefault && (
-                  <span className="ml-auto rounded-full bg-wax px-2 py-1 text-xs">Default</span>
+                  <span className="ml-auto rounded-full bg-honey px-2 py-1 text-[10px] font-semibold uppercase">
+                    Default
+                  </span>
                 )}
               </label>
             ))}
@@ -163,7 +171,10 @@ export default function Checkout() {
               />
             ) : (
               saved.length < 5 && (
-                <button className="more self-start" onClick={() => add(true)}>
+                <button
+                  className="min-h-12 rounded-full border border-dashed border-input-border font-medium"
+                  onClick={() => add(true)}
+                >
                   + Add a new address
                 </button>
               )
@@ -173,16 +184,35 @@ export default function Checkout() {
             <Heading n={2}>
               Gift note <span className="font-sans text-sm text-muted">optional</span>
             </Heading>
-            <textarea
-              aria-label="Gift note"
-              className="box"
-              rows={3}
-              maxLength={200}
-              placeholder="Add a gift note"
-              value={giftNote}
-              onChange={(e) => note(e.target.value)}
-            />
-            <span className="self-end text-xs text-muted">{giftNote.length}/200</span>
+            <label className="flex gap-3 text-sm items-center">
+              <input
+                type="checkbox"
+                className="size-5"
+                checked={gift}
+                onChange={(e) => {
+                  toggleGift(e.target.checked);
+                  if (!e.target.checked) note('');
+                }}
+              />
+              Add a gift note
+            </label>
+            {gift && (
+              <>
+                <label className="stack gap-2 text-sm">
+                  Your note
+                  <textarea
+                    aria-label="Gift note"
+                    className="box"
+                    rows={3}
+                    maxLength={200}
+                    placeholder="Add a gift note"
+                    value={giftNote}
+                    onChange={(e) => note(e.target.value)}
+                  />
+                </label>
+                <span className="self-end text-xs text-muted">{giftNote.length}/200</span>
+              </>
+            )}
           </section>
           <section className="panel">
             <Heading n={3}>Review your order</Heading>
@@ -191,7 +221,7 @@ export default function Checkout() {
             ))}
           </section>
         </div>
-        <div className="stack rounded-card bg-wax p-6 md:p-8">
+        <div className="stack rounded-card bg-wax p-5 md:p-8">
           <h2 className="small-title">Payment</h2>
           <Coupon q={q} />
           <Totals pricing={q} code={q.coupon?.code} />

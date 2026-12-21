@@ -192,4 +192,3 @@ ops.delete('/admins/:id', validate({ params }), async (req, res) => {
   });
   res.sendStatus(204);
 });
-

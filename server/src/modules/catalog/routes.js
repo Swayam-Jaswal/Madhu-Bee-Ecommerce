@@ -79,6 +79,7 @@ const filters = z.object({
   sort: z.enum(Object.keys(sorts)).optional(),
   minPrice: price,
   maxPrice: price,
+  underPrice: price,
   inStock: z.literal('1').optional(),
   featured: z.literal('1').optional(),
 });
@@ -106,6 +107,7 @@ catalog.get('/products', validate({ query: filters }), async ({ valid: { query: 
       ...(q.minPrice != null && { $gte: q.minPrice * 100 }),
       ...(q.maxPrice != null && { $lte: q.maxPrice * 100 }),
     });
+  if (q.underPrice != null) filter.priceMin = trusted({ $lt: q.underPrice * 100 });
   const facets = await Product.aggregate([
     { $match: filter },
     { $unwind: '$options' },
@@ -289,7 +291,10 @@ for (const [path, Model, body] of [
           throw new AppError(409, 'IN_USE', 'Used codes cannot be renamed.');
         doc.set({ ...data, updatedBy: req.user._id });
         await doc.save();
-        cleanup(old).catch(() => req.log.warn('Photo cleanup failed'));
+        const kept = new Set((doc.images ?? [doc.image]).map((i) => i?.publicId));
+        cleanup(old.filter((x) => !kept.has(x?.publicId))).catch(() =>
+          req.log.warn('Photo cleanup failed'),
+        );
         res.status(method === 'post' ? 201 : 200).json(dto(doc.toObject()));
       },
     );

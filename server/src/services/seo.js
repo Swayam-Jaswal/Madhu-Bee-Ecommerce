@@ -103,6 +103,7 @@ export async function headForPath(path) {
     status: 404,
     head: renderHead({ title: 'Page not found · Madhu-Bee', noindex: true }),
   };
+  if (path.length > 2048 || path.startsWith('//') || path.includes('\\')) return missing;
   const match = path.match(/^\/(shop|products)\/([a-z0-9-]{1,150})\/?$/);
   if (!match) {
     if (
@@ -111,7 +112,14 @@ export async function headForPath(path) {
       !/^\/(search|login|signup|complete-signup|forgot-password|reset-password)\/?$/.test(path)
     )
       return missing;
-    return { status: 200, head: renderHead({ path, noindex }) };
+    return {
+      status: 200,
+      head:
+        renderHead({ path, noindex }) +
+        (path === '/'
+          ? '<link rel="preload" as="image" href="/images/candles/candle-pillar-natural-lit.svg" fetchpriority="high"/>'
+          : ''),
+    };
   }
   const product = match[1] === 'products';
   const x = await (product ? Product : Category).findOne({ slug: match[2], isActive: true }).lean();
@@ -128,6 +136,19 @@ export async function headForPath(path) {
     type: product ? 'product' : 'website',
   });
   if (product) {
+    const first =
+      x.variants.find((v) => v.isActive && v.stock > 0) ?? x.variants.find((v) => v.isActive);
+    const hero = (x.images.find((i) => first?.optionValues.includes(i.optionValue)) || x.images[0])
+      ?.url;
+    if (hero)
+      head +=
+        '<link rel="preload" as="image" href="' +
+        escapeAttr(hero.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_1200/')) +
+        '" fetchpriority="high">';
+    head +=
+      '<link rel="preload" as="fetch" crossorigin="anonymous" href="/api/products/' +
+      escapeAttr(x.slug) +
+      '">';
     const variants = x.variants.filter((v) => v.isActive);
     const price = (p) => (p / 100).toFixed(2);
     const offers = {

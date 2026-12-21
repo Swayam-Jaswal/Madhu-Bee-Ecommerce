@@ -22,7 +22,8 @@ function SmartLink({ to, className, children }) {
 
 // Propolis bar above the header, only when switched on in Settings.
 export function AnnouncementBar() {
-  const { data } = useSettings();
+  const { data, isPending } = useSettings();
+  if (isPending) return <div aria-hidden="true" className="h-9 bg-propolis md:h-10" />;
   const a = data?.announcement;
   if (!a?.isActive || !a.text) return null;
   const link = a.link?.trim();

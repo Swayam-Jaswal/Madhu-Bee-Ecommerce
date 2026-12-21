@@ -79,7 +79,7 @@ export function Header() {
               <SearchIcon size={22} strokeWidth="1.6" />
             </button>
           </div>
-          <Link to="/" aria-label="Madhu-Bee home" className="flex no-underline">
+          <Link to="/" aria-label="MadhuBee home" className="flex no-underline">
             <Logo size={22} tagline={false} />
           </Link>
           <div className="flex items-center justify-end">
@@ -98,7 +98,7 @@ export function Header() {
       <div className="hidden md:block">
         <div className="mx-auto box-border grid h-[100px] max-w-[1280px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 px-10">
           <SearchBox className="max-w-[300px]" />
-          <Link to="/" aria-label="Madhu-Bee home" className="flex no-underline">
+          <Link to="/" aria-label="MadhuBee home" className="flex no-underline">
             <Logo size={30} />
           </Link>
           <div className="flex items-center justify-end gap-1.5">

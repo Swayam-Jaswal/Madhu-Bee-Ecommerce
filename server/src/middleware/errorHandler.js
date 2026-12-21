@@ -20,13 +20,21 @@ export function toErrorResponse(err) {
       body: { code: 'VALIDATION_ERROR', message: 'Please check the highlighted fields.', details },
     };
   }
+  if (err instanceof mongoose.Error.VersionError)
+    return {
+      status: 409,
+      body: {
+        code: 'STALE',
+        message: 'The record changed while you were editing. Reload before saving.',
+      },
+    };
   if (err?.code === 11000) {
     const field = Object.keys(err.keyPattern ?? err.keyValue ?? {})[0] ?? 'value';
     return {
       status: 409,
       body: {
         code: field === 'variants.sku' ? 'SKU_TAKEN' : 'DUPLICATE',
-        message: 'That value is already in use.',
+        message: field === 'variants.sku' ? 'SKU already used' : 'That value is already in use.',
         details: { [field]: 'Already in use' },
       },
     };

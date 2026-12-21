@@ -2,6 +2,7 @@ import { catalog } from './modules/catalog/routes.js';
 import { cartRouter } from './modules/cart/routes.js';
 import { orders, webhook } from './modules/orders/routes.js';
 import { contact } from './modules/contact/routes.js';
+import compression from 'compression';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -116,6 +117,10 @@ export function createApp(options = {}) {
   const limits = createRateLimits(); // fresh in-memory counters per app instance
   const api = express.Router();
   api.use('/health', healthRouter); // before the session: Render polls it constantly
+  api.use((req, res, next) => {
+    res.set('Cache-Control', 'private, no-store');
+    next();
+  });
   api.use(createSessionMiddleware());
   api.use(originCheck);
   api.use(limits.api);
@@ -134,6 +139,7 @@ export function createApp(options = {}) {
   seoRoutes(app);
 
   if (serveClient) {
+    app.use(compression());
     const indexHtml = fs.readFileSync(indexPath, 'utf8'); // read once at startup (spec §16)
     app.use(
       express.static(distDir, {

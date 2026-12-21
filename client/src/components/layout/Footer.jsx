@@ -114,7 +114,11 @@ export function Footer() {
 
       <div className="relative mx-auto box-border flex max-w-[1280px] flex-col gap-9 px-6 pt-12 md:grid md:grid-cols-[repeat(auto-fit,minmax(min(150px,100%),1fr))] md:gap-x-8 md:gap-y-10 md:px-10 md:pt-[72px]">
         <div className="flex min-w-0 flex-col gap-5 md:col-span-2 md:gap-6">
-          <Link to="/" aria-label="Madhu-Bee home" className="flex w-fit no-underline">
+          <Link
+            to="/"
+            aria-label="MadhuBee pure Himalayan beeswax home"
+            className="flex w-fit no-underline"
+          >
             <span className="md:hidden">
               <Logo size={28} onDark />
             </span>

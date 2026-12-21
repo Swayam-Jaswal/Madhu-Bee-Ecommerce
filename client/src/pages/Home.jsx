@@ -47,10 +47,10 @@ export default function Home() {
       <section className="wrap grid items-center gap-5 pt-7 pb-12 md:grid-cols-2 md:gap-x-12 md:gap-y-10 md:pt-16 md:pb-[88px]">
         <div className="stack max-w-[560px] md:self-end md:gap-7">
           <span className="eyebrow">Pure Himalayan beeswax</span>
-          <h1 className="font-display text-[44px] leading-[1.04] font-light tracking-display md:text-[clamp(48px,5.5vw,76px)] md:leading-[1.02] md:text-balance">
+          <h1 className="font-display text-[44px] max-md:min-h-[3.12em] leading-[1.04] font-light tracking-display md:text-[clamp(48px,5.5vw,76px)] md:leading-[1.02] md:text-balance">
             Candlelight from the <em className="text-amber">Himalayan</em> hive
           </h1>
-          <p className="max-w-[460px] leading-[1.6] text-muted md:text-lg md:leading-[1.65]">
+          <p className="max-w-[460px] max-md:min-h-[4.8em] leading-[1.6] text-muted md:text-lg md:leading-[1.65]">
             Pure beeswax candles, hand-poured in small batches. They burn clean and long, with a
             soft scent of natural honey.
           </p>

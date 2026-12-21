@@ -8,7 +8,7 @@ import { Sheet } from '@/components/ui/sheet';
 import { PageMeta } from '@/components/common/PageMeta';
 import NotFound from './NotFound';
 const ranges = [
-  ['Under ₹500', '', '499'],
+  ['Under ₹500', '', '', '500'],
   ['₹500–1,000', '500', '1000'],
   ['₹1,000–2,000', '1000', '2000'],
   ['₹2,000+', '2000', ''],
@@ -51,7 +51,8 @@ export default function Shop() {
   const title = cat?.name ?? (f.q ? 'Results for “' + f.q + '”' : 'All candles');
   const count = first?.total ?? 0;
   const range = ranges.find(
-    ([, min, max]) => min === (f.minPrice ?? '') && max === (f.maxPrice ?? ''),
+    ([, min, max, under]) =>
+      under === f.underPrice && min === (f.minPrice ?? '') && max === (f.maxPrice ?? ''),
   );
   const chips = [
     ...colors.map((value) => [value, () => toggle(value)]),
@@ -59,7 +60,7 @@ export default function Shop() {
       cats.data?.find((c) => c.slug === f.category)?.name ?? f.category,
       () => change({ category: null }),
     ],
-    range && [range[0], () => change({ minPrice: null, maxPrice: null })],
+    range && [range[0], () => change({ underPrice: null, minPrice: null, maxPrice: null })],
     f.inStock && ['In stock only', () => change({ inStock: null })],
   ].filter(Boolean);
   const filters = (
@@ -119,7 +120,7 @@ export default function Shop() {
             <input
               type="radio"
               checked={r === range}
-              onChange={() => change({ minPrice: r[1], maxPrice: r[2] })}
+              onChange={() => change({ underPrice: r[3], minPrice: r[1], maxPrice: r[2] })}
             />
             {r[0]}
           </label>
