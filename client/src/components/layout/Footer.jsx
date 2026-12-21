@@ -1,3 +1,4 @@
+import { useGet } from '@/components/Store';
 import { Link } from 'react-router';
 import { Logo } from '@/components/brand/Logo';
 import { FacebookIcon, InstagramIcon, LockIcon, WhatsAppIcon } from '@/components/brand/icons';
@@ -91,7 +92,7 @@ function Social({ social }) {
 export function Footer() {
   const { data } = useSettings();
   const store = data?.store;
-  const categories = []; // M3: active categories
+  const categories = useGet('/categories').data ?? [];
   const a = store?.address;
   const addressLines =
     a && [a.line1, a.line2, a.city, [a.state, a.pincode].filter(Boolean).join(' ')].filter(Boolean);

@@ -1,4 +1,5 @@
 import { catalog } from './modules/catalog/routes.js';
+import { cartRouter } from './modules/cart/routes.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -117,6 +118,7 @@ export function createApp(options = {}) {
   api.use('/me', accountRouter(limits));
   api.use('/admin', adminRouter());
   api.use(catalog);
+  api.use('/cart', cartRouter(limits));
   options.apiRouters?.(api);
   api.use(apiNotFound);
   app.use('/api', api);

@@ -1,0 +1,106 @@
+@reference './index.css';
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[1280px] px-5 md:px-10;
+  }
+  .stack {
+    @apply flex min-w-0 flex-col gap-5;
+  }
+  .between {
+    @apply flex flex-wrap items-center justify-between gap-3;
+  }
+  .eyebrow {
+    @apply text-xs leading-none font-semibold tracking-eyebrow text-amber uppercase;
+  }
+  .title {
+    @apply font-display text-[36px] leading-[1.06] font-light tracking-display md:text-[52px];
+  }
+  .heading {
+    @apply font-display text-[32px] leading-[1.1] tracking-display md:text-[44px];
+  }
+  .small-title {
+    @apply font-display text-[24px] leading-tight tracking-display md:text-[28px];
+  }
+  .pill {
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-propolis px-[30px] text-[15px] font-medium text-ivory hover:bg-propolis-hover hover:text-ivory;
+  }
+  .pill.outline-btn {
+    @apply bg-transparent text-propolis shadow-ring-outline hover:bg-wax;
+  }
+  .pill.gold {
+    @apply bg-honey text-propolis hover:bg-honey-deep;
+  }
+  .link {
+    @apply font-medium text-amber underline underline-offset-4;
+  }
+  .more {
+    @apply inline-flex items-center gap-2 text-[15px] font-medium underline decoration-honey decoration-2 underline-offset-[6px];
+  }
+  .panel {
+    @apply rounded-card bg-surface p-5 shadow-ring md:p-7;
+  }
+  .box {
+    @apply min-h-[52px] min-w-0 rounded-input border border-input-border bg-surface px-4 py-2 text-base text-propolis;
+  }
+  .products {
+    @apply grid grid-cols-2 gap-x-3.5 gap-y-8 md:gap-x-6 md:gap-y-11 lg:grid-cols-4;
+  }
+  .products.listing {
+    @apply lg:grid-cols-3;
+  }
+  .split {
+    @apply grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_36%] lg:gap-16;
+  }
+  .fold {
+    @apply border-b border-line py-5 leading-relaxed text-muted;
+  }
+  .fold summary {
+    @apply flex items-center justify-between gap-4 text-lg font-medium text-propolis;
+  }
+  .fold[open] summary {
+    @apply mb-4;
+  }
+  .fold summary:after {
+    content: '+';
+    font-size: 22px;
+  }
+  .fold[open] summary:after {
+    content: '−';
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  input {
+    accent-color: #2b2016;
+  }
+}
+@media (max-width: 767px) {
+  .products .eyebrow {
+    font-size: 10px;
+  }
+  .products .pill {
+    padding: 0 8px;
+    font-size: 14px;
+  }
+}
+@media print {
+  header,
+  footer,
+  aside,
+  nav,
+  .no-print,
+  button {
+    display: none !important;
+  }
+  body,
+  #root,
+  #main {
+    color: black !important;
+    background: white !important;
+    padding: 0 !important;
+  }
+  #root > div {
+    display: block !important;
+  }
+}

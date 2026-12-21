@@ -18,7 +18,7 @@ export const router = createBrowserRouter([
     element: <StoreLayout />,
     errorElement: <RouteError />,
     children: [
-      { index: true, ...p('Home', 'M8') },
+      { index: true, lazy: page(() => import('@/pages/Home')) },
       { path: 'shop', ...p('All candles', 'M3') },
       { path: 'shop/:categorySlug', ...p('Category', 'M3') },
       { path: 'search', ...p('Search results', 'M3') },

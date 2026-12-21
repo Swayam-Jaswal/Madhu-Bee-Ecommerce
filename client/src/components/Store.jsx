@@ -1,0 +1,163 @@
+import { Link } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
+import { Minus, Plus } from 'lucide-react';
+import { api } from '@/lib/api';
+import { formatMoney as money } from '@/lib/money';
+import { useCart } from '@/lib/cart';
+import NotFound from '@/pages/NotFound';
+export function useGet(path, options = {}) {
+  return useQuery({
+    queryKey: ['store', path],
+    queryFn: ({ signal }) => api.get(path, { signal }),
+    staleTime: 60000,
+    ...options,
+  });
+}
+export function Load({ query: q }) {
+  if (q.error?.status === 404) return <NotFound />;
+  return q.error ? (
+    <div role="alert" className="wrap py-14">
+      {q.error.message}{' '}
+      <button className="link" onClick={() => q.refetch()}>
+        Try again
+      </button>
+    </div>
+  ) : (
+    <div role="status" className="wrap my-10 h-96 animate-pulse rounded-card bg-wax">
+      <span className="sr-only">Loading…</span>
+    </div>
+  );
+}
+export function Stepper({ value, max, onChange }) {
+  return (
+    <div className="inline-flex h-11 items-center gap-1 rounded-full border border-input-border bg-surface text-sm font-medium">
+      <button
+        aria-label="Decrease quantity"
+        className="grid size-11 place-items-center"
+        disabled={value <= 1}
+        onClick={() => onChange(value - 1)}
+      >
+        <Minus size={16} />
+      </button>
+      {value}
+      <button
+        aria-label="Increase quantity"
+        className="grid size-11 place-items-center"
+        disabled={value >= max}
+        onClick={() => onChange(value + 1)}
+      >
+        <Plus size={16} />
+      </button>
+    </div>
+  );
+}
+export function Picture({ image, className = '', eager = false }) {
+  return (
+    <img
+      className={'aspect-[4/5] w-full rounded-image bg-sand object-cover ' + className}
+      src={
+        image?.url?.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_1200/') ||
+        '/images/candles/candle-pillar-natural-lit.svg'
+      }
+      alt={image?.alt || ''}
+      loading={eager ? 'eager' : 'lazy'}
+    />
+  );
+}
+export function Cards({ items, listing = false }) {
+  return (
+    <div className={listing ? 'products listing' : 'products'}>
+      {items.map((p) => (
+        <article key={p.id} className="group min-w-0">
+          <Link className="block" to={'/products/' + p.slug}>
+            <div className="relative mb-4">
+              <Picture image={p.image} />
+              {p.hoverImage && (
+                <Picture
+                  image={p.hoverImage}
+                  className="absolute inset-0 opacity-0 transition-opacity duration-300 md:group-hover:opacity-100"
+                />
+              )}
+              {(!p.inStock || p.discountPercent > 0) && (
+                <span
+                  className={
+                    'absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-semibold ' +
+                    (p.inStock ? 'bg-honey text-propolis' : 'bg-propolis text-ivory')
+                  }
+                >
+                  {p.inStock ? '−' + p.discountPercent + '%' : 'Sold out'}
+                </span>
+              )}
+            </div>
+            <div className="eyebrow">{p.category.name}</div>
+            <h3 className="my-2 font-display text-[19px] leading-[1.18] md:text-2xl">{p.name}</h3>
+            <div className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium md:text-base">
+              {p.priceMin < p.priceMax ? 'From ' : ''}
+              {money(p.priceMin)}
+              {p.discountPercent > 0 && (
+                <>
+                  <s className="text-sm font-normal text-muted">{money(p.mrpAtMin)}</s>
+                  <span className="text-sm text-amber">−{p.discountPercent}%</span>
+                </>
+              )}
+            </div>
+            <div className="mt-3 flex gap-1.5">
+              {p.swatches.map((x) => (
+                <span
+                  className="size-4 rounded-full border border-propolis/25"
+                  key={x.value}
+                  title={x.value}
+                  style={{ background: x.swatch }}
+                />
+              ))}
+              {p.swatchCount > 6 && '+' + (p.swatchCount - 6)}
+            </div>
+          </Link>
+          {p.quickAddVariantId && p.inStock && (
+            <button
+              className="pill outline-btn mt-2 w-full"
+              onClick={() => useCart.getState().add(p.id, p.quickAddVariantId)}
+            >
+              Add to cart
+            </button>
+          )}
+        </article>
+      ))}
+    </div>
+  );
+}
+export function Address({ a }) {
+  return (
+    <div className="text-[15px] leading-relaxed">
+      <strong>{a.fullName}</strong>
+      <br />
+      {[a.line1, a.line2, a.landmark].filter(Boolean).join(', ')}
+      <br />
+      {a.city}, {a.state} {a.pincode}
+      <br />
+      {a.phone}
+    </div>
+  );
+}
+export function Totals({ pricing: p, code }) {
+  return (
+    <div className="stack gap-3 text-[15px]">
+      <div className="between">
+        Subtotal <span>{money(p.subtotal)}</span>
+      </div>
+      {!!p.discount && (
+        <div className="between text-amber">
+          Discount · {code}
+          <span>−{money(p.discount)}</span>
+        </div>
+      )}
+      <div className="between">
+        Shipping <span>{p.shippingFee ? money(p.shippingFee) : 'Free'}</span>
+      </div>
+      <div className="between border-t border-line pt-4 text-xl font-semibold">
+        Total <span>{money(p.total)}</span>
+      </div>
+      <span className="text-sm text-muted">Prices include all taxes</span>
+    </div>
+  );
+}
