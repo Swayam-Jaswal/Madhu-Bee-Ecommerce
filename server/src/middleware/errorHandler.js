@@ -25,7 +25,7 @@ export function toErrorResponse(err) {
     return {
       status: 409,
       body: {
-        code: 'DUPLICATE',
+        code: field === 'variants.sku' ? 'SKU_TAKEN' : 'DUPLICATE',
         message: 'That value is already in use.',
         details: { [field]: 'Already in use' },
       },

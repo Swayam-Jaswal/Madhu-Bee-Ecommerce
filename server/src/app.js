@@ -1,3 +1,4 @@
+import { catalog } from './modules/catalog/routes.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -115,6 +116,7 @@ export function createApp(options = {}) {
   api.use('/auth', authRouter(limits));
   api.use('/me', accountRouter(limits));
   api.use('/admin', adminRouter());
+  api.use(catalog);
   options.apiRouters?.(api);
   api.use(apiNotFound);
   app.use('/api', api);

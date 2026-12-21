@@ -1,3 +1,4 @@
+import { management } from '../catalog/routes.js';
 import { Router } from 'express';
 import { requireAdmin } from '../../middleware/requireAuth.js';
 
@@ -5,5 +6,6 @@ import { requireAdmin } from '../../middleware/requireAuth.js';
 export function adminRouter() {
   const r = Router();
   r.use(requireAdmin);
+  r.use(management);
   return r;
 }

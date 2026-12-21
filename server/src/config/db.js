@@ -6,7 +6,10 @@ mongoose.set('strictQuery', true);
 mongoose.set('sanitizeFilter', true); // blocks $-operator injection in query filters
 
 export async function connectDb(uri = env.MONGODB_URI) {
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10_000 });
+  await mongoose.connect(uri, {
+    dbName: dbNameFromUri(uri) || (env.isProd ? 'madhubee' : 'madhubee_dev'),
+    serverSelectionTimeoutMS: 10_000,
+  });
   logger.info({ db: mongoose.connection.name }, 'MongoDB connected');
   return mongoose.connection;
 }

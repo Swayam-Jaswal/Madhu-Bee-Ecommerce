@@ -1,8 +1,10 @@
-import { afterAll, beforeAll } from 'vitest';
+import { afterAll, beforeAll, inject } from 'vitest';
 import { assertSafeTestDb } from './guard.js';
 
 // Runs before every test file: checks the test database, connects, and clears every collection
 // (deleteMany keeps the indexes, so unique constraints still apply in tests).
+process.env.MONGODB_URI_TEST = inject('db');
+process.env.EMAIL_TRANSPORT = 'console';
 assertSafeTestDb();
 
 const { default: mongoose } = await import('mongoose');
