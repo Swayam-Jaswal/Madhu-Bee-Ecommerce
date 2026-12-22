@@ -1,6 +1,6 @@
 import { Check, Truck, Flame } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useParams, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { AccountLayout } from '@/components/account/AccountLayout';
 import { PageMeta } from '@/components/common/PageMeta';
 import { Address, Load, Totals, Picture, useGet } from '@/components/Store';
@@ -90,7 +90,7 @@ export function OrderItems({ o }) {
             <h3 className="mb-1 font-display text-[17px] md:text-xl leading-tight text-propolis">
               {l.name}
             </h3>
-            {l.variantLabel} · Qty {l.qty}
+            {l.variantLabel && l.variantLabel + ' · '}Qty {l.qty}
             {l.lineDiscount > 0 && (
               <p>
                 {money(l.lineSubtotal)} − {money(l.lineDiscount)}
@@ -107,7 +107,8 @@ function Confirmation({ q }) {
   const o = q.data,
     { user } = useAuth(),
     { data: s } = useSettings(),
-    { state } = useLocation();
+    { state, pathname } = useLocation(),
+    navigate = useNavigate();
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setSlow(true), 60000);
@@ -116,8 +117,11 @@ function Confirmation({ q }) {
   const confirmed = ['paid', 'shipped', 'delivered'].includes(o.status);
   useEffect(() => {
     const cart = useCart.getState();
-    if (confirmed && state?.cart === JSON.stringify(cart.items)) cart.clear();
-  }, [confirmed, state]);
+    if (!confirmed || !state?.cart) return;
+    if (state.cart === JSON.stringify(cart.items)) cart.clear();
+    // Consume the checkout snapshot once. Revisiting an old receipt must never clear a new basket.
+    navigate(pathname, { replace: true, state: null, preventScrollReset: true });
+  }, [confirmed, state, navigate, pathname]);
   return <ConfirmationBody {...{ o, confirmed, user, s, slow }} />;
 }
 function DeliverySteps({ o }) {

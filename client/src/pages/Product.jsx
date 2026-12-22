@@ -69,6 +69,7 @@ function Crumbs({ p, className }) {
 function Buy({ p, v, choose, s }) {
   const [qty, set] = useState(1),
     [index, select] = useState(0);
+  const swipe = useRef(null);
   const modal = useRef(null),
     navigate = useNavigate();
   const match = (i) => Number(v.optionValues.includes(i.optionValue));
@@ -117,8 +118,22 @@ function Buy({ p, v, choose, s }) {
           ))}
         </div>
         <button
-          className="relative flex-1"
+          className="relative flex-1 touch-pan-y"
           aria-label="Open photo full size"
+          onTouchStart={(e) => {
+            const t = e.touches[0];
+            swipe.current = { x: t.clientX, y: t.clientY };
+          }}
+          onTouchEnd={(e) => {
+            if (!swipe.current || images.length < 2) return;
+            const t = e.changedTouches[0],
+              dx = t.clientX - swipe.current.x,
+              dy = t.clientY - swipe.current.y;
+            swipe.current = null;
+            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+              select((i) => (i + (dx > 0 ? -1 : 1) + images.length) % images.length);
+            }
+          }}
           onClick={() => modal.current.showModal()}
         >
           <Picture image={img} eager className="max-md:rounded-none md:rounded-panel" />
@@ -186,7 +201,7 @@ function Buy({ p, v, choose, s }) {
             Sold out
           </button>
         )}
-        <p className="flex items-center gap-3 rounded-input bg-wax p-4 text-sm">
+        <p className="flex items-center gap-3 rounded-input bg-wax p-3.5 text-[13px] md:text-sm">
           <Truck className="shrink-0 text-amber" size={20} />
           Free shipping above {money(s.shipping.freeAbove)} · {s.shipping.dispatchText}
         </p>
@@ -199,13 +214,16 @@ function Buy({ p, v, choose, s }) {
           ))}
         </ul>
         <div className="border-t border-line">
-          <details open className="fold max-md:py-3.5">
+          <details
+            open
+            className="fold max-md:py-3 max-md:text-[15px] max-md:[&_summary]:text-[16px]"
+          >
             <summary>Description</summary>
             <p className="whitespace-pre-line">{p.description}</p>
           </details>
           <details
             open={window.matchMedia('(min-width:768px)').matches}
-            className="fold max-md:py-3.5"
+            className="fold max-md:py-3 max-md:text-[15px] max-md:[&_summary]:text-[16px]"
           >
             <summary>Details</summary>
             {details
@@ -217,14 +235,14 @@ function Buy({ p, v, choose, s }) {
                 </p>
               ))}
           </details>
-          <details className="fold max-md:py-3.5">
+          <details className="fold max-md:py-3 max-md:text-[15px] max-md:[&_summary]:text-[16px]">
             <summary>Candle care</summary>
             {p.specs.care}{' '}
             <Link className="link" to="/candle-care">
               Candle care guide
             </Link>
           </details>
-          <details className="fold max-md:py-3.5">
+          <details className="fold max-md:py-3 max-md:text-[15px] max-md:[&_summary]:text-[16px]">
             <summary>Shipping &amp; returns</summary>
             {s.shipping.deliveryText}.{' '}
             <Link className="link" to="/shipping-policy">
@@ -268,7 +286,7 @@ export default function Product() {
           )
         }
       />
-      <div className="md:mt-8 rounded-card border border-line p-5 md:p-9">
+      <div className="md:mt-8 rounded-card border border-line p-5 md:p-9 max-md:[&_h2]:mb-3">
         <h2 className="eyebrow mb-6 text-muted">Product information</h2>
         <dl className="grid gap-x-10 text-sm md:grid-cols-3 md:gap-y-[18px]">
           {[
@@ -289,7 +307,7 @@ export default function Product() {
             ],
           ].map(([k, t]) => (
             <div
-              className="max-md:flex max-md:justify-between max-md:gap-3 max-md:py-3 max-md:border-b max-md:border-line max-md:last:border-0 max-md:text-[13px]"
+              className="max-md:flex max-md:justify-between max-md:gap-3 max-md:py-2.5 max-md:border-b max-md:border-line max-md:last:border-0 max-md:text-[12px]"
               key={k}
             >
               <dt className="mb-1 text-muted max-md:w-[43%] max-md:shrink-0">{k}</dt>
@@ -300,8 +318,8 @@ export default function Product() {
       </div>
       {!!p.related.length && (
         <>
-          <h2 className="heading md:mt-12">You may also like</h2>
-          <div className="max-md:[&_.products]:flex max-md:[&_.products]:overflow-x-auto max-md:[&_article]:min-w-[46%]">
+          <h2 className="heading max-md:text-[28px] md:mt-12">You may also like</h2>
+          <div className="max-md:[&_.products]:flex max-md:[&_.products]:overflow-x-auto max-md:[&_article]:w-[46%] max-md:[&_article]:shrink-0">
             <Cards items={p.related} />
           </div>
         </>

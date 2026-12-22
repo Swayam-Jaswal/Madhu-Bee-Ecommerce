@@ -170,6 +170,7 @@ try {
   await page.waitForFunction(
     () => JSON.parse(globalThis.localStorage.getItem('mb-cart')).state.items.length === 0,
   );
+  await page.waitForFunction(() => !globalThis.history.state?.usr?.cart);
   const orderId = page.url().split('/').at(-2);
   await page.getByRole('link', { name: 'View order' }).click();
   await page.getByText(/A little light for you/).waitFor();

@@ -163,7 +163,10 @@ export default function Shop() {
         </div>
         {cat ? (
           <div className="max-md:order-first w-full md:w-[36%]">
-            <Picture image={cat.image} className="h-[180px] md:h-64 object-cover rounded-none" />
+            <Picture
+              image={cat.image}
+              className="h-[180px] md:h-64 object-cover object-[50%_23%] rounded-none"
+            />
           </div>
         ) : (
           <span className="hidden text-sm text-muted md:block">
@@ -201,12 +204,14 @@ export default function Shop() {
           <Sheet title="Filters" side="bottom" open={open} onOpenChange={show}>
             <div className="stack p-5 pt-1">
               {filters}
-              <button onClick={clear} className="link">
-                Clear all
-              </button>
-              <button className="pill" onClick={() => show(false)}>
-                Show {count} candles
-              </button>
+              <div className="flex gap-3 sticky bottom-0 bg-ivory py-2">
+                <button onClick={clear} className="pill outline-btn">
+                  Clear
+                </button>
+                <button className="pill flex-1 px-3" onClick={() => show(false)}>
+                  Show {count} candles
+                </button>
+              </div>
             </div>
           </Sheet>
           <div className="stack gap-4 md:gap-7">
