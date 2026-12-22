@@ -1,7 +1,7 @@
 import './admin.css';
 import { Products, Coupons, Categories, CouponEditor } from './Catalog';
 import ProductEditor from './ProductEditor';
-import { Route, Routes } from 'react-router';
+import { Route, Routes, useMatch } from 'react-router';
 import { ButtonLink } from '@/components/ui/button';
 import { PageMeta } from '@/components/common/PageMeta';
 import { RequireAuth } from '@/components/common/RequireAuth';
@@ -28,8 +28,17 @@ function AccessDenied() {
 function AdminShell() {
   const { user, isAdmin } = useAuth();
   const logout = useLogoutAndLeave();
+  const packing = useMatch('/admin/orders/:id/packing-slip');
   const queue = useGet('/admin/orders?status=paid', { enabled: isAdmin });
   if (!isAdmin) return <AccessDenied />;
+  if (packing)
+    return (
+      <main className="admin" id="main">
+        <Routes>
+          <Route path="orders/:id/packing-slip" element={<Order print />} />
+        </Routes>
+      </main>
+    );
   return (
     <div className="admin md:grid min-h-dvh grid-cols-[248px_minmax(0,1fr)] bg-ivory">
       <AdminNav toShip={queue.data?.counts.paid} user={user} onLogout={logout} />
@@ -43,7 +52,7 @@ function AdminShell() {
           <Route index element={<Overview />} />
           <Route path="orders" element={<Orders />} />
           <Route path="orders/:id" element={<Order />} />
-          <Route path="orders/:id/packing-slip" element={<Order print />} />
+
           <Route path="customers" element={<Customers />} />
           <Route path="customers/:id" element={<Customer />} />
           <Route path="admins" element={<Admins />} />

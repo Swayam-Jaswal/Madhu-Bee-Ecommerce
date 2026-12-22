@@ -3,11 +3,31 @@ import { chromium } from 'playwright';
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core';
 import { tmpdir, homedir } from 'node:os';
 import { join } from 'node:path';
-import { randomUUID } from 'node:crypto';
+import { registerHooks } from 'node:module';
+import { randomUUID, createHmac } from 'node:crypto';
 import { promisify } from 'node:util';
 import { execFile } from 'node:child_process';
 import { once } from 'node:events';
 import assert from 'node:assert/strict';
+// Exercise the real checkout, signed verification, MongoDB transactions, and
+// fulfilment API. Replace only the external SDK and provider popup for this test.
+const gatewayId = 'order_' + randomUUID();
+const paymentId = 'pay_' + randomUUID();
+const secret = randomUUID();
+const signature = createHmac('sha256', secret)
+  .update(gatewayId + '|' + paymentId)
+  .digest('hex');
+const sdk =
+  'export default class FakeGateway { orders = { create: async () => ({id: ' +
+  JSON.stringify(gatewayId) +
+  '}) }; payments = {refund:async()=>({id:"refund_test",status:"processed"})}; }';
+const hooks = registerHooks({
+  resolve(name, context, next) {
+    if (name === 'razorpay')
+      return { url: 'data:text/javascript,' + encodeURIComponent(sdk), shortCircuit: true };
+    return next(name, context);
+  },
+});
 const db = await MongoMemoryReplSet.create({
   binary: { version: '8.2.6', downloadDir: join(homedir(), '.cache', 'mongodb-binaries') },
   replSet: { count: 1 },
@@ -16,6 +36,8 @@ const url = 'http://127.0.0.1:4219';
 Object.assign(process.env, {
   MONGODB_URI: db.getUri('browser_test'),
   NODE_ENV: 'test',
+  RAZORPAY_KEY_ID: 'test_key',
+  RAZORPAY_KEY_SECRET: secret,
   EMAIL_TRANSPORT: 'console',
   APP_URL: url,
 });
@@ -122,6 +144,67 @@ try {
   await page.waitForURL(url + '/checkout');
   await page.getByRole('button', { name: /Pay ₹/ }).waitFor();
   await shot('checkout');
+  await page.evaluate(
+    ({ paymentId, signature }) => {
+      globalThis.Razorpay = class {
+        constructor(options) {
+          this.options = options;
+        }
+        on() {}
+        open() {
+          this.options.handler({
+            razorpay_order_id: this.options.order_id,
+            razorpay_payment_id: paymentId,
+            razorpay_signature: signature,
+          });
+        }
+      };
+    },
+    { paymentId, signature },
+  );
+  await page.getByRole('checkbox', { name: 'Add a gift note' }).check();
+  await page.locator('textarea[aria-label="Gift note"]').fill('A little light for you.');
+  await page.getByRole('button', { name: /Pay ₹/ }).click();
+  await page.waitForURL(/\/order\/[a-f0-9]{24}\/success/);
+  await page.getByRole('heading', { name: /Thank you/ }).waitFor();
+  await page.waitForFunction(
+    () => JSON.parse(globalThis.localStorage.getItem('mb-cart')).state.items.length === 0,
+  );
+  const orderId = page.url().split('/').at(-2);
+  await page.getByRole('link', { name: 'View order' }).click();
+  await page.getByText(/A little light for you/).waitFor();
+  const adminOrder = '/admin/orders/' + orderId;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url + adminOrder);
+  await click('Mark as shipped');
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Tracking number *').fill('MB-TEST-0123');
+  await dialog.getByRole('button', { name: 'Mark as shipped' }).click();
+  await page.getByRole('button', { name: 'Mark as delivered' }).waitFor();
+  const summary = await ctx.request.get(url + '/api/orders/' + orderId);
+  assert.equal((await summary.json()).shipment.trackingNumber, 'MB-TEST-0123');
+  await page.getByRole('link', { name: 'Print packing slip' }).click();
+  await page.getByRole('heading', { name: 'Packing slip' }).waitFor();
+  assert.ok((await page.pdf({ format: 'A4' })).length > 1000);
+  await page.goto(url + adminOrder);
+  await click('Mark as delivered');
+  await dialog.getByRole('button', { name: 'Mark as delivered' }).click();
+  await dialog.waitFor({ state: 'hidden' });
+  await page.getByRole('button', { name: 'Mark as delivered' }).waitFor({ state: 'hidden' });
+  await click('Refund');
+  await dialog.locator('textarea').fill('Returned item');
+  await dialog.getByRole('button', { name: 'Refund' }).click();
+  await dialog.waitFor({ state: 'hidden' });
+  await page.goto(url + '/account/orders/' + orderId);
+  await page.getByText('Refunded', { exact: true }).first().waitFor();
+  assert.equal(
+    (await (await ctx.request.get(url + '/api/orders/' + orderId)).json()).refund.status,
+    'processed',
+  );
+  console.log(
+    'Simulated gateway checkout → cleared cart → shipping → A4 slip → delivery → refund passed.',
+  );
+
   await visit('/admin', 'Overview');
   await shot('overview');
   for (const name of [
@@ -195,5 +278,6 @@ try {
   await browser?.close();
   http?.close();
   await disconnect?.();
+  hooks.deregister();
   await db.stop();
 }

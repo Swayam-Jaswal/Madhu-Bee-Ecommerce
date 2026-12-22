@@ -267,6 +267,7 @@ export function MiniCart() {
     <Sheet
       open={open}
       onOpenChange={show}
+      className="max-md:h-[88dvh]"
       side={window.matchMedia('(max-width:767px)').matches ? 'bottom' : 'right'}
       title={'Your cart (' + items.reduce((n, l) => n + l.qty, 0) + ')'}
     >

@@ -144,12 +144,14 @@ function Buy({ p, v, choose, s }) {
           />
         </dialog>
       </div>
-      <div className="stack gap-5 md:gap-7">
+      <div className="stack gap-4 md:gap-7">
         <Crumbs p={p} className="md:hidden" />
         <div className="stack gap-3.5">
           <span className="eyebrow hidden md:block">{p.category.name}</span>
           <h1 className="font-display text-[34px] leading-[1.08] md:text-[46px]">{p.name}</h1>
-          <p className="leading-relaxed text-muted">{p.shortDescription}</p>
+          <p className="text-[15px] md:text-base leading-relaxed text-muted">
+            {p.shortDescription}
+          </p>
         </div>
         <div>
           <div className="flex items-center gap-3">
@@ -197,11 +199,14 @@ function Buy({ p, v, choose, s }) {
           ))}
         </ul>
         <div className="border-t border-line">
-          <details open className="fold">
+          <details open className="fold max-md:py-3.5">
             <summary>Description</summary>
             <p className="whitespace-pre-line">{p.description}</p>
           </details>
-          <details open={window.matchMedia('(min-width:768px)').matches} className="fold">
+          <details
+            open={window.matchMedia('(min-width:768px)').matches}
+            className="fold max-md:py-3.5"
+          >
             <summary>Details</summary>
             {details
               .filter((x) => x[1])
@@ -212,14 +217,14 @@ function Buy({ p, v, choose, s }) {
                 </p>
               ))}
           </details>
-          <details className="fold">
+          <details className="fold max-md:py-3.5">
             <summary>Candle care</summary>
             {p.specs.care}{' '}
             <Link className="link" to="/candle-care">
               Candle care guide
             </Link>
           </details>
-          <details className="fold">
+          <details className="fold max-md:py-3.5">
             <summary>Shipping &amp; returns</summary>
             {s.shipping.deliveryText}.{' '}
             <Link className="link" to="/shipping-policy">
@@ -250,7 +255,7 @@ export default function Product() {
   if (!v) return <p className="wrap py-12">This draft has no active variants.</p>;
   const a = s.store.address;
   return (
-    <section className="wrap stack gap-7 md:pt-7 pb-24">
+    <section className="wrap stack gap-5 md:gap-7 md:pt-7 pb-14 md:pb-24">
       <PageMeta title={p.seoTitle || p.name} description={p.seoDescription || p.shortDescription} />
       <Crumbs p={p} className="hidden md:block" />
       <Buy
