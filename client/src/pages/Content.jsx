@@ -28,41 +28,43 @@ const stories = [
 ];
 function Intro({ label, title, children }) {
   return (
-    <div className="stack">
+    <div className="stack gap-4 md:gap-5">
       <span className="eyebrow">{label}</span>
-      <h1 className="title md:text-[72px]">{title}</h1>
-      <p className="max-w-[700px] text-[17px] leading-relaxed text-muted md:text-lg">{children}</p>
+      <h1 className="title max-md:text-[42px] md:text-[72px] md:max-w-[820px]">{title}</h1>
+      <p className="max-w-[700px] text-[15px] leading-relaxed text-propolis-line md:text-lg">
+        {children}
+      </p>
     </div>
   );
 }
 function About() {
   return (
     <>
-      <div className="stack items-center gap-6 pb-10 text-center md:pb-14">
+      <div className="stack gap-4 pb-7 md:items-center md:gap-6 md:pb-14 md:text-center">
         <span className="eyebrow">Our story</span>
-        <h1 className="title md:text-[80px]">
+        <h1 className="title max-md:text-[46px] md:text-[80px]">
           Madhu means <em className="text-amber">honey</em>
         </h1>
-        <p className="max-w-[720px] text-lg leading-relaxed text-muted">
+        <p className="max-w-[720px] text-[16px] md:text-lg leading-relaxed text-muted">
           Madhu-Bee began with a simple wish: to bring the warm, clean light of pure beeswax into
           Indian homes. Every candle we make is wax from Himalayan hives, a cotton wick, and nothing
           else.
         </p>
       </div>
       <img
-        className="h-[300px] w-full rounded-[20px] bg-propolis object-contain md:h-[520px]"
+        className="h-[240px] w-full rounded-[20px] bg-propolis object-contain md:h-[520px]"
         src="/images/candles/candle-tealight-natural-lit.svg"
         alt="Lit tealights"
       />
       {stories.map(([kind, title, body], i) => (
         <section
           key={kind}
-          className="grid items-center gap-8 pt-14 md:grid-cols-2 md:gap-[88px] md:pt-[104px]"
+          className="grid items-center gap-5 pt-11 md:grid-cols-[1.2fr_1fr] md:gap-[88px] md:pt-[104px] md:even:grid-cols-[1fr_1.2fr]"
         >
           <img
             className={
               'aspect-square w-full rounded-card bg-sand object-contain ' +
-              (i === 1 ? 'md:order-last' : '')
+              (i === 1 ? 'md:order-last bg-[#e7d6ba]' : '')
             }
             src={
               '/images/candles/candle-' + kind + '-' + (i === 2 ? 'ivory' : 'natural') + '-lit.svg'
@@ -70,16 +72,20 @@ function About() {
             alt={kind}
           />
           <div className="stack">
-            <span className="eyebrow">0{i + 1}</span>
-            <h2 className="heading">{title}</h2>
-            <p className="text-[17px] leading-relaxed text-muted">{body}</p>
+            <span className="font-display text-[38px] md:text-[64px] font-light leading-none text-amber-mid">
+              0{i + 1}
+            </span>
+            <h2 className="heading font-light max-w-[420px]">{title}</h2>
+            <p className="text-[15px] md:text-[17px] leading-relaxed text-propolis-line">{body}</p>
           </div>
         </section>
       ))}
-      <div className="stack mt-14 items-center rounded-card bg-wax p-10 text-center md:mt-28">
-        <h2 className="heading">Light one, and you’ll see the difference</h2>
+      <div className="stack mt-14 rounded-card bg-wax p-7 md:p-14 md:mt-28 md:flex-row md:items-center md:justify-between">
+        <h2 className="heading font-light max-w-[600px] max-md:text-[28px]">
+          Light one, and you’ll see the difference
+        </h2>
         <Link className="pill" to="/shop">
-          Shop candles
+          Shop candles <span aria-hidden="true">→</span>
         </Link>
       </div>
     </>
@@ -88,34 +94,55 @@ function About() {
 function Care() {
   return (
     <>
-      <div className="grid items-center gap-10 md:grid-cols-2 md:gap-20">
+      <div className="grid items-center gap-4 md:grid-cols-2 md:gap-20">
         <Intro label="Candle care guide" title="A little care, a lot more light">
-          Beeswax is a natural wax and rewards a few good habits. Follow these and your candles will
-          burn longer, cleaner and more evenly.
+          Beeswax rewards a few good habits. Follow these and your candles will burn longer, cleaner
+          and more evenly.
         </Intro>
         <img
-          className="h-[320px] w-full rounded-[20px] bg-wax object-contain md:h-[440px]"
+          className="h-[230px] w-full rounded-[20px] bg-wax object-contain md:h-[440px]"
           src="/images/candles/candle-pillar-natural-lit.svg"
           alt="Honeycomb candle"
         />
       </div>
-      <ol className="my-12 grid gap-5 md:my-20 md:grid-cols-2 lg:grid-cols-3">
+      <ol className="mt-8 mb-12 grid gap-3 md:gap-5 md:my-20 md:grid-cols-2 lg:grid-cols-3">
         {copy.tips.map((t) => (
-          <li className="panel stack" key={t.n}>
-            <span className="grid size-11 place-items-center rounded-full bg-honey font-display text-2xl">
-              {t.n}
-            </span>
-            <h2 className="small-title">{t.title}</h2>
-            <p className="leading-relaxed text-muted">{t.text}</p>
+          <li className="panel flex items-start gap-4" key={t.n}>
+            <svg
+              viewBox="0 0 48 54"
+              width="38"
+              height="43"
+              className="shrink-0 md:w-11"
+              aria-hidden="true"
+            >
+              <path
+                d="M24 2.5L44.5 14.25V39.75L24 51.5L3.5 39.75V14.25Z"
+                fill="#F3EBDD"
+                stroke="#D19A33"
+                strokeWidth="2.4"
+                strokeLinejoin="round"
+              />
+              <text x="24" y="33" textAnchor="middle" className="font-display text-lg fill-amber">
+                {t.n}
+              </text>
+            </svg>
+            <div>
+              <h2 className="font-display text-[19px] md:text-[24px] leading-tight font-medium mb-1.5">
+                {t.title}
+              </h2>
+              <p className="text-sm md:text-base leading-[1.6] text-propolis-line">{t.text}</p>
+            </div>
           </li>
         ))}
       </ol>
-      <div className="between rounded-card bg-wax p-8">
+      <div className="stack md:flex-row md:items-center md:justify-between rounded-card bg-propolis text-wax p-7 md:p-14">
         <div>
-          <h2 className="small-title">Ready for your next candle?</h2>Every Madhu-Bee candle comes
-          with these care tips in the box.
+          <h2 className="heading font-light max-md:text-[26px]">Ready for your next candle?</h2>
+          <p className="hidden md:block mt-2">
+            Every Madhu-Bee candle comes with these care tips in the box.
+          </p>
         </div>
-        <Link className="pill" to="/shop">
+        <Link className="pill gold" to="/shop">
           Shop candles
         </Link>
       </div>
@@ -125,6 +152,7 @@ function Care() {
 function Contact({ store, social }) {
   const { user } = useAuth(),
     [params] = useSearchParams();
+  const [length, setLength] = useState(0);
   const [status, set] = useState(''),
     [errors, report] = useState({});
   const a = store.address,
@@ -157,57 +185,69 @@ function Contact({ store, social }) {
   return (
     <>
       <Intro label="Contact" title="We’d love to hear from you">
-        Questions about an order, a gift or our candles? Write to us and we’ll reply within a
-        business day.
+        <span className="hidden md:inline">
+          Questions about an order, a gift or our candles? Write to us and we’ll reply within a
+          business day.
+        </span>
+        <span className="md:hidden">We reply within a business day.</span>
       </Intro>
-      <div className="mt-12 grid items-start gap-8 md:grid-cols-[35%_1fr] md:gap-20">
-        <div className="stack">
-          <section className="stack rounded-card bg-wax p-7">
-            <h2 className="small-title">{store.name}</h2>
-            <a className="link" href={store.email ? 'mailto:' + store.email : undefined}>
-              {store.email || '[Store email]'}
+      <div className="mt-5 md:mt-12 grid items-start gap-5 md:grid-cols-[29%_1fr] md:gap-x-20 md:grid-rows-[auto_1fr]">
+        <section className="stack gap-3 rounded-card bg-wax p-5 md:p-7">
+          <h2 className="eyebrow text-muted">{store.name}</h2>
+          <a className="link" href={store.email ? 'mailto:' + store.email : undefined}>
+            {store.email || '[Store email]'}
+          </a>
+          <a href={store.phone ? 'tel:' + store.phone : undefined}>
+            {store.phone || '[Phone number]'}
+          </a>
+          <p>
+            {[a.line1, a.line2, a.city, a.state, a.pincode].filter(Boolean).join(', ') ||
+              '[Store address, city, state, pincode]'}
+          </p>
+          {social.whatsapp && (
+            <a className="link" href={'https://wa.me/91' + social.whatsapp}>
+              Chat on WhatsApp
             </a>
-            <a href={store.phone ? 'tel:' + store.phone : undefined}>
-              {store.phone || '[Phone number]'}
-            </a>
-            <p>
-              {[a.line1, a.line2, a.city, a.state, a.pincode].filter(Boolean).join(', ') ||
-                '[Store address, city, state, pincode]'}
-            </p>
-            {social.whatsapp && (
-              <a className="link" href={'https://wa.me/91' + social.whatsapp}>
-                WhatsApp
-              </a>
-            )}
-          </section>
-          <section className="panel">
-            <h2 className="small-title mb-4">Grievance officer</h2>
-            <p className="leading-loose">
-              {g.name || '[Officer name]'}
-              <br />
-              {g.email || '[Officer email]'}
-              <br />
-              {g.phone || '[Officer phone]'}
-            </p>
-          </section>
-        </div>
+          )}
+        </section>
+        <section className="panel max-md:order-last text-sm">
+          <h2 className="eyebrow text-muted mb-4">Grievance officer</h2>
+          <p className="leading-loose">
+            {g.name || '[Officer name]'}
+            <br />
+            {g.email || '[Officer email]'}
+            <br />
+            {g.phone || '[Officer phone]'}
+          </p>
+        </section>
         {status === 'sent' ? (
-          <h2 className="panel heading" role="status">
+          <h2 className="panel heading md:row-span-2 md:col-start-2 md:row-start-1" role="status">
             Thanks — we’ll get back to you soon.
           </h2>
         ) : (
-          <form onSubmit={send} className="panel stack md:p-10">
+          <form
+            onSubmit={send}
+            className="panel stack md:p-10 md:row-span-2 md:col-start-2 md:row-start-1"
+          >
             <h2 className="small-title">Send us a message</h2>
             <input type="hidden" name="website" />
             <div className="grid gap-5 lg:grid-cols-2">
               {field('name', 'Name *', user?.name)}
               {field('email', 'Email *', user?.email, 'email')}
-              {field('phone', 'Mobile number', user?.phone, 'tel')}
-              {field('orderNumber', 'Order number', params.get('order'))}
+              {field('phone', 'Mobile number (optional)', user?.phone, 'tel')}
+              {field('orderNumber', 'Order number (optional)', params.get('order'))}
             </div>
             <label className="stack gap-2 text-sm">
               Message *
-              <textarea required maxLength={2000} name="message" rows={6} className="box" />
+              <textarea
+                required
+                maxLength={2000}
+                name="message"
+                rows={6}
+                className="box"
+                onChange={(e) => setLength(e.target.value.length)}
+              />
+              <span className="self-end text-xs text-muted">{length} / 2000</span>
               {errors.message}
             </label>
             {status === 'failed' && (
@@ -219,7 +259,7 @@ function Contact({ store, social }) {
                     '.'}
               </p>
             )}
-            <button className="pill self-start" disabled={status === 'sending'}>
+            <button className="pill md:self-start" disabled={status === 'sending'}>
               Send message
             </button>
           </form>
@@ -244,7 +284,9 @@ function Guide({ faq, title, s }) {
     <>
       {faq ? (
         <Intro label="Help" title="Questions, answered">
-          Everything about orders, delivery, payments and our candles.
+          <span className="hidden md:block">
+            Everything about orders, delivery, payments and our candles.
+          </span>
         </Intro>
       ) : (
         <div className="stack gap-4 border-b border-line pb-8">
@@ -253,8 +295,33 @@ function Guide({ faq, title, s }) {
           <span className="text-sm text-muted">Last updated 18 Dec 2026</span>
         </div>
       )}
-      <div className="mt-10 grid items-start gap-10 md:grid-cols-[22%_1fr] md:gap-20">
-        <nav className="stack gap-1 text-sm" aria-label="On this page">
+      <div className="mt-6 md:mt-10 grid items-start gap-6 md:gap-10 md:grid-cols-[22%_1fr] md:gap-20">
+        {faq ? (
+          <nav
+            className="no-scrollbar flex overflow-x-auto -mx-5 px-5 gap-2 md:hidden"
+            aria-label="Topics"
+          >
+            {sections.map((t) => (
+              <a
+                key={t.id}
+                href={'#' + t.id}
+                className="inline-flex items-center shrink-0 h-11 rounded-full border border-input-border px-4 text-sm font-medium"
+              >
+                {t.g}
+              </a>
+            ))}
+          </nav>
+        ) : (
+          <details className="md:hidden bg-wax p-4 rounded-panel text-sm">
+            <summary className="font-semibold">On this page</summary>
+            {sections.map((t) => (
+              <a key={t.id} href={'#' + t.id} className="block py-2">
+                {t.h}
+              </a>
+            ))}
+          </details>
+        )}
+        <nav className="stack gap-1 text-sm max-md:hidden" aria-label="On this page">
           <span className="eyebrow mb-2 px-4 text-muted">{faq ? 'Topics' : 'On this page'}</span>
           {sections.map((t) => (
             <a className="rounded-image px-4 py-3 hover:bg-wax" key={t.id} href={'#' + t.id}>
@@ -271,14 +338,18 @@ function Guide({ faq, title, s }) {
             </div>
           )}
         </nav>
-        <article className="stack max-w-[760px] gap-10">
+        <article className="stack max-w-[760px] gap-6 md:gap-10">
           {sections.map((t) => (
-            <section key={t.id} id={t.id}>
-              <h2 className="small-title mb-3.5 md:text-[30px]">{t.g || t.h}</h2>
+            <section key={t.id} id={t.id} className="scroll-mt-28">
+              <h2 className="small-title mb-2 md:mb-3.5 md:text-[30px]">{t.g || t.h}</h2>
               {faq ? (
                 t.qs.map((x) => (
-                  <details key={x.q} className="fold" open={x.open}>
-                    <summary>{x.q}</summary>
+                  <details
+                    key={x.q}
+                    className="fold max-md:py-3.5 max-md:text-[15px]"
+                    open={x.open}
+                  >
+                    <summary className="max-md:text-[15px]">{x.q}</summary>
                     {x.q === 'How long does delivery take?'
                       ? s.shipping.dispatchText + ' · ' + s.shipping.deliveryText
                       : x.a}
@@ -286,7 +357,9 @@ function Guide({ faq, title, s }) {
                 ))
               ) : (
                 <>
-                  <p className="leading-[1.75] text-propolis-line">{content(t)}</p>
+                  <p className="max-md:text-[15px] leading-[1.65] text-propolis-line">
+                    {content(t)}
+                  </p>
                   <ul className="mt-3 list-disc pl-6">
                     {t.list.map((l) => (
                       <li key={l}>{content({ p: l })}</li>
@@ -296,9 +369,13 @@ function Guide({ faq, title, s }) {
               )}
             </section>
           ))}
-          <p className="rounded-panel bg-wax p-6">
-            {faq ? 'Still have a question?' : 'Questions about this policy?'}{' '}
-            <Link className="link" to="/contact">
+          <p className="rounded-panel bg-wax p-6 flex flex-wrap items-center justify-between gap-4 max-md:[&_a]:w-full">
+            {faq ? (
+              <span className="small-title">Still have a question?</span>
+            ) : (
+              'Questions about this policy?'
+            )}{' '}
+            <Link className={faq ? 'pill' : 'link'} to="/contact">
               Contact us
             </Link>
           </p>
