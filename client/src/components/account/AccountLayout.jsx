@@ -1,6 +1,6 @@
 import { NavLink, useNavigate } from 'react-router';
 import { toast } from 'sonner';
-import { useLogout } from '@/hooks/useAuth';
+import { useAuth, useLogout } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 import { LogoutIcon, OrdersIcon, PinIcon, ProfileIcon } from './icons';
 
@@ -26,6 +26,7 @@ export function useLogoutAndLeave() {
 // desktop: side nav. Children render once.
 export function AccountLayout({ title, greeting, contentClassName = '', children }) {
   const onLogout = useLogoutAndLeave();
+  const { user } = useAuth();
 
   return (
     <div className="mx-auto box-border flex w-full max-w-[1280px] flex-col gap-5 px-5 pt-6 pb-12 md:gap-9 md:px-10 md:pt-12 md:pb-[104px]">
@@ -34,6 +35,14 @@ export function AccountLayout({ title, greeting, contentClassName = '', children
         <h1 className="font-display m-0 text-[38px] font-light md:text-[52px] md:leading-[1.05]">
           {title}
         </h1>
+        {['catalog', 'admin'].includes(user?.role) && (
+          <NavLink
+            to="/admin"
+            className="link self-start inline-flex min-h-11 items-center md:hidden"
+          >
+            {user.role === 'catalog' ? 'Manage products' : 'Open admin'}
+          </NavLink>
+        )}
       </div>
       <div className="flex flex-col gap-5 md:flex-row md:flex-wrap md:items-start md:gap-x-14 md:gap-y-8">
         <nav

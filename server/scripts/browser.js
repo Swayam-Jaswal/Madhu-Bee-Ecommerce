@@ -242,7 +242,10 @@ try {
     data: { email: managerEmail, password },
   });
   assert.equal(signedIn.status(), 200);
-  await visit('/admin', 'Products', 390);
+  await visit('/account', 'Your account', 390);
+  await page.getByRole('link', { name: 'Manage products' }).click();
+  await page.waitForURL(url + '/admin/products');
+  await page.getByRole('heading', { name: 'Products', exact: true }).waitFor();
   assert.equal(await page.getByRole('link', { name: 'Orders', exact: true }).count(), 0);
   await page.getByRole('link', { name: '+ Add product' }).click();
   await page.getByRole('heading', { name: 'New product' }).waitFor();

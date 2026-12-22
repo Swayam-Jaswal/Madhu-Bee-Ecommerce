@@ -7,19 +7,23 @@ _Last updated: 22 Dec 2026_
 | # | Milestone | Status |
 |---|---|---|
 | — | Project setup: CLAUDE.md, PROGRESS.md, git | Done |
-| M1 | Foundation | Implemented. Latest Atlas connection failed during TLS negotiation. |
+| M1 | Foundation | Implemented. Atlas reachable on latest check. |
 | M2 | Auth & accounts | Implemented. Google credentials pending. |
-| M3 | Catalog | Implemented with seed artwork. Cloudinary upload needs credentials. |
+| M3 | Catalog | Implemented with seed artwork. Sharp processing tested. R2 bucket credentials pending. |
 | M4 | Cart & coupons | Implemented and tested locally. |
 | M5 | Checkout & payments | Implemented with mocked gateway tests. Razorpay test transaction pending. |
 | M6 | Fulfilment, GST & admin operations | Implemented and tested locally. Live refunds and invoice review pending. |
 | M7 | Dashboard | Implemented and tested locally. |
 | M8 | Content & SEO | Implemented. Owner copy and external preview review pending. |
-| M9 | Hardening & launch | Local checks passed. Launch blocked by database access, production setup and live verification. |
+| M9 | Hardening & launch | Local checks passed. Production setup and live verification pending. |
 
 ## Visual and launch review, 22 Dec 2026
 
-**Keep real checkout closed.** The latest read-only `npm run check:launch` could not establish a TLS connection to the configured Atlas cluster. The earlier seed succeeded, but this run could not verify current inventory, store details or admin access. Check cluster status and the Atlas network access list for the machine and deployment. Rerun the check from the intended host. Keep certificate verification enabled.
+**Keep real checkout closed.** The read-only Atlas check succeeded after the owner changed network access. It found sample products in stock, no verified active admin, and incomplete store, shipping and grievance details. Restrict the broad access list to the expected development and deployment IPs before launch. No accounts or permissions were changed on Atlas.
+
+- Replaced the previous image service with Sharp and a private Cloudflare R2 bucket. The local development fallback writes only to `server/.media/`. See the README for credentials and `npm run media:migrate`. Live bucket access and upload verification are pending.
+- Owners can grant the catalog editor role at `/admin/admins`. Editors can upload photos and manage listings and categories, including price, stock, publishing and deletion. Only full administrators can manage the rest of the store.
+- Chromium exercised the permissions and listing workflow with a disposable database. The editor uploaded two PNGs on a phone viewport, reordered the cover photo, saved a draft and published four variants. The public page displayed the uploaded image. The test used temporary storage and the server tests exercised R2 commands with a simulated SDK client.
 
 - `npm run preview:local` serves a temporary loopback shop with a separate database, sample products, console mail and payments disabled. The application needs only one MongoDB URI. Test and preview databases never reuse that URI.
 - `npm run test:design` produces the local HTML comparison. It covers all 174 page and state references, including 22 desktop storefront pages and their phone layouts, 13 desktop admin pages, and 117 alternate states. The run also includes 13 extra phone views of admin and 133 checks at other widths. The eight brand component crops are compared separately. The brand board is a reference only.
@@ -42,7 +46,7 @@ The owner requested continuous work across milestones, independent decisions, fr
 ### Decided by Claude (owner to review)
 
 **Open questions from the previous session**
-1. **Production env vars per milestone** (was open question 1): accepted the proposal. `server/src/config/env.js` has a `PROD_REQUIRED` list that grows by milestone: M1 `APP_URL`, `MONGODB_URI`; M2 `SESSION_SECRET`, `GOOGLE_CLIENT_ID`, `EMAIL_FROM`, `ADMIN_ALERT_EMAIL`; M3 Cloudinary; M5 Razorpay. `RESEND_API_KEY` is required whenever `EMAIL_TRANSPORT=resend`.
+1. **Production env vars per milestone** (was open question 1): accepted the proposal. `server/src/config/env.js` has a `PROD_REQUIRED` list that grows by milestone: M1 `APP_URL`, `MONGODB_URI`; M2 `SESSION_SECRET`, `GOOGLE_CLIENT_ID`, `EMAIL_FROM`, `ADMIN_ALERT_EMAIL`; M3 Cloudflare R2; M5 Razorpay. `RESEND_API_KEY` is required whenever `EMAIL_TRANSPORT=resend`.
 2. **Database for early Render deploys** (was open question 2): accepted the proposal. Until M9, Render uses the free development cluster with its own `madhubee` database, and Atlas network access also allows Render's outbound IPs. Move to Flex at launch.
 3. **Swatches "+N"**: add `swatchCount` to the ProductCard DTO (M3).
 4. **Google sign-in and blocked users**: a blocked or deleted user found by `googleId` also gets 403 `ACCOUNT_BLOCKED`, the same as password login (M2).
@@ -98,7 +102,7 @@ The owner requested continuous work across milestones, independent decisions, fr
 
 ## Outstanding launch checks
 
-Provider credentials and a deployed environment are still needed for Google, Cloudinary, Resend, Razorpay, production load, monitoring and a backup restore drill. Replace sample products and [EDIT] placeholders, confirm business details and review tax settings and PDFs before launch.
+Provider credentials and a deployed environment are still needed for Google, Cloudflare R2, Resend, Razorpay, production load, monitoring and a backup restore drill. Replace sample products and [EDIT] placeholders, confirm business details and review tax settings and PDFs before launch.
 
 ## M1 — what was built
 
@@ -121,7 +125,7 @@ Provider credentials and a deployed environment are still needed for Google, Clo
 
 ## M3 through M9
 
-- **M3** adds catalog and category management, signed Cloudinary uploads, variant combinations, shop, search, filters, gallery and sample data. The browser test creates four Color × Size variants in admin, publishes through the API with an illustration, and checks selection and filtering.
+- **M3** adds catalog and category management, server-side Cloudflare R2 uploads, variant combinations, shop, search, filters, gallery and sample data. The browser test creates four Color × Size variants in admin, publishes from the product editor with uploaded photos, and checks selection and filtering.
 - **M4** adds a persistent cart, mini cart, server pricing, coupon links, coupon management and stock adjustments. Prices use integer paise.
 - **M5** adds checkout, Razorpay order creation, signature verification and raw webhooks, transactional payment processing, stock and coupon updates, confirmation mail and order history. Without credentials the cart remains available and checkout stops before taking payment.
 - **M6** adds fulfilment and refund actions, order history, packing slips, invoices, credit notes, store settings, customer controls and admin safeguards. Verify any unclear refund result in Razorpay before retrying.
@@ -131,7 +135,7 @@ Provider credentials and a deployed environment are still needed for Google, Clo
 
 ## Verification and launch
 
-- Node 26, lint, production build and 55 passing server tests. Chromium checked the built site at 360, 390, 768, 1024, 1280 and 1440 pixels. See the visual and launch review above.
+- Node 26, lint, production build and 62 passing server tests. Chromium checked the built site at 360, 390, 768, 1024, 1280 and 1440 pixels. See the visual and launch review above.
 - The repeat two-minute local load check with 50 simulated shoppers recorded 2,944 requests, zero errors and a 68 ms 95th percentile.
 - Local mobile Lighthouse performance scores were 81 for home and 83 for product, with accessibility and SEO at 100 for both. Local results depend on the machine and network.
 - The owner supplied one Atlas URI. The server accepts server/.env or the root .env. The development database was seeded with five categories, six products and three coupons. Tests use their own loopback databases regardless of developer settings.

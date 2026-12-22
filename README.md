@@ -35,7 +35,7 @@ Only `VITE_`-prefixed values reach the browser.
 | `EMAIL_TRANSPORT`                           | M2              | `console` in development (emails and links are printed in the server terminal). `resend` in production.                               |
 | `RESEND_API_KEY`, `EMAIL_FROM`              | M2 (production) | Resend dashboard → API keys; `EMAIL_FROM` must use your verified domain.                                                              |
 | `ADMIN_ALERT_EMAIL`                         | M2 (production) | Where [Admin] emails go.                                                                                                              |
-| `CLOUDINARY_*`                              | M3              | Cloudinary console → Dashboard.                                                                                                       |
+| `R2_*` | M3 | Private Cloudflare R2 bucket and server credentials. See storage setup below. |
 | `RAZORPAY_*`                                | M5              | Razorpay dashboard → API keys and Webhooks (test mode first).                                                                         |
 
 The server checks these at start-up and names anything missing or invalid. In production each value is
@@ -78,7 +78,7 @@ Run `npm test` for the API suite. The first run downloads MongoDB 8.2.6 to the u
 
 ### Before opening the shop
 
-Run `npm run check:launch` against the intended environment. This read-only command checks configuration, store details, active inventory, administrator access and remaining policy placeholders. It exits with a nonzero status if items need attention. It cannot confirm the validity of a key, the contents of a policy, mail delivery, payment settlement or production capacity. With a failed Atlas connection it skips database-dependent checks.
+Run `npm run check:launch` against the intended environment. This read-only command checks configuration, store details, active inventory, administrator access and remaining policy placeholders. It exits with a nonzero status if items need attention. A successful R2 bucket check does not verify write permissions. It cannot confirm the contents of a policy, mail delivery, payment settlement or production capacity. With a failed Atlas connection it skips database-dependent checks.
 
 If an admin sees **Refund unconfirmed**, check the corresponding payment in Razorpay first. The app blocks retries until an admin clears the flag. If the provider already issued a refund, reconcile the records before doing anything else. A failed refund webhook raises a separate alert. Follow the business launch checklist in section 23 of the spec.
 
@@ -86,7 +86,23 @@ If an admin sees **Refund unconfirmed**, check the corresponding payment in Razo
 
 Use Razorpay test credentials first. Configure automatic capture and an HTTPS webhook at `/api/webhooks/razorpay` for `payment.captured`, `payment.failed`, `refund.processed` and `refund.failed`. Set the matching webhook secret independently of the API secret. Verify a payment with the checkout tab closed and reconcile refunds in the dashboard before retrying a timed-out request. Without keys, development stops before creating a payment.
 
-The seed uses the supplied candle illustrations. Cloudinary credentials enable photo uploads. Replace all examples and policy markers, review tax and shipping settings and complete the launch checks in spec §23 before accepting orders.
+The seed uses the supplied candle illustrations. Replace all examples and policy markers, review tax and shipping settings and complete the launch checks in spec §23 before accepting orders.
+
+### Product listings and staff access
+
+1. Start `npm run dev`. Use the shop at http://localhost:5173. The separate `preview:local` demo discards all work. Check the target database before entering real inventory.
+2. The owner and editor each sign up at `/signup` and confirm their own email. With the console transport, confirmation links appear in the server terminal. Treat each one as private. Create the first full administrator using the instructions below.
+3. As the owner, open **Admin → Admins → Add staff** at `/admin/admins`. Enter the editor’s verified email and keep **Catalog editor** selected. The editor can manage photos, products, prices, categories, stock, publishing and deletion. They cannot open orders, customer data, refunds, coupons, financial settings, staff accounts or invoice signatures. Remove staff access on the same page. To change roles, remove access first and grant the intended role.
+4. The editor can open **Your account → Manage products** on a phone, or **Admin → Products** on a computer. Direct links are `/admin/products`, `/admin/products/new` and `/admin/categories`. Use a visible category. Give each listing a unique page address, descriptive text and an accurate stock count. Confirm the suggested SKU, MRP, price and weight. For options such as colour and size, generate variants and check each combination.
+5. Add up to 12 photos, each at most 8 MB and 50 megapixels. Choose still JPEG, PNG, WebP or AVIF. Export HEIC as JPEG first. Describe each photo in the alt text. Move the cover to the first position and optionally associate photos with variants. Save with **Published** off to review the draft, then turn it on and save again. Check the listing in a signed-out window. **Featured** controls home page placement. Photos have public, unguessable URLs from upload time, even on draft listings. Never upload private material as product photos.
+
+### Cloudflare R2 and Sharp
+
+- Create a **private** standard R2 bucket. Disable public bucket access. The server also stores private invoice signatures in this bucket. In [Cloudflare’s R2 token settings](https://developers.cloudflare.com/r2/api/tokens/), generate **Object Read & Write** credentials limited to this bucket. Choose a separate production bucket for production inventory.
+- Put `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` in the server environment. Use the S3 access key and secret. Keep them out of Git and the browser. The SDK uses the default Cloudflare account endpoint. Run `npm run check:launch` to check bucket access. Also test uploading a product, opening its full-size image and thumbnail and removing it in a test catalog.
+- Leaving all four values blank in development stores files in the ignored `server/.media/` folder. Back it up. To switch, pause editing, set the R2 credentials and run `npm run media:migrate` from the computer holding those files. The script copies all managed photos, thumbnails and signatures in that folder to the specified private bucket, verifies bytes, skips identical copies and stops at conflicts. Local copies are retained. Restart the server and check the photos. Switching databases also requires transferring the listings separately.
+- Sharp applies orientation and strips metadata. Photo uploads produce a WebP up to 1600 px and a smaller WebP for cards. The application serves immutable images through `/api/media/` with no bucket credentials in the client. R2 stores the files and the app serves cache misses. Signed-in full admins upload signatures separately as private PNGs. Earlier signatures are kept for historical invoices. Discarding an unsaved edit can leave an unreferenced file.
+- Razorpay keys can stay blank during local catalog work. Production startup requires R2 and Razorpay credentials. Configure and verify Razorpay before accepting orders.
 
 ### First admin
 
@@ -110,7 +126,7 @@ On Render, run the same command from the service's **Shell** tab.
 3. **Environment**: add every variable from `.env.example` with production values:
    `NODE_ENV=production`, `APP_URL=https://<your-render-url or domain>`, `MONGODB_URI`, `SESSION_SECRET`,
    `GOOGLE_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID`, `EMAIL_TRANSPORT=resend`, `RESEND_API_KEY`, `EMAIL_FROM`,
-   `ADMIN_ALERT_EMAIL`, and the Cloudinary and Razorpay values. (`VITE_` values are read at build time,
+   `ADMIN_ALERT_EMAIL`, and the R2 and Razorpay values. (`VITE_` values are read at build time,
    so redeploy after changing them.)
 4. **Atlas network access**: Render → your service → **Connect → Outbound** lists its outbound IPs; add each one
    in Atlas → Network Access. Until launch the deploy uses the development cluster with its own `madhubee`
