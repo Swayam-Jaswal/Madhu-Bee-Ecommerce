@@ -122,6 +122,11 @@ try {
     await shot('home' + w);
     await visit('/shop', 'All candles', w);
     await shot('shop' + w);
+    await visit('/shop/pillar-candles?color=Natural&inStock=1', 'Pillar candles', w);
+    await click('Pillar candles ×');
+    await page.waitForURL(/\/shop\?color=Natural&inStock=1$/);
+    await click('Clear all');
+    await page.waitForURL(url + '/shop');
     await visit(product, 'Classic Honeycomb Pillar', w);
     await click('Ivory');
     await click('Medium');
@@ -194,7 +199,7 @@ try {
   await page.getByRole('button', { name: 'Mark as delivered' }).waitFor({ state: 'hidden' });
   await click('Refund');
   await dialog.locator('textarea').fill('Returned item');
-  await dialog.getByRole('button', { name: 'Refund' }).click();
+  await dialog.getByRole('button', { name: /^Refund ₹/ }).click();
   await dialog.waitFor({ state: 'hidden' });
   await page.goto(url + '/account/orders/' + orderId);
   await page.getByText('Refunded', { exact: true }).first().waitFor();

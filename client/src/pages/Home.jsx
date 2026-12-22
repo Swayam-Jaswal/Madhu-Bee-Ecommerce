@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { Truck, Package, LockKeyhole, ArrowRight } from 'lucide-react';
+import { Truck, Package, LockKeyhole, ArrowRight, Flame } from 'lucide-react';
+import { InstagramIcon } from '@/components/brand/icons';
 import { Cards, Load, useGet, Picture } from '@/components/Store';
 import { PageMeta } from '@/components/common/PageMeta';
 import { useSettings } from '@/hooks/useSettings';
@@ -26,7 +27,10 @@ function Collection({ best = false }) {
           <p className="eyebrow mb-3.5">{best ? 'Loved most' : 'Featured'}</p>
           <h2 className="heading">{best ? 'Bestsellers' : 'Featured candles'}</h2>
         </div>
-        <Link className="more max-md:text-sm" to={'/shop?' + (best ? sort : '')}>
+        <Link
+          className="more max-md:text-sm max-md:text-amber max-md:mb-1.5"
+          to={'/shop?' + (best ? sort : '')}
+        >
           <span className="hidden md:inline">{best ? 'View all' : 'Shop all candles'}</span>
           <span className="md:hidden">See all</span>
         </Link>
@@ -90,12 +94,12 @@ export default function Home() {
         <div className="wrap py-12 md:py-[88px]">
           <p className="eyebrow mb-3.5">Collections</p>
           <h2 className="heading">Shop by category</h2>
-          <div className="mt-6 flex gap-5 overflow-x-auto md:mt-9">
+          <div className="mt-6 flex gap-3 overflow-x-auto max-md:-mr-5 max-md:pr-5 md:mt-9 md:gap-5">
             {cats.data?.map((c) => (
               <Link
                 key={c.id}
                 to={'/shop/' + c.slug}
-                className="min-w-[144px] flex-1 font-display text-[17px] md:text-[21px] md:min-w-0"
+                className="min-w-[150px] flex-1 font-display text-[17px] md:text-[21px] md:min-w-0"
               >
                 <Picture image={c.image} className="mb-4" />
                 <span className="between">
@@ -107,11 +111,11 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <section className="wrap grid gap-8 py-14 md:grid-cols-2 md:gap-20 md:py-[104px]">
-        <div className="stack max-w-[440px]">
+      <section className="wrap grid gap-7 py-14 md:gap-8 md:grid-cols-2 md:gap-20 md:py-[104px]">
+        <div className="stack max-w-[440px] max-md:gap-3.5">
           <span className="eyebrow">Why beeswax</span>
           <h2 className="title">Nature’s own candle wax</h2>
-          <p className="text-[17px] leading-relaxed text-muted">
+          <p className="text-[15px] md:text-[17px] leading-relaxed text-muted">
             Bees make the wax. We melt it, filter it and pour it. Nothing else goes in.
           </p>
         </div>
@@ -137,7 +141,7 @@ export default function Home() {
               </svg>
               <div>
                 <h3 className="mb-1 md:mb-2 font-display text-xl md:text-2xl font-medium">{t}</h3>
-                <p className="text-[15px] leading-relaxed text-muted">{d}</p>
+                <p className="text-sm md:text-[15px] leading-relaxed text-muted">{d}</p>
               </div>
             </div>
           ))}
@@ -156,37 +160,62 @@ export default function Home() {
             <h2 className="title">
               Madhu means <em className="text-honey">honey</em>
             </h2>
-            <p className="text-[17px] leading-[1.7] text-on-dark-muted">
+            <p className="text-[15px] md:text-[17px] leading-[1.7] text-on-dark-muted">
               Every Madhu-Bee candle starts as wax from Himalayan hives. We pour each one by hand,
-              in small batches, with nothing added — so what you light is simply beeswax.
+              in small batches, with nothing added<span className="md:hidden">.</span>
+              <span className="hidden md:inline"> — so what you light is simply beeswax.</span>
             </p>
-            <Link to="/about" className="more hover:text-honey">
+            <Link
+              to="/about"
+              className="more hover:text-honey max-md:min-h-11 max-md:decoration-wax max-md:text-base"
+            >
               Read our story
             </Link>
           </div>
         </div>
       </section>
       <Collection best />
-      <section className="wrap flex max-md:flex-col flex-wrap gap-6 pb-14 md:pb-[104px]">
-        <div className="stack flex-1 items-start rounded-card bg-wax p-7 md:p-10">
-          <span className="eyebrow">Candle care</span>
-          <h2 className="small-title">Make every candle last</h2>
-          <p>
-            Let the first burn melt to the edges, trim the wick and keep candles away from drafts. A
-            few small habits go a long way.
-          </p>
-          <Link to="/candle-care" className="more">
-            Candle care guide
-          </Link>
+      <section className="wrap flex max-md:flex-col gap-3.5 pb-14 md:gap-6 md:pb-[104px]">
+        <div className="flex flex-1 items-center gap-8 rounded-card bg-wax p-7 lg:p-12">
+          <Flame
+            className="hidden shrink-0 text-amber lg:block"
+            size={56}
+            strokeWidth={1.2}
+            aria-hidden
+          />
+          <div className="stack gap-3 items-start">
+            <h2 className="small-title text-[26px] md:text-[30px]">Make every candle last</h2>
+            <p className="text-sm leading-relaxed text-muted md:text-[15px]">
+              Let the first burn melt to the edges, trim the wick and keep candles away from drafts.
+              <span className="hidden md:inline"> A few small habits go a long way.</span>
+            </p>
+            <Link
+              to="/candle-care"
+              className="more max-md:min-h-11 max-md:text-base max-md:text-amber"
+            >
+              Candle care guide
+            </Link>
+          </div>
         </div>
         {s?.social.instagram && (
-          <div className="panel stack flex-1">
-            <span className="eyebrow">Instagram</span>
-            <h2 className="small-title">Candlelit evenings, shared</h2>
-            <p>See new candles first and how others light their homes.</p>
-            <a className="more" href={s.social.instagram}>
-              Follow us on Instagram
-            </a>
+          <div className="flex flex-1 items-center gap-8 rounded-card bg-sand p-7 lg:p-12">
+            <InstagramIcon
+              className="hidden shrink-0 text-amber lg:block"
+              size={56}
+              strokeWidth={1.2}
+            />
+            <div className="stack gap-3 items-start">
+              <h2 className="small-title text-[26px] md:text-[30px]">Candlelit evenings, shared</h2>
+              <p className="text-sm leading-relaxed text-muted md:text-[15px]">
+                See new candles first and how others light their homes.
+              </p>
+              <a
+                className="more max-md:min-h-11 max-md:text-base max-md:text-amber"
+                href={s.social.instagram}
+              >
+                Follow us on Instagram
+              </a>
+            </div>
           </div>
         )}
       </section>

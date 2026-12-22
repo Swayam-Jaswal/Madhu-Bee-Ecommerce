@@ -157,6 +157,9 @@ input.switch:checked:before {
 }
 
 @media (max-width: 767px) {
+  main:has(input:focus, textarea:focus, select:focus) ~ .store-chat {
+    visibility: hidden;
+  }
   .shop-filters fieldset {
     display: flex;
     flex-wrap: wrap;

@@ -60,15 +60,18 @@ function AddressCard({ address: a, onEdit, onChanged }) {
       </div>
       <p className="m-0 text-[13px] leading-[1.6] text-propolis-line md:text-sm md:leading-[1.65]">
         {[a.line1, a.line2].filter(Boolean).join(', ')}
-        <br />
+        <br className="hidden md:block" />
+        <span className="md:hidden"> · </span>
         {a.landmark && (
           <>
             Landmark: {a.landmark}
-            <br />
+            <br className="hidden md:block" />
+            <span className="md:hidden"> · </span>
           </>
         )}
         {a.city}, {a.state} {a.pincode}
-        <br />
+        <br className="hidden md:block" />
+        <span className="md:hidden"> · </span>
         Mobile {formatPhone(a.phone)}
       </p>
       <div className="flex flex-wrap items-center gap-3.5 border-t border-line md:gap-4 md:pt-1.5">

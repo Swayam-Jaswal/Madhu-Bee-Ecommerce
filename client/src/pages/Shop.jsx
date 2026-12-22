@@ -1,6 +1,6 @@
 import { SlidersHorizontal, Hexagon, Search } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Cards, Load, useGet, Picture } from '@/components/Store';
 import { api } from '@/lib/api';
@@ -15,6 +15,7 @@ const ranges = [
 ];
 export default function Shop() {
   const { categorySlug } = useParams();
+  const navigate = useNavigate();
   const [params, set] = useSearchParams();
   const [open, show] = useState(false);
   const cats = useGet('/categories');
@@ -40,7 +41,16 @@ export default function Shop() {
       else next.delete(k);
     set(next, { preventScrollReset: true });
   }
-  const clear = () => set(f.q ? { q: f.q } : {});
+  const clear = () => {
+    show(false);
+    if (categorySlug) navigate('/shop');
+    else set(f.q ? { q: f.q } : {});
+  };
+  const categoryPath = (slug) => {
+    const query = new URLSearchParams(params);
+    query.delete('category');
+    return { pathname: slug ? '/shop/' + slug : '/shop', search: query.toString() };
+  };
   const toggle = (value) =>
     change({
       color: (colors.includes(value) ? colors.filter((x) => x !== value) : [...colors, value]).join(
@@ -55,11 +65,13 @@ export default function Shop() {
       under === f.underPrice && min === (f.minPrice ?? '') && max === (f.maxPrice ?? ''),
   );
   const chips = [
+    cat
+      ? [cat.name, () => navigate(categoryPath())]
+      : f.category && [
+          cats.data?.find((c) => c.slug === f.category)?.name ?? f.category,
+          () => change({ category: null }),
+        ],
     ...colors.map((value) => [value, () => toggle(value)]),
-    f.category && [
-      cats.data?.find((c) => c.slug === f.category)?.name ?? f.category,
-      () => change({ category: null }),
-    ],
     range && [range[0], () => change({ underPrice: null, minPrice: null, maxPrice: null })],
     !range &&
       (f.minPrice || f.maxPrice || f.underPrice) && [
@@ -78,7 +90,8 @@ export default function Shop() {
             <Link
               className="flex min-h-10 items-center gap-3"
               key={c.slug}
-              to={categorySlug === c.slug ? '/shop' : '/shop/' + c.slug}
+              to={categoryPath(categorySlug === c.slug ? '' : c.slug)}
+              onClick={() => show(false)}
             >
               <span
                 className={
@@ -150,22 +163,51 @@ export default function Shop() {
         description={cat?.description || 'Shop hand-poured Himalayan beeswax candles.'}
       />
       <div className="text-sm text-muted">
-        <Link to="/">Home</Link> / {f.q ? 'Search' : cat ? cat.name : <Link to="/shop">Shop</Link>}
+        <Link className="underline" to="/">
+          Home
+        </Link>{' '}
+        /{' '}
+        {f.q ? (
+          'Search'
+        ) : cat ? (
+          <>
+            <span className="hidden md:inline">
+              <Link className="underline" to="/shop">
+                Shop
+              </Link>{' '}
+              /{' '}
+            </span>
+            {cat.name}
+          </>
+        ) : (
+          <Link to="/shop">Shop</Link>
+        )}
       </div>
       <div
         className={'between ' + (cat ? 'overflow-hidden rounded-card bg-wax gap-0' : 'items-end')}
       >
-        <div className={cat ? 'stack p-5 gap-2 w-full md:w-[64%] md:p-12' : ''}>
+        <div className={cat ? 'stack p-5 gap-2 w-full md:w-[53%] md:p-12 md:gap-4' : ''}>
           <h1 className="title md:text-[56px]">{title}</h1>
           {cat && (
-            <p className="text-muted text-[15px] leading-relaxed md:text-base">{cat.description}</p>
+            <>
+              <p className="text-muted text-[15px] leading-relaxed md:max-w-[420px] md:text-base">
+                {cat.description}
+              </p>
+              <span className="hidden md:block text-sm">
+                {count} {count === 1 ? 'candle' : 'candles'}
+              </span>
+            </>
           )}
         </div>
         {cat ? (
-          <div className="max-md:order-first w-full md:w-[36%]">
+          <div className="max-md:order-first flex justify-center overflow-hidden bg-sand w-full h-[180px] md:h-auto md:self-stretch md:min-h-[280px] md:w-[47%] relative">
             <Picture
               image={cat.image}
-              className="h-[180px] md:h-64 object-cover object-[50%_23%] rounded-none"
+              className={
+                cat.image?.url?.startsWith('/images/candles/')
+                  ? 'absolute max-w-[180px] md:max-w-[320px] top-0 rounded-none'
+                  : 'absolute inset-0 h-full object-cover rounded-none'
+              }
             />
           </div>
         ) : (
@@ -214,7 +256,7 @@ export default function Shop() {
               </div>
             </div>
           </Sheet>
-          <div className="stack gap-4 md:gap-7">
+          <div className="stack gap-5 md:gap-7">
             <div className="between border-line text-sm md:border-b md:pb-5">
               <button
                 className="pill outline-btn min-h-11 flex-1 px-3 md:hidden"
@@ -235,13 +277,16 @@ export default function Shop() {
                   </button>
                 )}
               </div>
-              <label>
+              <label className="relative flex items-center max-md:w-[47%]">
+                <span aria-hidden className="absolute left-4 pointer-events-none md:hidden">
+                  Sort:
+                </span>
                 <span className="mr-2 hidden text-muted md:inline">Sort</span>
                 <select
                   aria-label="Sort"
                   value={f.sort ?? 'featured'}
                   onChange={(e) => change({ sort: e.target.value })}
-                  className="box min-h-11 rounded-full text-sm"
+                  className="box min-h-11 rounded-full text-sm max-md:w-full max-md:pl-[50px] max-md:pr-1 md:min-w-[174px]"
                 >
                   <option value="featured">Featured</option>
                   <option value="newest">Newest</option>
@@ -255,10 +300,23 @@ export default function Shop() {
               <Load query={result} />
             ) : count ? (
               <>
-                <p className="text-sm text-muted md:hidden">{count} candles</p>
+                <p className="text-sm text-muted md:hidden">
+                  {count} {count === 1 ? 'candle' : 'candles'}
+                </p>
                 <Cards items={items} listing />
-                <p className="text-center text-sm text-muted">
+                <p className="text-center text-sm text-muted" aria-live="polite">
                   Showing {items.length} of {count}
+                  {result.hasNextPage && (
+                    <span
+                      aria-hidden
+                      className="block h-[3px] mt-2.5 mx-auto w-[180px] rounded-full bg-line overflow-hidden"
+                    >
+                      <span
+                        className="block h-full bg-honey"
+                        style={{ width: Math.min(100, (items.length / count) * 100) + '%' }}
+                      />
+                    </span>
+                  )}
                 </p>
                 {result.hasNextPage && (
                   <button

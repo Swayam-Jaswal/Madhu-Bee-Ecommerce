@@ -80,14 +80,9 @@ export function Cards({ items, listing = false }) {
                   className="absolute inset-0 opacity-0 transition-opacity duration-300 md:group-hover:opacity-100"
                 />
               )}
-              {(!p.inStock || (p.discountPercent > 0 && p.priceMin === p.priceMax)) && (
-                <span
-                  className={
-                    'absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-semibold ' +
-                    (p.inStock ? 'bg-honey text-propolis' : 'bg-propolis text-ivory')
-                  }
-                >
-                  {p.inStock ? '−' + p.discountPercent + '%' : 'Sold out'}
+              {!p.inStock && (
+                <span className="absolute top-3 left-3 rounded-full px-3 py-1 text-[10px] md:text-xs font-semibold uppercase tracking-wider bg-propolis text-ivory">
+                  Sold out
                 </span>
               )}
             </div>
@@ -98,9 +93,7 @@ export function Cards({ items, listing = false }) {
               {money(p.priceMin)}
               {p.discountPercent > 0 && (
                 <>
-                  <s className="hidden md:inline text-sm font-normal text-muted">
-                    {money(p.mrpAtMin)}
-                  </s>
+                  <s className="text-xs md:text-sm font-normal text-muted">{money(p.mrpAtMin)}</s>
                   <span className="text-xs md:text-sm text-amber">−{p.discountPercent}%</span>
                 </>
               )}
@@ -146,9 +139,9 @@ export function Address({ a }) {
     </div>
   );
 }
-export function Totals({ pricing: p, code }) {
+export function Totals({ pricing: p, code, compact = false }) {
   return (
-    <div className="stack gap-3 text-[15px]">
+    <div className={compact ? 'stack gap-1 text-sm' : 'stack gap-3 text-[15px]'}>
       <div className="between">
         Subtotal <span>{money(p.subtotal)}</span>
       </div>
@@ -164,7 +157,7 @@ export function Totals({ pricing: p, code }) {
       <div className="between border-t border-line pt-4 text-xl font-semibold">
         Total <span>{money(p.total)}</span>
       </div>
-      <span className="text-sm text-muted">Prices include all taxes</span>
+      {!compact && <span className="text-sm text-muted">Prices include all taxes</span>}
     </div>
   );
 }

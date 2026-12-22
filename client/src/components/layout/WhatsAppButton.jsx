@@ -13,7 +13,7 @@ export function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"
-      className="fixed right-4 bottom-4 z-20 flex size-[52px] items-center justify-center rounded-full bg-whatsapp text-white shadow-float hover:text-white md:right-6 md:bottom-6 md:size-14"
+      className="store-chat fixed right-4 bottom-4 z-20 flex size-[52px] items-center justify-center rounded-full bg-whatsapp text-white shadow-float hover:text-white md:right-6 md:bottom-6 md:size-14"
     >
       <WhatsAppIcon size={26} strokeWidth={1.7} />
     </a>

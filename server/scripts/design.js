@@ -188,11 +188,11 @@ try {
     const top = {
       Shop:
         {
-          category: '/shop/pillar-candles',
+          category: '/shop/pillar-candles?color=Natural&inStock=1',
           search: '/search?q=pillar',
           'no-match': '/shop?minPrice=20000',
           'no-results': '/search?q=lavender',
-        }[p.mode] || '/shop',
+        }[p.mode] || '/shop?color=Natural&minPrice=500&maxPrice=1000&inStock=1',
       Product: product,
       MiniCart: product,
       OrderSuccess: '/order/abc0/success',
@@ -278,6 +278,45 @@ try {
       const error = (code, message = 'Please try again.') =>
         json({ error: { code, message } }, 400);
       const read = async () => (await r.fetch()).json();
+      // The handoff shows example cards even when their prices or stock fall
+      // outside the selected filters. Model that particular UI state here only.
+      // browser.js checks the live local catalog filters and stock.
+      if (
+        id === 'Shop' &&
+        path === '/products' &&
+        (!p.mode || ['category', 'filters open'].includes(p.mode))
+      ) {
+        const catalog = await (await r.fetch({ url: url + '/api/products' })).json();
+        const [pillar, jar, tapers, gift, tealights] = catalog.items;
+        if (p.mode === 'category') {
+          const items = ['natural-lit', 'ivory-lit', 'natural-unlit', 'ivory-unlit']
+            .slice(0, width === 390 ? 4 : 3)
+            .map((art, i) => ({
+              ...pillar,
+              id: pillar.id + i,
+              image: { ...pillar.image, url: '/images/candles/candle-pillar-' + art + '.svg' },
+            }));
+          return json({ ...catalog, items, total: 6, totalPages: 2 });
+        }
+        return json({
+          ...catalog,
+          items: [
+            pillar,
+            tealights,
+            tapers,
+            jar,
+            gift,
+            {
+              ...jar,
+              id: jar.id + '2',
+              inStock: false,
+              image: { ...jar.image, url: '/images/candles/candle-jar-ivory-lit.svg' },
+            },
+          ],
+          total: 57,
+          totalPages: 3,
+        });
+      }
       if (path === '/settings/public') {
         const s = await read();
         return json({
@@ -392,6 +431,15 @@ try {
       await page.goto(url + route);
       await page.locator('h1,main [role=alert],main h2').first().waitFor({ state: 'attached' });
       await page.waitForLoadState('networkidle');
+      if (id === 'Addresses' && !action) {
+        const form = page.locator('main form').last();
+        await form.locator('[name=fullName]').fill(name);
+        await form.locator('[name=phone]').fill('98765 4321');
+        await form.locator('[name=city]').fill('Mumbai');
+        await form.locator('[name=pincode]').fill('400050');
+        await form.locator('[name=state]').selectOption('Maharashtra');
+        await page.getByText('Enter a valid 10-digit mobile number').waitFor();
+      }
       if (p.mode === 'filters open') {
         await click(/^Filters/);
         await page
@@ -428,8 +476,14 @@ try {
               ? 'Cancel & refund'
               : 'Refund',
         );
+        if (p.dialog === 'mark as shipped') {
+          await page.getByLabel('Tracking number *').fill('DL1234567890');
+        } else {
+          await page
+            .locator('dialog[open] textarea')
+            .fill('Customer asked to cancel before dispatch.');
+        }
         if (p.dialog === 'refund error') {
-          await page.locator('dialog[open] textarea').fill('Returned by customer');
           await page.locator('dialog[open] form').evaluate((el) => el.requestSubmit());
         }
       }
@@ -440,6 +494,12 @@ try {
         await page.getByLabel('Name *', { exact: true }).fill(products[0].name + ' ');
 
       await page.waitForTimeout(220);
+      if (p.dialog && width > 1000) {
+        await page.setViewportSize({
+          width,
+          height: await page.evaluate(() => globalThis.document.documentElement.scrollHeight),
+        });
+      }
       await page.evaluate(async () => {
         globalThis.scrollTo(0, 0);
         for (const i of globalThis.document.images) i.loading = 'eager';

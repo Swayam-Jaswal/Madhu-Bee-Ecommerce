@@ -228,7 +228,7 @@ function Confirm({ o, action, close }) {
       title={
         save.error && ['refund', 'cancel'].includes(action) ? 'Refund failed' : actionNames[action]
       }
-      className="w-[min(480px,calc(100vw-32px))]"
+      className="w-[min(480px,calc(100vw-32px))] md:mt-[min(120px,10vh)]"
     >
       <form
         className="stack px-7 pt-2 pb-7"
@@ -266,7 +266,7 @@ function Confirm({ o, action, close }) {
         ) : ['cancel', 'refund'].includes(action) ? (
           <>
             {field('reason', 'Reason *', { type: 'textarea', maxLength: 200 })}
-            <p>
+            <p className="rounded-input bg-[#f6e6c2] p-4">
               Refund {money(o.payment.amountPaid)} to the customer’s original payment method
               {action === 'cancel' ? ' and cancel this order' : ''}?{' '}
               {action === 'cancel' && o.stockDeducted && 'The items go back into stock.'} This can’t
@@ -299,7 +299,10 @@ function Confirm({ o, action, close }) {
             className={'pill ' + (['refund', 'cancel'].includes(action) ? 'danger' : '')}
             disabled={save.isPending}
           >
-            {save.isPending ? 'Saving…' : actionNames[action]}
+            {save.isPending
+              ? 'Saving…'
+              : actionNames[action] +
+                (['cancel', 'refund'].includes(action) ? ' ' + money(o.payment.amountPaid) : '')}
           </button>
         </div>
       </form>
@@ -326,13 +329,15 @@ export function Order({ print = false }) {
   return (
     <AdminPage
       title={o.orderNumber}
+      back={
+        <Link className="self-start text-sm text-muted hover:underline -mb-3" to="/admin/orders">
+          ← Orders
+        </Link>
+      }
+      badge={<Badge status={o.status} admin />}
       subtitle={'Placed ' + formatDateTime(o.createdAt)}
       actions={
         <>
-          <Badge status={o.status} admin />
-          <Link className="pill outline-btn" to="packing-slip">
-            Print packing slip
-          </Link>
           {actions.map((k) => (
             <button
               key={k}
@@ -342,6 +347,9 @@ export function Order({ print = false }) {
               {actionNames[k]}
             </button>
           ))}
+          <Link className="pill outline-btn" to="packing-slip">
+            Print packing slip
+          </Link>
         </>
       }
     >
@@ -392,7 +400,7 @@ export function Order({ print = false }) {
             <div className="flex justify-between gap-5 flex-wrap text-xs">
               <p>{o.coupon && o.coupon.code + ' · ' + (o.coupon.description || '')}</p>
               <div className="w-72 max-w-full [&_.between]:text-sm">
-                <Totals pricing={o.pricing} code={o.coupon?.code} />
+                <Totals pricing={o.pricing} code={o.coupon?.code} compact />
               </div>
             </div>
           </div>

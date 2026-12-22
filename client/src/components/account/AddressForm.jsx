@@ -61,6 +61,7 @@ export function AddressForm({
 }) {
   const { register, handleSubmit, setError, formState } = useForm({
     resolver: zodResolver(addressSchema),
+    mode: 'onTouched',
     defaultValues: initial
       ? { ...EMPTY, ...initial, phone: formatPhone(initial.phone) }
       : { ...EMPTY, fullName: defaultName },
