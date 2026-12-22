@@ -115,6 +115,8 @@ export async function transition(id, action, body, by) {
       : { status: trusted({ $in: transitions[action] }) }),
   };
   if (action === 'ship') where.needsAttention = null;
+  if (refunding || action === 'deliver')
+    where.needsAttention = trusted({ $ne: 'refund_unconfirmed' });
   let refund;
   if (refunding) {
     // Lock before external I/O. Never replay a refund inside a retried database transaction.
@@ -142,7 +144,26 @@ export async function transition(id, action, body, by) {
         processedAt: result.status === 'processed' ? new Date() : null,
       };
     } catch (e) {
-      await Order.updateOne(where, { $unset: { refundLock: 1 } });
+      const uncertain = e.code === 'REFUND_UNCONFIRMED';
+      const updated = await Order.findOneAndUpdate(
+        where,
+        {
+          $unset: { refundLock: 1 },
+          ...(uncertain && {
+            $set: { needsAttention: 'refund_unconfirmed' },
+            $push: {
+              statusHistory: {
+                status: o.status,
+                at: new Date(),
+                by,
+                note: 'Refund unconfirmed. Check Razorpay before retrying.',
+              },
+            },
+          }),
+        },
+        { returnDocument: 'after' },
+      ).lean();
+      if (uncertain && updated) void notifyOrder(updated, 'attention');
       throw e;
     }
   }

@@ -1,4 +1,5 @@
 import { Logo } from '@/components/brand/Logo';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { toast } from 'sonner';
@@ -23,6 +24,9 @@ const tabs = {
   all: 'All',
 };
 const issues = {
+  refund_failed: 'The refund failed. Check the refund in Razorpay and contact the customer.',
+  refund_unconfirmed:
+    'Check Razorpay for this payment before retrying. If a refund exists, reconcile it manually. Only retry if you have verified no refund was created.',
   amount_mismatch:
     'The amount received doesn’t match the order total. Check this payment in Razorpay.',
   duplicate_payment:
@@ -204,6 +208,7 @@ function AccessDialog({ title, text, action, close, save, submit }) {
   );
 }
 function Confirm({ o, action, close }) {
+  const qc = useQueryClient();
   const [data, set] = useState({ courier: 'Delhivery' }),
     save = useSave();
   const field = (k, label, props = {}) => (
@@ -231,6 +236,12 @@ function Confirm({ o, action, close }) {
           e.preventDefault();
           save.mutate(() => api.post('/admin/orders/' + o.id + '/' + action, data), {
             onSuccess: close,
+            onError: (err) => {
+              if (err.code === 'REFUND_UNCONFIRMED') {
+                qc.invalidateQueries();
+                close();
+              }
+            },
           });
         }}
       >
@@ -264,7 +275,10 @@ function Confirm({ o, action, close }) {
           </>
         ) : (
           <p>
-            {actionNames[action]} for {o.orderNumber}?
+            {actionNames[action]} for {o.orderNumber}?{' '}
+            {action === 'resolve' &&
+              o.needsAttention === 'refund_unconfirmed' &&
+              'Confirm you checked Razorpay. Clearing this flag enables refund requests again.'}
           </p>
         )}
         {save.error && (
@@ -302,11 +316,13 @@ export function Order({ print = false }) {
     p = o.payment;
   if (print) return <Packing o={o} />;
   const actions =
-    {
-      paid: o.needsAttention ? ['cancel'] : ['ship', 'cancel'],
-      shipped: ['deliver', 'refund'],
-      delivered: ['refund'],
-    }[o.status] || [];
+    o.needsAttention === 'refund_unconfirmed'
+      ? []
+      : {
+          paid: o.needsAttention ? ['cancel'] : ['ship', 'cancel'],
+          shipped: ['deliver', 'refund'],
+          delivered: ['refund'],
+        }[o.status] || [];
   return (
     <AdminPage
       title={o.orderNumber}

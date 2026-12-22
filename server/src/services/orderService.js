@@ -60,11 +60,11 @@ function payload(o) {
 }
 export async function checkout(user, data) {
   const key = { user: user._id, checkoutKey: data.checkoutKey };
-  const existing = await Order.findOne(key).lean();
-  if (existing) return payload(existing);
   const settings = await getSettings();
   if (!settings.storefront.storeOpen)
     throw new AppError(409, 'STORE_CLOSED', settings.storefront.closedMessage);
+  const existing = await Order.findOne(key).lean();
+  if (existing) return payload(existing);
   const address = toAddressDto(
     found(
       (await mongoose.model('User').findById(user._id, 'addresses')).addresses.id(data.addressId),

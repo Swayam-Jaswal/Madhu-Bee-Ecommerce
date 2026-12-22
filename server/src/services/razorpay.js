@@ -2,7 +2,7 @@ import Razorpay from 'razorpay';
 import { env } from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
 let sdk;
-async function call(run) {
+async function call(run, refund = false) {
   if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET)
     throw new AppError(
       503,
@@ -18,7 +18,13 @@ async function call(run) {
         timer = setTimeout(() => reject(Error('timeout')), 15000);
       }),
     ]);
-  } catch {
+  } catch (error) {
+    if (refund && !(error?.statusCode >= 400 && error.statusCode < 500))
+      throw new AppError(
+        502,
+        'REFUND_UNCONFIRMED',
+        'Razorpay did not confirm this refund. Check the payment in Razorpay before trying again.',
+      );
     throw new AppError(
       502,
       'PAYMENT_PROVIDER_ERROR',
@@ -29,4 +35,4 @@ async function call(run) {
   }
 }
 export const createPayment = (data) => call((r) => r.orders.create(data));
-export const refundPayment = (id, data) => call((r) => r.payments.refund(id, data));
+export const refundPayment = (id, data) => call((r) => r.payments.refund(id, data), true);

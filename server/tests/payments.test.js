@@ -166,3 +166,77 @@ it('ships, downloads a private invoice and issues a credit note', async () => {
   await c.get(file + '/credit-note.pdf').expect(200);
   await admin.get(url).expect(200);
 });
+
+it('surfaces failed refunds and ignores duplicates and delayed failures after processing', async () => {
+  const o = await Order.findOne({ status: 'refunded' });
+  const send = (event) => {
+    const raw = JSON.stringify({
+      event,
+      payload: { refund: { entity: { id: o.refund.razorpayRefundId } } },
+    });
+    return client()
+      .post('/api/webhooks/razorpay')
+      .set('Content-Type', 'application/json')
+      .set('x-razorpay-signature', sign(raw, env.RAZORPAY_WEBHOOK_SECRET))
+      .send(raw)
+      .expect(200);
+  };
+  await send('refund.failed');
+  await send('refund.failed');
+  expect(await Order.findById(o.id).lean()).toMatchObject({
+    needsAttention: 'refund_failed',
+    refund: { status: 'failed' },
+  });
+  await send('refund.processed');
+  await send('refund.failed');
+  expect(await Order.findById(o.id).lean()).toMatchObject({
+    needsAttention: null,
+    refund: { status: 'processed' },
+  });
+});
+it('holds an uncertain refund for review without sending another request or restocking', async () => {
+  await Product.updateOne({ _id: p.id }, { 'variants.0.stock': 6 });
+  const o = await start();
+  await capture(o).expect(200);
+  const cancel = () =>
+    admin.post('/api/admin/orders/' + o.orderId + '/cancel').send({ reason: 'Changed mind' });
+  const { AppError } = await import('../src/utils/AppError.js');
+  refundPayment
+    .mockClear()
+    .mockRejectedValueOnce(new AppError(502, 'REFUND_UNCONFIRMED', 'Check the dashboard'));
+  await cancel().expect(502);
+  await cancel().expect(409);
+  expect(refundPayment).toHaveBeenCalledTimes(1);
+  expect(await Order.findById(o.orderId).lean()).toMatchObject({
+    status: 'paid',
+    needsAttention: 'refund_unconfirmed',
+  });
+  expect((await Product.findById(p.id)).variants[0].stock).toBe(4);
+  await admin
+    .post('/api/admin/orders/' + o.orderId + '/resolve')
+    .send({})
+    .expect(200);
+  await cancel().expect(200);
+  expect((await Product.findById(p.id)).variants[0].stock).toBe(6);
+});
+it('refuses stale checkout totals and blocks a pending payment retry when the store closes', async () => {
+  const data = { ...body, checkoutKey: randomUUID() };
+  const r = await c
+    .post('/api/orders')
+    .send({ ...data, expectedTotal: 1 })
+    .expect(409);
+  expect(r.body.error.code).toBe('CART_CHANGED');
+  await c.post('/api/orders').send(data).expect(200);
+  const { storefront } = (await admin.get('/api/admin/settings')).body;
+  try {
+    await admin
+      .put('/api/admin/settings')
+      .send({ storefront: { ...storefront, storeOpen: false } })
+      .expect(200);
+    expect((await c.post('/api/orders').send(data).expect(409)).body.error.code).toBe(
+      'STORE_CLOSED',
+    );
+  } finally {
+    await admin.put('/api/admin/settings').send({ storefront }).expect(200);
+  }
+});

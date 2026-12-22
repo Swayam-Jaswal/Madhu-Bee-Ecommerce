@@ -1,3 +1,4 @@
+import { notifyOrder } from '../../services/email/commerce.js';
 import { pdf } from '../../services/invoice.js';
 import { Router } from 'express';
 import { createHmac, timingSafeEqual } from 'node:crypto';
@@ -46,17 +47,37 @@ export async function webhook(req, res) {
   } else if (event === 'refund.processed' || event === 'refund.failed') {
     const rid = text(100, 1).parse(payload.refund?.entity?.id);
     const processed = event === 'refund.processed';
-    const r = await Order.updateOne(
-      { 'refund.razorpayRefundId': rid, 'refund.status': mongoose.trusted({ $ne: 'processed' }) },
+    const lookup = { 'refund.razorpayRefundId': rid };
+    // Only the first transition to failed alerts staff. An out-of-order failure
+    // must never undo an already processed refund.
+    const changed = await Order.findOneAndUpdate(
+      {
+        ...lookup,
+        'refund.status': mongoose.trusted({
+          $nin: processed ? ['processed'] : ['failed', 'processed'],
+        }),
+      },
       {
         $set: {
           'refund.status': processed ? 'processed' : 'failed',
           ...(processed && { 'refund.processedAt': new Date() }),
         },
       },
-    );
-    if (!r.matchedCount && !(await Order.exists({ 'refund.razorpayRefundId': rid })))
-      return res.sendStatus(503);
+      { returnDocument: 'after' },
+    ).lean();
+    if (!changed && !(await Order.exists(lookup))) return res.sendStatus(503);
+    if (processed) {
+      await Order.updateOne(
+        { ...lookup, needsAttention: 'refund_failed' },
+        { needsAttention: null },
+      );
+    } else if (changed) {
+      await Order.updateOne(
+        { ...lookup, 'refund.status': 'failed', needsAttention: null },
+        { needsAttention: 'refund_failed' },
+      );
+      void notifyOrder({ ...changed, needsAttention: 'refund_failed' }, 'attention');
+    }
   } else if (event === 'payment.failed') req.log.info('Payment failed');
   res.sendStatus(200);
 }
