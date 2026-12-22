@@ -8,3 +8,6 @@
 *.ttf binary
 *.woff2 binary
 *.ico binary
+
+# Design handoff and reference exports are documentation for the app.
+design/** linguist-documentation
