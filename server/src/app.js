@@ -141,7 +141,8 @@ export function createApp(options = {}) {
 
   if (serveClient) {
     app.use(compression());
-    const indexHtml = fs.readFileSync(indexPath, 'utf8'); // read once at startup (spec §16)
+    // Development previews can be rebuilt while running. Cache deployed HTML once.
+    const indexHtml = env.NODE_ENV === 'development' ? null : fs.readFileSync(indexPath, 'utf8');
     app.use(
       express.static(distDir, {
         index: false,
@@ -160,7 +161,12 @@ export function createApp(options = {}) {
         .status(status)
         .set('Cache-Control', 'no-cache')
         .type('html')
-        .send(indexHtml.replace('<!--app-head-->', () => head));
+        .send(
+          (indexHtml ?? (await fs.promises.readFile(indexPath, 'utf8'))).replace(
+            '<!--app-head-->',
+            () => head,
+          ),
+        );
     });
   }
 

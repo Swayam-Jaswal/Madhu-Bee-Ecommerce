@@ -14,12 +14,15 @@
     "build": "npm run build -w client",
     "start": "npm run start -w server",
     "test": "npm run test -w server",
+    "check:launch": "node --env-file-if-exists=server/.env --env-file-if-exists=.env server/scripts/launch.js",
+    "test:design": "npm run build && node server/scripts/design.js",
     "test:load": "node loadtest/local.js",
     "test:browser": "npm run build && node server/scripts/browser.js",
     "lint": "eslint .",
     "format": "prettier --write .",
     "seed": "npm run seed -w server",
-    "make-admin": "npm run make-admin -w server --"
+    "make-admin": "npm run make-admin -w server --",
+    "preview:local": "npm run build && node server/scripts/preview.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
