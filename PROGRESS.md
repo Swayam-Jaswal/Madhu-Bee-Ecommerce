@@ -17,6 +17,13 @@ _Last updated: 22 Dec 2026_
 | M8 | Content & SEO | Implemented. Owner copy and external preview review pending. |
 | M9 | Hardening & launch | Local checks passed. Production setup and live verification pending. |
 
+## Repository, search and security review, 22 Dec 2026
+
+- Classified the 250 HTML design exports as documentation for GitHub Linguist. The deployed storefront and admin remain React applications backed by Express, Node.js and MongoDB.
+- Express and React share titles, descriptions, canonical links and structured data. Multiple variants use Google's ProductGroup format with individual offers in place of the aggregate offer in §16. Public product images are crawlable and listed in the sitemap. Private pages are excluded from indexing.
+- Added checks for canonical redirects, metadata after React starts, staff session changes, Google identity linking, recovery responses and access log redaction. Request logs exclude query strings. Staff must sign in again after a role change.
+- Local build, lint, Chromium checks and 70 server tests passed. Both npm audits reported zero known vulnerabilities. The read-only launch check reached Atlas and flagged 24 items in the development configuration. Production integrations, real inventory and launch checks remain open.
+
 ## Visual and launch review, 22 Dec 2026
 
 **Keep real checkout closed.** The read-only Atlas check succeeded after the owner changed network access. It found sample products in stock, no verified active admin, and incomplete store, shipping and grievance details. Restrict the broad access list to the expected development and deployment IPs before launch. No accounts or permissions were changed on Atlas.
@@ -77,7 +84,7 @@ The owner requested continuous work across milestones, independent decisions, fr
 **M2 build choices**
 - **Rate limits are per route.** Each route gets its own counter (10 logins per 15 min, 10 sign-ups per 15 min, …), not one shared counter across all the auth routes, so a customer who signs up, confirms and logs in isn't locked out. The email-link routes (resend-verification, forgot-password) have 5/hour per IP **and** 3/hour per email each. `/api/health` sits before the session middleware and the rate limit (Render polls it).
 - **New endpoint `POST /api/auth/token-info { token, purpose: 'signup' | 'reset' }` → `{ email }`** (400 `TOKEN_INVALID` when expired or used). Not in the spec: the designs show "For ananya@example.com" on the Choose-a-password and Reset pages and the "link expired" state on load. Only the holder of the link learns the email. Limited to 30 per 15 min per IP.
-- **Email send failures**: sign-up, resend-verification and forgot-password all return 502 `EMAIL_SEND_FAILED` when the email can't be sent (spec §14's exception for sign-up and reset emails). For resend/forgot this means a send failure reveals that the account exists; the alternative (always 200) would leave the customer waiting for an email that never comes.
+- **Email send failures** — Sign-up reports a delivery failure. Resend and forgot-password return a generic response to avoid revealing account existence during a provider outage. Background delivery failures require monitoring.
 - **Google sign-in errors**: an invalid or unverified Google token → 400 `TOKEN_INVALID` ("Google sign-in failed. Please try again."); `GOOGLE_CLIENT_ID` not set → 503 `GOOGLE_NOT_CONFIGURED` (new code). When `VITE_GOOGLE_CLIENT_ID` is empty the button and the "or" divider are hidden, so email sign-in works without Google.
 - **Google button**: Google renders its own button (outline, pill, "Continue with Google", up to 400 px wide). The pages doc says it is provided by Google and not designed, so it can't be restyled to the mock-up's 52 px white pill.
 - **Google name**: a new Google account takes the Google profile name; when an email account already exists its name is kept and only `googleId`, `emailVerified` and an empty `avatarUrl` are filled.
@@ -135,7 +142,7 @@ Provider credentials and a deployed environment are still needed for Google, Clo
 
 ## Verification and launch
 
-- Node 26, lint, production build and 62 passing server tests. Chromium checked the built site at 360, 390, 768, 1024, 1280 and 1440 pixels. See the visual and launch review above.
+- Node 26, lint, production build and 70 passing server tests. Chromium checked the built site at 360, 390, 768, 1024, 1280 and 1440 pixels. See the visual and launch review above.
 - The repeat two-minute local load check with 50 simulated shoppers recorded 2,944 requests, zero errors and a 68 ms 95th percentile.
 - Local mobile Lighthouse performance scores were 81 for home and 83 for product, with accessibility and SEO at 100 for both. Local results depend on the machine and network.
 - The owner supplied one Atlas URI. The server accepts server/.env or the root .env. The development database was seeded with five categories, six products and three coupons. Tests use their own loopback databases regardless of developer settings.

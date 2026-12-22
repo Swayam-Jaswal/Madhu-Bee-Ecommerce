@@ -111,6 +111,15 @@ try {
     console.log(width, path, await page.title(), overflow);
   }
   const product = '/products/classic-honeycomb-pillar';
+  for (const [path, target] of [
+    ['/index.html', '/'],
+    ['/shop/', '/shop'],
+    [product + '/?variant=test', product + '?variant=test'],
+  ]) {
+    const redirect = await ctx.request.get(url + path, { maxRedirects: 0 });
+    assert.equal(redirect.status(), 301);
+    assert.equal(redirect.headers().location, target);
+  }
   const preview = await ctx.request.get(url + product);
   assert.match(preview.headers()['content-security-policy'], /frame-ancestors 'none'/);
   const html = await preview.text();

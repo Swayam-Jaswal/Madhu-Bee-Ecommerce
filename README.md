@@ -8,6 +8,12 @@ One repo, one deploy: Express 5 serves the JSON API under `/api` and the built R
 - Designs: [`design/`](design/README.md) (look, layout and copy)
 - Status and decisions: [`PROGRESS.md`](PROGRESS.md)
 
+## How the app works
+
+Madhu-Bee uses the MERN stack. The React storefront and admin dashboard live in `client/`. Node.js runs the Express API in `server/`, with Mongoose connecting to MongoDB. The HTML exports under `design/` are reference material and are marked as documentation for GitHub Linguist.
+
+Express includes page metadata in the initial HTML. React renders the page body and uses the same rules in `shared/seo.js` when shoppers navigate. Public products include prices and availability for each variant.
+
 ## Requirements
 
 - **Node.js 26** (`node --version` → v26.x). Windows: `winget install OpenJS.NodeJS.LTS`.
@@ -77,6 +83,11 @@ Run `npm test` for the API suite. The first run downloads MongoDB 8.2.6 to the u
 - The separate `npm run test:browser` suite submits real requests to the local Express app, verifies signed checkout responses with a simulated external gateway and exercises the shipping, print, delivery and refund screens.
 
 ### Before opening the shop
+
+- Set `APP_URL` to the public HTTPS origin without a path. Check a published product with [Google's Rich Results Test](https://search.google.com/test/rich-results) and submit `/sitemap.xml` in Search Console. Verify Google can fetch the page and its images on the live domain.
+- Restrict the [Atlas network access list](https://www.mongodb.com/docs/atlas/security/ip-access-list/) to trusted development and hosting addresses. Test a backup restore in an isolated database and set up alerts for API failures, failed emails and outstanding refunds.
+- Sign in again after a staff role change. Give listing staff the catalog editor role. For first-time Google account linking, use a verified Gmail or managed Workspace address. Other addresses can use email sign-up and login. Existing Google links still work by Google ID.
+- Password reset and verification resend requests give a generic response even if delivery fails. Monitor provider failures and retry affected requests. These sends run in the background without a durable queue. Treat local email console output as private because it includes sign-in links.
 
 Run `npm run check:launch` against the intended environment. This read-only command checks configuration, store details, active inventory, administrator access and remaining policy placeholders. It exits with a nonzero status if items need attention. A successful R2 bucket check does not verify write permissions. It cannot confirm the contents of a policy, mail delivery, payment settlement or production capacity. With a failed Atlas connection it skips database-dependent checks.
 

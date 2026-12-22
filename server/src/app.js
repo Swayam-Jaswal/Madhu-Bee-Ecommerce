@@ -132,6 +132,12 @@ export function createApp(options = {}) {
 
   if (serveClient) {
     app.use(compression());
+    // Only redirect known storefront URLs. Keep campaign and variant query strings.
+    app.get('/index.html', (req, res) => res.redirect(301, '/' + req.url.slice(req.path.length)));
+    app.get(
+      /^\/(?:shop|about|candle-care|contact|faq|shipping-policy|refund-policy|privacy-policy|terms|(?:shop|products)\/[a-z0-9-]+)\/$/,
+      (req, res) => res.redirect(301, req.path.slice(0, -1) + req.url.slice(req.path.length)),
+    );
     // Development previews can be rebuilt while running. Cache deployed HTML once.
     const indexHtml = env.NODE_ENV === 'development' ? null : fs.readFileSync(indexPath, 'utf8');
     app.use(

@@ -85,6 +85,18 @@ export function parseEnv(source = process.env) {
   }
   const env = result.data;
 
+  const origin = new URL(env.APP_URL);
+  if (
+    !['http:', 'https:'].includes(origin.protocol) ||
+    origin.username ||
+    origin.password ||
+    origin.pathname !== '/' ||
+    origin.search ||
+    origin.hash
+  ) {
+    problems.push('APP_URL: use a site origin without credentials, path, query or fragment');
+  }
+  env.APP_URL = origin.origin;
   const storageKeys = PROD_REQUIRED.filter((key) => key.startsWith('R2_'));
   if (
     env.NODE_ENV === 'development' &&

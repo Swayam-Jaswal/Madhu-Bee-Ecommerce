@@ -2,11 +2,17 @@ import { useLayoutEffect } from 'react';
 import { useLocation } from 'react-router';
 import { pageMetadata } from '../../../../shared/seo.js';
 
+// Keep the configured storefront domain even when the host has more than one URL.
+const initialCanonical = document.querySelector('link[rel="canonical"][data-server-head]');
+const canonicalOrigin = initialCanonical
+  ? new URL(initialCanonical.href).origin
+  : window.location.origin;
+
 // Replace the server head only once this route's metadata is ready.
 export function PageMeta(props) {
   const { pathname, search } = useLocation();
   const { title, description, noindex, url, type, image, json } = pageMetadata(
-    window.location.origin,
+    canonicalOrigin,
     pathname,
     {
       ...props,

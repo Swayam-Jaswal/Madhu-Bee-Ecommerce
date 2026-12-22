@@ -1,3 +1,4 @@
+import { parseEnv } from '../src/config/env.js';
 import { it, expect } from 'vitest';
 import { pages, pageMetadata } from '../../shared/seo.js';
 import { headForPath } from '../src/services/seo.js';
@@ -64,4 +65,18 @@ it('describes a single SKU, omits disabled variants and safely serializes produc
   expect(
     pageMetadata('https://shop.example', '/products/tea-light', { product, noindex: true }).json,
   ).toBeUndefined();
+});
+
+it('uses a single site origin for canonical URLs and account links', () => {
+  const parse = (APP_URL) =>
+    parseEnv({ APP_URL, MONGODB_URI: 'mongodb://localhost/mb_test', NODE_ENV: 'test' });
+  expect(parse('https://shop.example/').env.APP_URL).toBe('https://shop.example');
+  for (const value of [
+    'https://shop.example/shop',
+    'https://shop.example/?query=1',
+    'https://shop.example/#test',
+    'https://user@shop.example/',
+  ]) {
+    expect(parse(value).problems).toBeTruthy();
+  }
 });
