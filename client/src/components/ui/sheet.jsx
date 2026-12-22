@@ -5,6 +5,8 @@ import { CloseIcon } from '@/components/brand/icons';
 // Drawer built on the native <dialog>: showModal() traps focus, makes the page inert and closes
 // on Escape. Clicking the dimmed backdrop also closes it.
 const sides = {
+  center:
+    'm-auto w-[min(440px,calc(100vw-32px))] max-w-none max-h-[90dvh] rounded-card animate-in fade-in',
   left: 'mr-auto ml-0 h-dvh max-h-dvh w-[min(360px,88vw)] animate-in slide-in-from-left',
   right: 'ml-auto mr-0 h-dvh max-h-dvh w-[min(440px,100vw)] animate-in slide-in-from-right',
   bottom:
@@ -59,9 +61,19 @@ export function Sheet({
             className={cn(
               'flex items-center justify-between gap-4 px-5 pt-4 pb-2',
               hideTitle && 'justify-end',
+              side === 'center' && 'px-7 pt-6 pb-1',
             )}
           >
-            {!hideTitle && <h2 className="font-display m-0 text-[22px] font-normal">{title}</h2>}
+            {!hideTitle && (
+              <h2
+                className={cn(
+                  'font-display m-0 text-[22px] font-normal',
+                  side === 'center' && 'text-[26px] leading-tight',
+                )}
+              >
+                {title}
+              </h2>
+            )}
             <button
               type="button"
               onClick={() => onOpenChange(false)}

@@ -1,3 +1,4 @@
+import { Logo } from '@/components/brand/Logo';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { toast } from 'sonner';
@@ -116,38 +117,90 @@ export function Orders() {
 }
 function Packing({ o }) {
   const { data: s } = useSettings();
+  const a = s?.store?.address;
   return (
-    <div className="stack mx-auto max-w-[790px] bg-white p-8 text-black print:p-0">
+    <article className="packing stack mx-auto max-w-[794px] bg-white p-6 md:p-[72px] md:min-h-[1123px] text-black print:min-h-0 print:p-0">
       <div className="between">
-        <h1 className="heading">{s?.store.name || 'Madhu-Bee'}</h1>
+        <Logo size={25} />
         <button className="pill" onClick={() => window.print()}>
           Print
         </button>
       </div>
-      <p>
-        Packing slip · {o.orderNumber} · {formatDate(o.createdAt)}
+      <p className="text-xs">
+        {[a?.line1, a?.line2, a?.city, a?.state, a?.pincode, s?.store?.phone]
+          .filter(Boolean)
+          .join(', ')}
       </p>
-      <hr />
-      <h2 className="small-title">Ship to</h2>
-      <Address a={o.shippingAddress} />
-      <Table headers={['Item', 'Variant', 'SKU', 'Qty']}>
+      <h1 className="font-display text-[36px] border-b-2 border-black pb-3">Packing slip</h1>
+      <div className="grid gap-5 sm:grid-cols-2 pb-4">
+        <div>
+          <h2 className="eyebrow text-black mb-2">Order</h2>
+          <strong>{o.orderNumber}</strong>
+          <p>Placed {formatDate(o.createdAt)}</p>
+        </div>
+        <div>
+          <h2 className="eyebrow text-black mb-2">Ship to</h2>
+          <Address a={o.shippingAddress} />
+        </div>
+      </div>
+      <Table headers={['Item', 'SKU', 'Qty']}>
         {o.items.map((l) => (
-          <tr key={l.sku}>
-            <td>{l.name}</td>
-            <td>{l.variantLabel}</td>
+          <tr key={l.variantId}>
+            <td>
+              <b>{l.name}</b>
+              <p>{l.variantLabel}</p>
+            </td>
             <td>{l.sku}</td>
             <td>{l.qty}</td>
           </tr>
         ))}
       </Table>
-      <b>Total items · {count(o)}</b>
+      <div className="between">
+        <b>Total items</b>
+        <strong>{count(o)}</strong>
+      </div>
       {o.giftNote && (
-        <div className="border p-5">
-          <b>Gift note</b>
-          <p>{o.giftNote}</p>
+        <div className="rounded-input border p-5 my-4">
+          <h2 className="eyebrow text-black mb-2">Gift note</h2>
+          <p className="font-display text-xl italic break-words">“{o.giftNote}”</p>
         </div>
       )}
-    </div>
+      <p>
+        Thank you for choosing Madhu-Bee. Trim the wick to 5 mm before each burn and never leave a
+        candle unattended.
+      </p>
+    </article>
+  );
+}
+function AccessDialog({ title, text, action, close, save, submit }) {
+  return (
+    <Sheet
+      open
+      onOpenChange={(open) => !open && !save.isPending && close()}
+      title={title}
+      side="center"
+    >
+      <div className="stack p-7 pt-2 text-[15px]">
+        <p>{text}</p>
+        {save.error && (
+          <div role="alert" className="text-error">
+            {save.error.message}
+          </div>
+        )}
+        <div className="flex flex-wrap justify-end gap-2">
+          <button className="pill outline-btn" disabled={save.isPending} onClick={close}>
+            Cancel
+          </button>
+          <button
+            className="pill danger"
+            disabled={save.isPending}
+            onClick={() => save.mutate(submit, { onSuccess: close })}
+          >
+            {action}
+          </button>
+        </div>
+      </div>
+    </Sheet>
   );
 }
 function Confirm({ o, action, close }) {
@@ -163,9 +216,17 @@ function Confirm({ o, action, close }) {
     />
   );
   return (
-    <Sheet open onOpenChange={(v) => !v && close()} title={actionNames[action]}>
+    <Sheet
+      open
+      side="center"
+      onOpenChange={(v) => !v && !save.isPending && close()}
+      title={
+        save.error && ['refund', 'cancel'].includes(action) ? 'Refund failed' : actionNames[action]
+      }
+      className="w-[min(480px,calc(100vw-32px))]"
+    >
       <form
-        className="stack p-5"
+        className="stack px-7 pt-2 pb-7"
         onSubmit={(e) => {
           e.preventDefault();
           save.mutate(() => api.post('/admin/orders/' + o.id + '/' + action, data), {
@@ -207,16 +268,26 @@ function Confirm({ o, action, close }) {
           </p>
         )}
         {save.error && (
-          <p role="alert" className="text-error">
+          <p role="alert" className="text-error rounded-input bg-[#f3ddd6] p-4">
             {save.error.message}
           </p>
         )}
-        <button className="pill" disabled={save.isPending}>
-          {actionNames[action]}
-        </button>
-        <button type="button" onClick={close}>
-          Go back
-        </button>
+        <div className="flex gap-2 justify-end flex-wrap">
+          <button
+            type="button"
+            disabled={save.isPending}
+            onClick={close}
+            className="pill outline-btn"
+          >
+            Cancel
+          </button>
+          <button
+            className={'pill ' + (['refund', 'cancel'].includes(action) ? 'danger' : '')}
+            disabled={save.isPending}
+          >
+            {save.isPending ? 'Saving…' : actionNames[action]}
+          </button>
+        </div>
       </form>
     </Sheet>
   );
@@ -393,6 +464,7 @@ export function Customers() {
   );
 }
 export function Customer() {
+  const [confirm, show] = useState(false);
   const { id } = useParams(),
     [, change, url] = useFilters(),
     path = '/admin/customers/' + id,
@@ -408,20 +480,42 @@ export function Customer() {
         <>
           <Badge status={u.isBlocked ? 'Blocked' : 'Active'} />
           <button
-            className="pill outline-btn"
-            onClick={() =>
-              window.confirm(
-                u.isBlocked
-                  ? 'Unblock this customer?'
-                  : 'Block this customer? They’ll be signed out and won’t be able to log in.',
-              ) && save.mutate(() => api.patch(path + '/block', { isBlocked: !u.isBlocked }))
-            }
+            className={u.isBlocked ? 'pill outline-btn' : 'pill danger'}
+            onClick={() => {
+              save.reset();
+              show(true);
+            }}
           >
             {u.isBlocked ? 'Unblock' : 'Block'}
           </button>
         </>
       }
     >
+      {confirm && (
+        <AccessDialog
+          title={(u.isBlocked ? 'Unblock ' : 'Block ') + u.name + '?'}
+          text={
+            u.isBlocked
+              ? 'They’ll be able to log in again.'
+              : 'They’ll be signed out and won’t be able to log in.'
+          }
+          action={u.isBlocked ? 'Unblock customer' : 'Block customer'}
+          close={() => show(false)}
+          save={save}
+          submit={() => api.patch(path + '/block', { isBlocked: !u.isBlocked })}
+        />
+      )}
+      <div className="grid grid-cols-2 gap-5">
+        {[
+          ['Orders', u.orders],
+          ['Spent', money(u.spent)],
+        ].map(([label, value]) => (
+          <div className="panel" key={label}>
+            <p className="eyebrow text-muted">{label}</p>
+            <strong className="font-display text-[30px] font-normal">{value}</strong>
+          </div>
+        ))}
+      </div>
       <div className="columns">
         <div className="stack">
           <Panel title="Orders" action={u.orders + ' orders · ' + money(u.spent) + ' spent'}>
@@ -446,13 +540,17 @@ export function Customer() {
             </Table>
             <Pager data={u.history} change={change} />
           </Panel>
-          <Panel title="Saved addresses">
-            {u.addresses.map((a) => (
-              <Address key={a.id} a={a} />
-            ))}
+          <Panel title={'Saved addresses (' + u.addresses.length + ' of 5)'}>
+            <div className="fields">
+              {u.addresses.map((a) => (
+                <div key={a.id} className="border border-line rounded-input p-4">
+                  <Address a={a} />
+                </div>
+              ))}
+            </div>
           </Panel>
         </div>
-        <Panel title="Account">
+        <Panel title="Profile">
           <p className="break-all">
             {u.email}
             <br />
@@ -468,6 +566,7 @@ export function Customer() {
   );
 }
 export function Admins() {
+  const [removing, remove] = useState(null);
   const { user } = useAuth(),
     path = '/admin/admins',
     q = useGet(path),
@@ -476,12 +575,28 @@ export function Admins() {
   if (!q.data) return <Load query={q} />;
   return (
     <AdminPage title="Admins" subtitle="People who can open this admin area">
+      {removing && (
+        <AccessDialog
+          title="Remove this admin?"
+          text="They’ll keep their customer account but lose access to the admin area."
+          action="Remove admin"
+          close={() => remove(null)}
+          save={save}
+          submit={() => api.delete(path + '/' + removing.id)}
+        />
+      )}
       <div className="columns">
         <Table headers={['Admin', 'Email', 'Last login', '']}>
           {q.data.map((a) => (
             <tr key={a.id}>
               <td>
-                {a.name} {a.id === user.id && '· You'}
+                <span className="inline-grid place-items-center size-8 bg-propolis rounded-full text-wax mr-2">
+                  {a.name?.[0]}
+                </span>
+                {a.name}{' '}
+                {a.id === user.id && (
+                  <span className="rounded-full bg-wax px-2 py-1 text-xs">You</span>
+                )}
               </td>
               <td>{a.email}</td>
               <td>{formatDateTime(a.lastLoginAt)}</td>
@@ -489,10 +604,10 @@ export function Admins() {
                 {a.id !== user.id && q.data.length > 1 && (
                   <button
                     className="text-error"
-                    onClick={() =>
-                      window.confirm('Remove admin access for ' + a.name + '?') &&
-                      save.mutate(() => api.delete(path + '/' + a.id))
-                    }
+                    onClick={() => {
+                      save.reset();
+                      remove(a);
+                    }}
                   >
                     Remove
                   </button>
@@ -589,79 +704,108 @@ function SettingsForm({ data }) {
           : 'Store details, shipping, GST and more'
       }
     >
-      {Object.entries(groups).map(([name, [title, fields]]) => {
-        const group = name === 'grievance' ? 'store' : name;
-        function patch(path, value) {
-          const next = structuredClone(s),
-            [key, sub] = path.split('.');
-          if (sub) next[group][key][sub] = value;
-          else next[group][key] = value;
-          set(next);
-        }
-        return (
-          <Panel
-            key={name}
-            title={title}
-            action={
-              <button
-                className="pill"
-                disabled={save.isPending}
-                onClick={() =>
-                  save.mutate(async () => {
-                    const section =
-                      name === 'grievance'
-                        ? { ...data.store, grievanceOfficer: s.store.grievanceOfficer }
-                        : name === 'store'
-                          ? { ...s.store, grievanceOfficer: data.store.grievanceOfficer }
-                          : s[group];
-                    await api.put('/admin/settings', { [group]: section });
-                  })
-                }
-              >
-                Save
-              </button>
+      <div className="grid items-start gap-6 lg:grid-cols-[185px_minmax(0,1fr)]">
+        <nav
+          aria-label="Settings"
+          className="flex gap-1 overflow-x-auto lg:sticky lg:top-5 lg:flex-col"
+        >
+          {Object.entries(groups).map(([key, [title]]) => (
+            <a
+              className="shrink-0 rounded-image hover:bg-wax px-4 py-3 font-medium"
+              href={'#' + key}
+              key={key}
+            >
+              {title}
+            </a>
+          ))}
+        </nav>
+        <div className="stack">
+          {Object.entries(groups).map(([name, [title, fields]]) => {
+            const group = name === 'grievance' ? 'store' : name;
+            function patch(path, value) {
+              const next = structuredClone(s),
+                [key, sub] = path.split('.');
+              if (sub) next[group][key][sub] = value;
+              else next[group][key] = value;
+              set(next);
             }
-          >
-            <div className="fields">
-              {Object.entries(fields).map(([k, label]) => {
-                const value = k.split('.').reduce((a, b) => a[b], s[group]);
-                const Input = ['flatFee', 'freeAbove'].includes(k)
-                  ? Money
-                  : typeof value === 'boolean'
-                    ? Toggle
-                    : Field;
-                return (
-                  <Input
-                    key={k}
-                    label={label}
-                    value={value}
-                    onChange={(v) => patch(k, v)}
-                    type={['lowStockThreshold', 'defaultRate'].includes(k) ? 'number' : 'text'}
-                    options={
-                      k === 'address.state' ? ['', ...STATE_OPTIONS.map((x) => x.name)] : null
-                    }
-                  />
-                );
-              })}
-            </div>
-            {name === 'gst' && (
-              <>
-                <p>To turn GST on, add a valid GSTIN and legal name.</p>Signature image
-                {s.gst.signatureImage ? (
-                  <div>
-                    <img alt="Signature" className="h-16" src={s.gst.signatureImage.url} />
-                    <button className="link" onClick={() => patch('signatureImage', null)}>
-                      Remove signature
-                    </button>
-                  </div>
-                ) : (
-                  <Upload onAdd={(xs) => patch('signatureImage', xs[0])} />
+            return (
+              <section key={name} id={name} className="panel stack scroll-mt-5">
+                <h2 className="font-display text-[22px]">{title}</h2>
+                <div className="fields">
+                  {Object.entries(fields).map(([k, label]) => {
+                    const value = k.split('.').reduce((a, b) => a[b], s[group]);
+                    const Input = ['flatFee', 'freeAbove'].includes(k)
+                      ? Money
+                      : typeof value === 'boolean'
+                        ? Toggle
+                        : Field;
+                    return (
+                      <Input
+                        key={k}
+                        label={label}
+                        value={value}
+                        onChange={(v) => patch(k, v)}
+                        type={['lowStockThreshold', 'defaultRate'].includes(k) ? 'number' : 'text'}
+                        options={
+                          k === 'address.state' ? ['', ...STATE_OPTIONS.map((x) => x.name)] : null
+                        }
+                      />
+                    );
+                  })}
+                </div>
+                {name === 'gst' && (
+                  <>
+                    <p className="rounded-input bg-[#f6e6c2] p-3">
+                      To turn GST on, add a valid GSTIN and legal name.
+                    </p>
+                    Signature image
+                    {s.gst.signatureImage ? (
+                      <div>
+                        <img alt="Signature" className="h-16" src={s.gst.signatureImage.url} />
+                        <button className="link" onClick={() => patch('signatureImage', null)}>
+                          Remove signature
+                        </button>
+                      </div>
+                    ) : (
+                      <Upload onAdd={(xs) => patch('signatureImage', xs[0])} />
+                    )}
+                  </>
                 )}
-              </>
-            )}
-          </Panel>
-        );
-      })}
+
+                {name === 'shipping' && (
+                  <div className="text-sm text-muted">
+                    Free shipping from {money(s.shipping.freeAbove)}. Standard fee{' '}
+                    {money(s.shipping.flatFee)}.
+                  </div>
+                )}
+                <div className="between border-t border-line pt-4">
+                  <span className="text-[13px] text-muted">
+                    {data.updatedAt && 'Last updated ' + formatDateTime(data.updatedAt)}
+                  </span>
+                  <button
+                    className="pill"
+                    disabled={save.isPending}
+                    onClick={() =>
+                      save.mutate(async () => {
+                        const section =
+                          name === 'grievance'
+                            ? { ...data.store, grievanceOfficer: s.store.grievanceOfficer }
+                            : name === 'store'
+                              ? { ...s.store, grievanceOfficer: data.store.grievanceOfficer }
+                              : s[group];
+                        await api.put('/admin/settings', { [group]: section });
+                      })
+                    }
+                  >
+                    Save
+                  </button>
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      </div>
     </AdminPage>
   );
 }
