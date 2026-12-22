@@ -1,3 +1,4 @@
+import { serveMedia } from './services/media.js';
 import { catalog } from './modules/catalog/routes.js';
 import { cartRouter } from './modules/cart/routes.js';
 import { orders, webhook } from './modules/orders/routes.js';
@@ -40,20 +41,8 @@ const CSP_DIRECTIVES = {
     'https://*.razorpay.com',
     'https://accounts.google.com/gsi/',
   ],
-  connectSrc: [
-    "'self'",
-    'https://*.razorpay.com',
-    'https://accounts.google.com/gsi/',
-    'https://api.cloudinary.com',
-  ],
-  imgSrc: [
-    "'self'",
-    'data:',
-    'blob:',
-    'https://res.cloudinary.com',
-    'https://*.razorpay.com',
-    'https://*.googleusercontent.com',
-  ],
+  connectSrc: ["'self'", 'https://*.razorpay.com', 'https://accounts.google.com/gsi/'],
+  imgSrc: ["'self'", 'data:', 'blob:', 'https://*.razorpay.com', 'https://*.googleusercontent.com'],
   styleSrc: ["'self'", "'unsafe-inline'", 'https://accounts.google.com/gsi/style'],
   fontSrc: ["'self'", 'data:'],
   objectSrc: ["'none'"],
@@ -113,6 +102,7 @@ export function createApp(options = {}) {
     webhook,
   );
 
+  app.get('/api/media/:file', serveMedia());
   app.use(express.json({ limit: '100kb' }));
 
   const limits = createRateLimits(); // fresh in-memory counters per app instance

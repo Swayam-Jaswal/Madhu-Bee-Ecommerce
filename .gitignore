@@ -24,3 +24,6 @@ Thumbs.db
 
 # Owner's local copy of the extracted designs (identical to design/, which is the committed copy)
 Docs/design files/
+
+# Local development photos and private signatures
+server/.media/

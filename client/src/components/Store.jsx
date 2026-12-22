@@ -57,10 +57,13 @@ export function Picture({ image, className = '', eager = false }) {
   return (
     <img
       className={'aspect-[4/5] w-full rounded-image bg-sand object-cover ' + className}
-      src={
-        image?.url?.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_1200/') ||
-        '/images/candles/candle-pillar-natural-lit.svg'
+      src={image?.url || '/images/candles/candle-pillar-natural-lit.svg'}
+      srcSet={
+        image?.url?.startsWith('/api/media/')
+          ? image.url.replace('.webp', '-480.webp') + ' 480w, ' + image.url + ' 1600w'
+          : undefined
       }
+      sizes={eager ? '(max-width: 767px) 100vw, 640px' : '(max-width: 767px) 48vw, 320px'}
       alt={image?.alt || ''}
       loading={eager ? 'eager' : 'lazy'}
     />

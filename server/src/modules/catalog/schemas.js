@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { photoKey, photoURL, signatureKey, signatureURL } from '../../services/media.js';
 import { env } from '../../config/env.js';
 export const id = z.string().regex(/^[a-f0-9]{24}$/i);
 export const params = z.object({ id });
@@ -6,18 +7,17 @@ export const text = (n, min = 0) => z.string().trim().min(min).max(n);
 export const slug = text(150, 1).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 export const page = z.coerce.number().int().min(1).max(100000).default(1);
 export const amount = z.int().min(0).max(100000000);
-export const photo = z.object({
-  url: text(1000).refine(
-    (u) =>
-      Boolean(
-        env.CLOUDINARY_CLOUD_NAME &&
-        u.startsWith('https://res.cloudinary.com/' + env.CLOUDINARY_CLOUD_NAME + '/image/upload/'),
-      ) ||
-      (!env.isProd && /^\/images\/candles\/[\w-]+\.svg$/.test(u)),
-    'Upload a store photo',
-  ),
-  publicId: text(200).regex(/^(madhu-bee\/products\/[\w-]+)?$/),
-});
+const imageRef = z.object({ url: text(300, 1), publicId: text(100) });
+export const photo = imageRef.refine(
+  ({ url, publicId }) =>
+    (photoKey.test(publicId) && url === photoURL(publicId)) ||
+    (!env.isProd && !publicId && /^\/images\/candles\/[\w-]+\.svg$/.test(url)),
+  'Upload a store photo',
+);
+export const signatureImage = imageRef.refine(
+  ({ url, publicId }) => signatureKey.test(publicId) && url === signatureURL(publicId),
+  'Upload a signature',
+);
 const common = { slug, sortOrder: z.int().default(0), isActive: z.boolean() };
 export const category = z.object({
   ...common,
@@ -74,7 +74,7 @@ export const product = z
       .default([]),
     variants: z.array(variant).min(1),
     images: z
-      .array(photo.extend({ alt: text(120, 1), optionValue: text(30).nullish() }))
+      .array(photo.safeExtend({ alt: text(120, 1), optionValue: text(30).nullish() }))
       .max(12)
       .default([]),
     specs: z

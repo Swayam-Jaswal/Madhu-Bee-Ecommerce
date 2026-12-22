@@ -1,9 +1,8 @@
-import { Router } from 'express';
+import { raw, Router } from 'express';
 import { z } from 'zod';
 import mongoose from 'mongoose';
-import { v2 as cloud } from 'cloudinary';
+import { upload, serveMedia, removePhoto, photoKey, photoURL } from '../../services/media.js';
 import { Category, Product, Coupon, Order, colorIndex } from '../../models/Commerce.js';
-import { env } from '../../config/env.js';
 import { validate } from '../../middleware/validate.js';
 import { loadSessionUser } from '../../middleware/requireAuth.js';
 import { getSettings } from '../../services/settings.js';
@@ -136,7 +135,9 @@ catalog.get(
   '/products/:slug',
   validate({ params: z.object({ slug }), query: z.object({ preview: z.literal('1').optional() }) }),
   async (req, res) => {
-    const preview = req.valid.query.preview && (await loadSessionUser(req, res))?.role === 'admin';
+    const preview =
+      req.valid.query.preview &&
+      ['catalog', 'admin'].includes((await loadSessionUser(req, res))?.role);
     const active = preview ? {} : { isActive: true };
     const p = found(await Product.findOne({ ...req.valid.params, ...active }).lean());
     const cat = found(await Category.findOne({ _id: p.category, ...active }).lean());
@@ -184,31 +185,24 @@ catalog.get(
   },
 );
 export const management = Router();
-cloud.config({
-  cloud_name: env.CLOUDINARY_CLOUD_NAME,
-  api_key: env.CLOUDINARY_API_KEY,
-  api_secret: env.CLOUDINARY_API_SECRET,
+const photoBody = raw({
+  type: ['image/jpeg', 'image/webp', 'image/png', 'image/avif'],
+  limit: '8mb',
+  inflate: false,
 });
-management.get('/uploads/signature', (_, res) => {
-  if (!env.CLOUDINARY_API_SECRET)
-    throw new AppError(503, 'UPLOAD_UNAVAILABLE', 'Configure Cloudinary to upload photos.');
-  const data = { timestamp: Math.floor(Date.now() / 1000), folder: 'madhu-bee/products' };
-  res.set('Cache-Control', 'no-store').json({
-    ...data,
-    signature: cloud.utils.api_sign_request(data, env.CLOUDINARY_API_SECRET),
-    apiKey: env.CLOUDINARY_API_KEY,
-    cloudName: env.CLOUDINARY_CLOUD_NAME,
-  });
-});
+management.post('/uploads/photos', photoBody, upload());
+management.post('/uploads/signatures', photoBody, upload(true));
+management.get('/signatures/:file', serveMedia(true));
 async function cleanup(images) {
   for (const { publicId } of images.filter(Boolean)) {
-    if (!publicId || !publicId.startsWith('madhu-bee/products/')) continue;
+    if (!photoKey.test(publicId)) continue;
     if (
       !(await Product.exists({ 'images.publicId': publicId })) &&
       !(await Category.exists({ 'image.publicId': publicId })) &&
-      !(await mongoose.model('Settings').exists({ 'gst.signatureImage.publicId': publicId }))
-    )
-      await cloud.uploader.destroy(publicId);
+      !(await Order.exists({ 'items.image': photoURL(publicId) }))
+    ) {
+      await removePhoto(publicId);
+    }
   }
 }
 const adminFilters = z.object({

@@ -1,7 +1,7 @@
 import PDFDocument from 'pdfkit';
 import { fileURLToPath } from 'node:url';
 import { nextNumber } from '../models/Commerce.js';
-import { env } from '../config/env.js';
+import { invoiceSignature } from './media.js';
 export function financialYear(date) {
   const local = new Date(+date + 19800000);
   const y = local.getUTCFullYear() - (local.getUTCMonth() < 3 ? 1 : 0);
@@ -104,27 +104,11 @@ const address = (a) =>
   [a.line1, a.line2, a.landmark, a.city, a.state, a.stateCode && '(' + a.stateCode + ')', a.pincode]
     .filter(Boolean)
     .join(', ');
-async function signature(url) {
-  if (
-    !url?.startsWith('https://res.cloudinary.com/' + env.CLOUDINARY_CLOUD_NAME + '/image/upload/')
-  )
-    return;
-  try {
-    const r = await fetch(url.replace('/image/upload/', '/image/upload/w_360,f_png/'), {
-      signal: AbortSignal.timeout(4000),
-      redirect: 'error',
-    });
-    if (r.ok && r.headers.get('content-type') === 'image/png')
-      return Buffer.from(await r.arrayBuffer());
-  } catch {
-    /* Optional image. The document remains available during media outages. */
-  }
-}
 export async function pdf(o, credit = false) {
   const i = o.invoice,
     d = credit ? o.creditNote : i,
     s = i.supplier;
-  const img = await signature(s.signature);
+  const img = await invoiceSignature(s.signature).catch(() => undefined);
   const doc = new PDFDocument({ size: 'A4', margin: 34 });
   const chunks = [];
   const result = new Promise((resolve, reject) => {

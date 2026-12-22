@@ -15,7 +15,7 @@ import {
   STATE_NAMES,
 } from '../../config/constants.js';
 import { signOutEverywhere } from '../../middleware/session.js';
-import { amount, photo, page, params, text } from '../catalog/schemas.js';
+import { amount, signatureImage, page, params, text } from '../catalog/schemas.js';
 import { dto, found, list, matchText } from '../catalog/routes.js';
 export const ops = Router();
 const email = z.email().toLowerCase();
@@ -54,7 +54,7 @@ const settings = z
       legalName: text(150),
       defaultRate: z.int().min(0).max(100),
       defaultHsn: text(8, 4).regex(/^\d+$/),
-      signatureImage: photo.nullable(),
+      signatureImage: signatureImage.nullable(),
     }),
     storefront: z.object({
       announcement: z.object({
@@ -155,21 +155,38 @@ ops.patch(
   },
 );
 ops.get('/admins', async (_, res) =>
-  res.json((await User.find({ role: 'admin', deletedAt: null }, fields).lean()).map(dto)),
+  res.json(
+    (
+      await User.find(
+        { role: mongoose.trusted({ $in: ['admin', 'catalog'] }), deletedAt: null },
+        fields,
+      ).lean()
+    ).map(dto),
+  ),
 );
-ops.post('/admins', validate({ body: z.object({ email }) }), async (req, res) => {
-  const u = await User.findOneAndUpdate(
-    { email: req.valid.body.email, emailVerified: true, deletedAt: null, isBlocked: false },
-    { role: 'admin' },
-  );
-  if (!u)
-    throw new AppError(
-      404,
-      'NOT_FOUND',
-      'No confirmed account with this email — ask them to sign up first.',
+ops.post(
+  '/admins',
+  validate({ body: z.object({ email, role: z.enum(['admin', 'catalog']).default('admin') }) }),
+  async (req, res) => {
+    const u = await User.findOneAndUpdate(
+      {
+        email: req.valid.body.email,
+        role: 'customer',
+        emailVerified: true,
+        deletedAt: null,
+        isBlocked: false,
+      },
+      { role: req.valid.body.role },
     );
-  res.sendStatus(204);
-});
+    if (!u)
+      throw new AppError(
+        404,
+        'NOT_FOUND',
+        'Choose a verified customer who does not already have staff access.',
+      );
+    res.sendStatus(204);
+  },
+);
 ops.delete('/admins/:id', validate({ params }), async (req, res) => {
   await mongoose.connection.transaction(async (session) => {
     await Counter.updateOne(
@@ -177,8 +194,9 @@ ops.delete('/admins/:id', validate({ params }), async (req, res) => {
       { $inc: { seq: 1 } },
       { upsert: true, session },
     );
-    const f = { role: 'admin', deletedAt: null };
-    if ((await User.countDocuments(f).session(session)) <= 1)
+    const target = found(await User.findById(req.valid.params.id, 'role').session(session));
+    const f = { role: target.role === 'catalog' ? 'catalog' : 'admin', deletedAt: null };
+    if (f.role === 'admin' && (await User.countDocuments(f).session(session)) <= 1)
       throw new AppError(409, 'LAST_ADMIN', 'There must be at least one admin.');
     if (String(req.user._id) === req.valid.params.id)
       throw new AppError(409, 'CANNOT_MODIFY_SELF', 'You cannot demote yourself.');

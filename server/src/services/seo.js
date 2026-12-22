@@ -132,7 +132,7 @@ export async function headForPath(path) {
     title: x.seoTitle || x.name + ' · Madhu-Bee',
     description,
     path,
-    image: image && absolute(image.replace('/image/upload/', '/image/upload/c_fill,w_1200,h_630/')),
+    image: image && absolute(image),
     type: product ? 'product' : 'website',
   });
   if (product) {
@@ -142,9 +142,7 @@ export async function headForPath(path) {
       ?.url;
     if (hero)
       head +=
-        '<link rel="preload" as="image" href="' +
-        escapeAttr(hero.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_1200/')) +
-        '" fetchpriority="high">';
+        '<link rel="preload" as="image" href="' + escapeAttr(hero) + '" fetchpriority="high">';
     head +=
       '<link rel="preload" as="fetch" crossorigin="anonymous" href="/api/products/' +
       escapeAttr(x.slug) +

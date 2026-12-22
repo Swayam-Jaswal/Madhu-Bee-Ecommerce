@@ -88,7 +88,7 @@ export function AccountControl({ variant }) {
           <Link role="menuitem" to="/account" className={menuItem}>
             Account
           </Link>
-          {isAdmin && (
+          {(isAdmin || user.role === 'catalog') && (
             <Link role="menuitem" to="/admin" className={menuItem}>
               Admin
             </Link>

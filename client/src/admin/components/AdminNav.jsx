@@ -56,7 +56,9 @@ export function AdminNav({ user, onLogout, toShip = 0 }) {
         </span>
       </div>
       <nav aria-label="Admin" className="flex flex-col gap-0.5">
-        {ADMIN_NAV.map((it) => (
+        {ADMIN_NAV.filter(
+          (it) => user.role !== 'catalog' || ['products', 'categories'].includes(it.key),
+        ).map((it) => (
           <NavLink
             key={it.key}
             to={it.to}
@@ -90,7 +92,9 @@ export function AdminNav({ user, onLogout, toShip = 0 }) {
           <Avatar user={user} size={34} tone="dark" />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="truncate text-sm font-semibold">{firstName(user.name)}</span>
-            <span className="text-xs text-muted">Admin</span>
+            <span className="text-xs text-muted">
+              {user.role === 'catalog' ? 'Catalog editor' : 'Admin'}
+            </span>
           </div>
           <button
             type="button"

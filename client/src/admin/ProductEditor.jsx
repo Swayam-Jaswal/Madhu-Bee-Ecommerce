@@ -231,10 +231,11 @@ function Editor({ initial, categories }) {
     variants: initial.variants.filter((v) => !v.retired),
   }));
   const [dirty, mark] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const save = useSave(),
     navigate = useNavigate();
   useBeforeUnload((e) => {
-    if (dirty) {
+    if (dirty || uploading) {
       e.preventDefault();
       e.returnValue = true;
     }
@@ -328,7 +329,7 @@ function Editor({ initial, categories }) {
               </button>
             </>
           )}
-          <button className="pill" disabled={save.isPending} onClick={update}>
+          <button className="pill" disabled={save.isPending || uploading} onClick={update}>
             Save
           </button>
         </>
@@ -340,7 +341,7 @@ function Editor({ initial, categories }) {
           <div className="flex gap-3">
             <button
               className="pill outline-btn"
-              disabled={save.isPending}
+              disabled={save.isPending || uploading}
               onClick={() => {
                 set({ ...initial, variants: initial.variants.filter((v) => !v.retired) });
                 mark(false);
@@ -349,7 +350,7 @@ function Editor({ initial, categories }) {
             >
               Discard
             </button>
-            <button className="pill" disabled={save.isPending} onClick={update}>
+            <button className="pill" disabled={save.isPending || uploading} onClick={update}>
               Save changes
             </button>
           </div>
@@ -408,8 +409,17 @@ function Editor({ initial, categories }) {
             />
           </Panel>
           <Panel n="2" title="Photos">
-            <Upload multiple onAdd={(photos) => patch({ images: [...p.images, ...photos] })} />
-            {import.meta.env.DEV && (
+            <Upload
+              multiple
+              remaining={12 - p.images.length}
+              disabled={save.isPending}
+              onBusy={setUploading}
+              onAdd={(photo) => {
+                mark(true);
+                set((prev) => ({ ...prev, images: [...prev.images, { ...photo, alt: '' }] }));
+              }}
+            />
+            {import.meta.env.DEV && !uploading && p.images.length < 12 && (
               <div className="flex flex-wrap gap-3">
                 Sample art{' '}
                 {['pillar', 'jar', 'tealight', 'taper', 'giftset'].map((kind) => (
@@ -442,7 +452,13 @@ function Editor({ initial, categories }) {
                   <div key={i} className="stack gap-3 rounded-input p-3 shadow-ring">
                     <Picture image={img} />
                     {!i && <b>Main photo</b>}
-                    <Field label="Alt text *" value={img.alt} onChange={(alt) => change({ alt })} />
+                    <Field
+                      label="Alt text *"
+                      placeholder="Describe this candle"
+                      maxLength={120}
+                      value={img.alt}
+                      onChange={(alt) => change({ alt })}
+                    />
                     <Field
                       label="Show for"
                       value={img.optionValue}
@@ -500,7 +516,10 @@ function Editor({ initial, categories }) {
               value={p.isActive}
               onChange={(isActive) => patch({ isActive })}
             />
-            <p className="text-muted">Add a photo and an active variant to publish.</p>
+            <p className="text-muted">
+              Leave off to save a draft. To publish, add a photo with alt text and an active
+              variant, then save.
+            </p>
             <Toggle
               label="Featured"
               value={p.isFeatured}

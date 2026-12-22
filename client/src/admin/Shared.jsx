@@ -154,61 +154,106 @@ export function Money({ value, onChange, ...props }) {
     />
   );
 }
-export function Upload({ onAdd, multiple = false }) {
-  const [status, set] = useState('');
+export function Upload({
+  onAdd,
+  multiple = false,
+  remaining = 1,
+  signature = false,
+  onBusy,
+  disabled = false,
+}) {
+  const [status, setStatus] = useState('');
+  const [result, setResult] = useState('');
+  const [error, setError] = useState('');
   async function upload(files) {
-    try {
-      const info = await api.get('/admin/uploads/signature');
-      const results = [];
-      for (const file of files) {
-        if (
+    if (!files.length || status || disabled) return;
+    setError('');
+    setResult('');
+    if (files.length > remaining)
+      return setError('You can add ' + remaining + ' more photo' + (remaining === 1 ? '.' : 's.'));
+    if (
+      files.some(
+        (file) =>
           !['image/jpeg', 'image/webp', 'image/avif', 'image/png'].includes(file.type) ||
-          file.size > 8388608
-        )
-          throw Error('Choose JPG, PNG, WebP or AVIF up to 8 MB.');
-        const form = new FormData();
-        for (const [k, v] of Object.entries({
+          !file.size ||
+          file.size > 8388608,
+      )
+    )
+      return setError(
+        'Choose JPG, PNG, WebP or AVIF up to 8 MB each. For HEIC, export a JPEG first.',
+      );
+    onBusy?.(true);
+    let count = 0,
+      bytes = 0;
+    try {
+      for (const file of files) {
+        setStatus('Uploading ' + (count + 1) + ' of ' + files.length + '…');
+        const data = await api.post(
+          signature ? '/admin/uploads/signatures' : '/admin/uploads/photos',
           file,
-          api_key: info.apiKey,
-          timestamp: info.timestamp,
-          signature: info.signature,
-          folder: info.folder,
-        }))
-          form.append(k, v);
-        set('Uploading ' + (results.length + 1) + ' of ' + files.length + '…');
-        const r = await fetch(
-          'https://api.cloudinary.com/v1_1/' + info.cloudName + '/image/upload',
-          { method: 'POST', body: form },
         );
-        if (!r.ok) throw Error('Photo upload failed. Please try again.');
-        const data = await r.json();
-        results.push({ url: data.secure_url, publicId: data.public_id, alt: '' });
+        onAdd({ url: data.url, publicId: data.publicId });
+        count++;
+        bytes += data.bytes;
+        setResult(
+          count +
+            ' uploaded · ' +
+            Math.ceil(bytes / 1024) +
+            ' KB' +
+            (data.storage === 'local'
+              ? ' · Stored on this computer only'
+              : data.storage === 'temporary'
+                ? ' · Temporary preview'
+                : ' · Cloudflare R2'),
+        );
       }
-      onAdd(results);
     } catch (e) {
-      toast.error(e.message);
+      setError(e.message + (count ? ' Earlier uploads were kept.' : ''));
     } finally {
-      set('');
+      setStatus('');
+      onBusy?.(false);
     }
   }
   return (
-    <label className="stack cursor-pointer items-center gap-2 rounded-input border border-dashed border-input-border p-5 text-sm">
-      <b>{status || 'Upload photo' + (multiple ? 's' : '')}</b>
-      <input
-        className="max-w-full"
-        type="file"
-        disabled={!!status}
-        multiple={multiple}
-        accept="image/jpeg,image/webp,image/avif,image/png"
-        onChange={(e) => {
-          upload([...e.target.files]);
-          e.target.value = '';
-        }}
-      />
-      <span className="text-xs text-muted">
-        Square photos, at least 1600 × 1600 px · up to 8 MB
-      </span>
-    </label>
+    <div className="stack gap-2">
+      <label className="stack cursor-pointer items-center gap-2 rounded-input border border-dashed border-input-border p-5 text-sm">
+        <b aria-live="polite">
+          {status ||
+            (!remaining
+              ? '12 photos added'
+              : signature
+                ? 'Upload signature'
+                : multiple
+                  ? 'Upload photos'
+                  : 'Upload photo')}
+        </b>
+        <input
+          className="max-w-full"
+          type="file"
+          disabled={disabled || !!status || !remaining}
+          multiple={multiple}
+          accept="image/jpeg,image/webp,image/avif,image/png"
+          onChange={(e) => {
+            upload([...e.target.files]);
+            e.target.value = '';
+          }}
+        />
+        <span className="text-xs text-muted text-center">
+          JPG, PNG, WebP or AVIF · up to 8 MB each
+          {multiple && ' · up to 12 photos. The first is the cover.'}
+        </span>
+      </label>
+      {result && (
+        <small role="status" className="text-muted">
+          {result}
+        </small>
+      )}
+      {error && (
+        <p role="alert" className="text-error">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 export const slugify = (s) =>

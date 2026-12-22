@@ -1,7 +1,7 @@
 import './admin.css';
 import { Products, Coupons, Categories, CouponEditor } from './Catalog';
 import ProductEditor from './ProductEditor';
-import { Route, Routes, useMatch } from 'react-router';
+import { Navigate, Route, Routes, useMatch } from 'react-router';
 import { ButtonLink } from '@/components/ui/button';
 import { PageMeta } from '@/components/common/PageMeta';
 import { RequireAuth } from '@/components/common/RequireAuth';
@@ -30,7 +30,12 @@ function AdminShell() {
   const logout = useLogoutAndLeave();
   const packing = useMatch('/admin/orders/:id/packing-slip');
   const queue = useGet('/admin/orders?status=paid', { enabled: isAdmin });
-  if (!isAdmin) return <AccessDenied />;
+  const catalog = user?.role === 'catalog';
+  const catalogPage = useMatch('/admin/products/*');
+  const categories = useMatch('/admin/categories');
+  const root = useMatch('/admin');
+  if (catalog && root) return <Navigate to="/admin/products" replace />;
+  if (!isAdmin && !(catalog && (catalogPage || categories))) return <AccessDenied />;
   if (packing)
     return (
       <main className="admin" id="main">
@@ -64,7 +69,7 @@ function AdminShell() {
   );
 }
 
-// /admin/* — lazy-loaded bundle (spec §13). Admin only; others see "You don't have access".
+// /admin/* — lazy-loaded bundle (spec §13). Catalog staff can only open product and category pages.
 export default function AdminApp() {
   return (
     <RequireAuth>

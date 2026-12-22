@@ -12,7 +12,7 @@ export const LIMITS = {
   maxQtyPerLine: 10,
 };
 
-export const ROLES = ['customer', 'admin'];
+export const ROLES = ['customer', 'catalog', 'admin'];
 
 export const ORDER_STATUSES = [
   'pending_payment',

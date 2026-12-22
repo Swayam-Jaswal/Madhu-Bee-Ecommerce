@@ -20,13 +20,10 @@ try {
     EMAIL_TRANSPORT: 'console',
     APP_URL: 'http://127.0.0.1:4173',
     LOG_LEVEL: 'warn',
+    MB_PREVIEW: '1',
   };
   for (const key of Object.keys(process.env)) {
-    if (
-      /^(RAZORPAY_|CLOUDINARY_|GOOGLE_|RESEND_|SESSION_SECRET|EMAIL_FROM|ADMIN_ALERT_EMAIL)/.test(
-        key,
-      )
-    )
+    if (/^(RAZORPAY_|R2_|GOOGLE_|RESEND_|SESSION_SECRET|EMAIL_FROM|ADMIN_ALERT_EMAIL)/.test(key))
       delete process.env[key];
   }
   Object.assign(process.env, preview);

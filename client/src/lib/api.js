@@ -15,6 +15,7 @@ const GENERIC = 'Something went wrong. Try again.';
 
 async function request(method, path, body, { signal } = {}) {
   let res;
+  const file = body instanceof Blob;
   try {
     res = await fetch(`/api${path}`, {
       method,
@@ -22,9 +23,9 @@ async function request(method, path, body, { signal } = {}) {
       credentials: 'same-origin',
       headers: {
         Accept: 'application/json',
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(body !== undefined ? { 'Content-Type': file ? body.type : 'application/json' } : {}),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: file ? body : body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch (err) {
     if (err?.name === 'AbortError') throw err;

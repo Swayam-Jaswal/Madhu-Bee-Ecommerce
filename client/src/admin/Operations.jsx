@@ -668,6 +668,7 @@ export function Customer() {
   );
 }
 export function Admins() {
+  const [role, setRole] = useState('catalog');
   const [removing, remove] = useState(null);
   const { user } = useAuth(),
     path = '/admin/admins',
@@ -679,9 +680,9 @@ export function Admins() {
     <AdminPage title="Admins" subtitle="People who can open this admin area">
       {removing && (
         <AccessDialog
-          title="Remove this admin?"
+          title={removing.role === 'catalog' ? 'Remove catalog access?' : 'Remove this admin?'}
           text="They’ll keep their customer account but lose access to the admin area."
-          action="Remove admin"
+          action={removing.role === 'catalog' ? 'Remove access' : 'Remove admin'}
           close={() => remove(null)}
           save={save}
           submit={() => api.delete(path + '/' + removing.id)}
@@ -696,6 +697,7 @@ export function Admins() {
                   {a.name?.[0]}
                 </span>
                 {a.name}{' '}
+                {a.role === 'catalog' && <span className="text-xs text-muted">Catalog editor</span>}
                 {a.id === user.id && (
                   <span className="rounded-full bg-wax px-2 py-1 text-xs">You</span>
                 )}
@@ -718,17 +720,36 @@ export function Admins() {
             </tr>
           ))}
         </Table>
-        <Panel title="Add admin">
+        <Panel title="Add staff">
           <Field label="Email" type="email" value={email} onChange={set} />
-          <p>They need a confirmed Madhu-Bee account.</p>
+          <Field
+            label="Access"
+            value={role}
+            onChange={setRole}
+            options={[
+              ['catalog', 'Catalog editor'],
+              ['admin', 'Full administrator'],
+            ]}
+          />
+          <p>
+            They need a confirmed Madhu-Bee account.{' '}
+            {role === 'catalog'
+              ? 'Can manage products, stock, photos and categories only.'
+              : 'Full access including customer details, refunds and staff permissions.'}
+          </p>
           <button
             className="pill"
             disabled={save.isPending}
             onClick={() =>
-              save.mutate(() => api.post(path, { email }), { onSuccess: () => set('') })
+              save.mutate(() => api.post(path, { email, role }), {
+                onSuccess: () => {
+                  set('');
+                  setRole('catalog');
+                },
+              })
             }
           >
-            Add admin
+            {role === 'catalog' ? 'Add catalog editor' : 'Add admin'}
           </button>
         </Panel>
       </div>
@@ -795,6 +816,7 @@ const groups = {
   ],
 };
 function SettingsForm({ data }) {
+  const [uploading, setUploading] = useState(false);
   const [s, set] = useState(data),
     save = useSave();
   return (
@@ -870,7 +892,14 @@ function SettingsForm({ data }) {
                         </button>
                       </div>
                     ) : (
-                      <Upload onAdd={(xs) => patch('signatureImage', xs[0])} />
+                      <Upload
+                        signature
+                        disabled={save.isPending}
+                        onBusy={setUploading}
+                        onAdd={(signatureImage) =>
+                          set((prev) => ({ ...prev, gst: { ...prev.gst, signatureImage } }))
+                        }
+                      />
                     )}
                   </>
                 )}
@@ -887,7 +916,7 @@ function SettingsForm({ data }) {
                   </span>
                   <button
                     className="pill"
-                    disabled={save.isPending}
+                    disabled={save.isPending || uploading}
                     onClick={() =>
                       save.mutate(async () => {
                         const section =

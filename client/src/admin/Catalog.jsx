@@ -190,6 +190,7 @@ function Actions({ path, item: x, edit }) {
 }
 const blank = { name: '', slug: '', description: '', sortOrder: 0, isActive: true, image: null };
 export function Categories() {
+  const [uploading, setUploading] = useState(false);
   const path = '/admin/categories',
     q = useGet(path + '?limit=100'),
     [c, set] = useState(blank),
@@ -201,7 +202,7 @@ export function Categories() {
       title="Categories"
       subtitle="How the shop is organised"
       actions={
-        <button className="pill" onClick={() => set(blank)}>
+        <button className="pill" disabled={uploading} onClick={() => set(blank)}>
           + Add category
         </button>
       }
@@ -230,7 +231,7 @@ export function Categories() {
                 <Badge status={x.isActive ? 'Active' : 'Inactive'} />
               </td>
               <td>
-                <Actions path={path} item={x} edit={() => set(x)} />
+                <Actions path={path} item={x} edit={() => !uploading && set(x)} />
               </td>
             </tr>
           ))}
@@ -269,12 +270,17 @@ export function Categories() {
               </button>
             </div>
           ) : (
-            <Upload onAdd={(x) => patch({ image: x[0] })} />
+            <Upload
+              key={c.id || 'new'}
+              disabled={save.isPending}
+              onBusy={setUploading}
+              onAdd={(image) => set((prev) => (prev.id === c.id ? { ...prev, image } : prev))}
+            />
           )}
           <Toggle label="Active" value={c.isActive} onChange={(isActive) => patch({ isActive })} />
           <button
             className="pill"
-            disabled={save.isPending}
+            disabled={save.isPending || uploading}
             onClick={() =>
               save.mutate(async () => {
                 if (c.id) await api.put(path + '/' + c.id, c);
