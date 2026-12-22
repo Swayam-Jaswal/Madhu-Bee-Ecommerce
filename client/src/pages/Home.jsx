@@ -26,14 +26,12 @@ function Collection({ best = false }) {
           <p className="eyebrow mb-3.5">{best ? 'Loved most' : 'Featured'}</p>
           <h2 className="heading">{best ? 'Bestsellers' : 'Featured candles'}</h2>
         </div>
-        <Link className="more hidden md:inline-flex" to={'/shop?' + (best ? sort : '')}>
-          {best ? 'View all' : 'Shop all candles'}
+        <Link className="more max-md:text-sm" to={'/shop?' + (best ? sort : '')}>
+          <span className="hidden md:inline">{best ? 'View all' : 'Shop all candles'}</span>
+          <span className="md:hidden">See all</span>
         </Link>
       </div>
       <Cards items={q.data.items} />
-      <Link className="more self-start md:hidden" to="/shop">
-        Shop all candles
-      </Link>
     </section>
   );
 }
@@ -97,12 +95,12 @@ export default function Home() {
               <Link
                 key={c.id}
                 to={'/shop/' + c.slug}
-                className="min-w-40 flex-1 font-display text-[21px] md:min-w-0"
+                className="min-w-[144px] flex-1 font-display text-[17px] md:text-[21px] md:min-w-0"
               >
                 <Picture image={c.image} className="mb-4" />
                 <span className="between">
                   {c.name}
-                  <ArrowRight size={18} className="text-amber" />
+                  <ArrowRight size={18} className="hidden md:block text-amber" />
                 </span>
               </Link>
             ))}
@@ -117,10 +115,16 @@ export default function Home() {
             Bees make the wax. We melt it, filter it and pour it. Nothing else goes in.
           </p>
         </div>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-x-10 gap-y-11">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-x-10 gap-y-6 md:gap-y-11">
           {why.map(([t, d], i) => (
-            <div key={t} className="stack gap-3.5">
-              <svg width="38" height="42" viewBox="0 0 38 42" aria-hidden="true">
+            <div key={t} className="stack max-md:flex-row gap-3.5">
+              <svg
+                className="shrink-0"
+                width="38"
+                height="42"
+                viewBox="0 0 38 42"
+                aria-hidden="true"
+              >
                 <path
                   d="M19 2L36 11V31L19 40L2 31V11Z"
                   fill="none"
@@ -132,7 +136,7 @@ export default function Home() {
                 </text>
               </svg>
               <div>
-                <h3 className="mb-2 font-display text-2xl font-medium">{t}</h3>
+                <h3 className="mb-1 md:mb-2 font-display text-xl md:text-2xl font-medium">{t}</h3>
                 <p className="text-[15px] leading-relaxed text-muted">{d}</p>
               </div>
             </div>
@@ -163,7 +167,7 @@ export default function Home() {
         </div>
       </section>
       <Collection best />
-      <section className="wrap flex flex-wrap gap-6 pb-14 md:pb-[104px]">
+      <section className="wrap flex max-md:flex-col flex-wrap gap-6 pb-14 md:pb-[104px]">
         <div className="stack flex-1 items-start rounded-card bg-wax p-7 md:p-10">
           <span className="eyebrow">Candle care</span>
           <h2 className="small-title">Make every candle last</h2>

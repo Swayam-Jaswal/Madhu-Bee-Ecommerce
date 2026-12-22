@@ -76,7 +76,8 @@ export default function Checkout() {
         checkoutKey: key.current.checkoutKey,
       });
       await loadPayment();
-      let submitted = false;
+      let submitted = false,
+        failed = false;
       const instance = new window.Razorpay({
         key: r.keyId,
         order_id: r.orderId,
@@ -91,7 +92,7 @@ export default function Checkout() {
           ondismiss() {
             if (!submitted) {
               wait(false);
-              toast('Payment cancelled — your cart is saved.');
+              if (!failed) fail('Payment cancelled — your cart is saved.');
             }
           },
         },
@@ -108,9 +109,10 @@ export default function Checkout() {
           });
         },
       });
-      instance.on('payment.failed', (e) =>
-        toast.error(e.error?.description || 'Payment failed. Try again.'),
-      );
+      instance.on('payment.failed', (e) => {
+        failed = true;
+        fail(e.error?.description || 'Payment failed. Try again.');
+      });
       instance.open();
     } catch (e) {
       if (e.code === 'CART_CHANGED') {
@@ -132,31 +134,33 @@ export default function Checkout() {
         <div className="stack gap-7">
           <section className="panel stack">
             <Heading n={1}>Delivery address</Heading>
-            {saved.map((a) => (
-              <label
-                key={a.id}
-                className={
-                  'flex cursor-pointer items-start gap-4 rounded-panel p-4 ' +
-                  (a.id === addressId
-                    ? 'ring-2 ring-propolis bg-ivory'
-                    : 'ring-1 ring-input-border')
-                }
-              >
-                <input
-                  className="mt-1 size-5"
-                  type="radio"
-                  name="address"
-                  checked={a.id === addressId}
-                  onChange={() => select(a.id)}
-                />
-                <Address a={a} />
-                {a.isDefault && (
-                  <span className="ml-auto rounded-full bg-honey px-2 py-1 text-[10px] font-semibold uppercase">
-                    Default
-                  </span>
-                )}
-              </label>
-            ))}
+            <div className="grid gap-4 lg:grid-cols-2">
+              {saved.map((a) => (
+                <label
+                  key={a.id}
+                  className={
+                    'relative flex cursor-pointer items-start gap-3 rounded-panel p-4 [&_div]:text-sm [&_strong]:inline-block [&_strong]:pr-12 ' +
+                    (a.id === addressId
+                      ? 'ring-2 ring-propolis bg-ivory'
+                      : 'ring-1 ring-input-border')
+                  }
+                >
+                  <input
+                    className="mt-1 size-4 shrink-0"
+                    type="radio"
+                    name="address"
+                    checked={a.id === addressId}
+                    onChange={() => select(a.id)}
+                  />
+                  <Address a={a} />
+                  {a.isDefault && (
+                    <span className="absolute top-4 right-3 rounded-full bg-honey px-2 py-1 text-[9px] font-semibold uppercase">
+                      Default
+                    </span>
+                  )}
+                </label>
+              ))}
+            </div>
             {adding || !saved.length ? (
               <AddressForm
                 defaultName={user.name}
@@ -172,7 +176,7 @@ export default function Checkout() {
             ) : (
               saved.length < 5 && (
                 <button
-                  className="min-h-12 rounded-full border border-dashed border-input-border font-medium"
+                  className="min-h-11 rounded-full border border-propolis font-medium md:px-5 md:self-start"
                   onClick={() => add(true)}
                 >
                   + Add a new address
@@ -221,25 +225,27 @@ export default function Checkout() {
             ))}
           </section>
         </div>
-        <div className="stack rounded-card bg-wax p-5 md:p-8">
-          <h2 className="small-title">Payment</h2>
+        <div className="stack rounded-card md:bg-wax md:p-8 md:sticky md:top-6">
+          <h2 className="small-title max-md:hidden">Payment</h2>
           <Coupon q={q} />
           <Totals pricing={q} code={q.coupon?.code} />
           {error && (
-            <p role="alert" className="text-error">
+            <p role="alert" className="text-error bg-[#f3ddd6] p-4 rounded-input text-sm">
               {error}
             </p>
           )}
           {q.storeOpen ? (
             <button
-              className="pill gold"
+              className="pill"
               onClick={pay}
               disabled={!addressId || busy || adding || !q.canCheckout || query.isFetching}
             >
               {busy ? 'Opening secure payment…' : 'Pay ' + money(q.total)}
             </button>
           ) : (
-            <p>{settings.data?.closedMessage}</p>
+            <p role="alert" className="rounded-input p-4 bg-surface">
+              {settings.data?.closedMessage || 'Orders are paused right now.'}
+            </p>
           )}
           <p className="text-center text-[13px] text-muted">
             Secure payment by Razorpay — UPI, cards, netbanking, wallets

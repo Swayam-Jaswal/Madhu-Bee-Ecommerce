@@ -4,7 +4,7 @@ import { Minus, Plus } from 'lucide-react';
 import { api } from '@/lib/api';
 import { formatMoney as money } from '@/lib/money';
 import { useCart } from '@/lib/cart';
-import NotFound from '@/pages/NotFound';
+import NotFound, { ErrorScreen } from '@/pages/NotFound';
 export function useGet(path, options = {}) {
   return useQuery({
     queryKey: ['store', path],
@@ -15,6 +15,8 @@ export function useGet(path, options = {}) {
 }
 export function Load({ query: q }) {
   if (q.error?.status === 404) return <NotFound />;
+  if (q.error && q.error.status >= 500)
+    return <ErrorScreen kind="error" onRetry={() => q.refetch()} />;
   return q.error ? (
     <div role="alert" className="wrap py-14">
       {q.error.message}{' '}
@@ -78,7 +80,7 @@ export function Cards({ items, listing = false }) {
                   className="absolute inset-0 opacity-0 transition-opacity duration-300 md:group-hover:opacity-100"
                 />
               )}
-              {(!p.inStock || p.discountPercent > 0) && (
+              {(!p.inStock || (p.discountPercent > 0 && p.priceMin === p.priceMax)) && (
                 <span
                   className={
                     'absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-semibold ' +
@@ -96,8 +98,10 @@ export function Cards({ items, listing = false }) {
               {money(p.priceMin)}
               {p.discountPercent > 0 && (
                 <>
-                  <s className="text-sm font-normal text-muted">{money(p.mrpAtMin)}</s>
-                  <span className="text-sm text-amber">−{p.discountPercent}%</span>
+                  <s className="hidden md:inline text-sm font-normal text-muted">
+                    {money(p.mrpAtMin)}
+                  </s>
+                  <span className="text-xs md:text-sm text-amber">−{p.discountPercent}%</span>
                 </>
               )}
             </div>

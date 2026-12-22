@@ -102,7 +102,7 @@ export function CartLine({ line: l, mini, review }) {
   const to = '/products/' + l.slug + '?variant=' + l.variantId;
   if (!l.qty) return null;
   return (
-    <article className="flex gap-4 border-b border-line py-5">
+    <article className="flex gap-3 md:gap-4 border-b border-line py-5">
       <Link
         className={'shrink-0 ' + (mini || review ? 'w-[72px]' : 'w-24 md:w-36')}
         onClick={() => show(false)}
@@ -110,12 +110,12 @@ export function CartLine({ line: l, mini, review }) {
       >
         <Picture image={{ url: l.image, alt: l.name }} />
       </Link>
-      <div className="stack flex-1 gap-2 text-sm">
+      <div className="stack flex-1 gap-1.5 text-[13px] md:text-sm">
         <div className="flex items-start justify-between gap-2">
           <Link
             className={
               'font-display leading-tight ' +
-              (mini || review ? 'text-lg' : 'text-[17px] md:text-[22px]')
+              (mini || review ? 'text-base md:text-lg' : 'text-[17px] md:text-[22px]')
             }
             onClick={() => show(false)}
             to={to}
@@ -135,7 +135,7 @@ export function CartLine({ line: l, mini, review }) {
           </div>
         )}
         {l.lineDiscount > 0 && (
-          <span className="text-amber">
+          <span className="text-amber max-md:text-xs">
             {money(l.lineSubtotal)} − {money(l.lineDiscount)} coupon
           </span>
         )}
@@ -195,17 +195,25 @@ function Basket({ mini = false }) {
     </div>
   );
   return (
-    <div className={mini ? 'stack p-5' : 'split'}>
+    <div className={mini ? 'stack min-h-full p-5 md:p-6' : 'split'}>
       <div>
         {mini && bar}
         {q.lines.map((l) => (
           <CartLine key={l.variantId} line={l} mini={mini} />
         ))}
       </div>
-      <div className={'stack ' + (mini ? '' : 'rounded-card bg-wax p-6 md:p-8')}>
+      <div
+        className={
+          'stack ' +
+          (mini
+            ? 'mt-auto grid grid-cols-2 gap-3 [&>div]:col-span-full [&>p]:col-span-full [&>.pill]:px-2'
+            : 'rounded-card bg-wax p-5 md:p-8')
+        }
+      >
         {!mini && (
           <>
-            <h2 className="text-sm font-medium">Coupon code</h2>
+            <h2 className="small-title hidden md:block">Order summary</h2>
+            <h3 className="text-sm font-medium">Coupon code</h3>
             <Coupon q={q} />
           </>
         )}
@@ -225,7 +233,9 @@ function Basket({ mini = false }) {
           </>
         )}
         {!q.storeOpen ? (
-          <p role="alert">{s?.closedMessage}</p>
+          <p role="alert" className="bg-surface p-4 rounded-input">
+            {s?.closedMessage || 'Orders are paused right now.'}
+          </p>
         ) : (
           q.canCheckout && (
             <Link className="pill" to="/checkout" onClick={close}>
@@ -234,7 +244,7 @@ function Basket({ mini = false }) {
           )
         )}
         {mini ? (
-          <Link className="pill outline-btn" to="/cart" onClick={close}>
+          <Link className="pill outline-btn col-start-1 row-start-2" to="/cart" onClick={close}>
             View cart
           </Link>
         ) : (
@@ -247,7 +257,7 @@ function Basket({ mini = false }) {
   );
 }
 export function MiniCart() {
-  const { open, show, coupon } = useCart();
+  const { open, show, coupon, items } = useCart();
   const [params] = useSearchParams();
   const code = params.get('coupon');
   useEffect(() => {
@@ -258,7 +268,7 @@ export function MiniCart() {
       open={open}
       onOpenChange={show}
       side={window.matchMedia('(max-width:767px)').matches ? 'bottom' : 'right'}
-      title="Your cart"
+      title={'Your cart (' + items.reduce((n, l) => n + l.qty, 0) + ')'}
     >
       <Basket mini />
     </Sheet>

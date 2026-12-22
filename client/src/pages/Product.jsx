@@ -188,7 +188,7 @@ function Buy({ p, v, choose, s }) {
           <Truck className="shrink-0 text-amber" size={20} />
           Free shipping above {money(s.shipping.freeAbove)} · {s.shipping.dispatchText}
         </p>
-        <ul className="grid grid-cols-2 gap-3 text-sm">
+        <ul className="grid md:grid-cols-2 gap-2 md:gap-3 text-sm">
           {p.highlights.map((t) => (
             <li className="flex gap-2" key={t}>
               <Check className="shrink-0 text-amber" size={18} />
@@ -201,7 +201,7 @@ function Buy({ p, v, choose, s }) {
             <summary>Description</summary>
             <p className="whitespace-pre-line">{p.description}</p>
           </details>
-          <details open className="fold">
+          <details open={window.matchMedia('(min-width:768px)').matches} className="fold">
             <summary>Details</summary>
             {details
               .filter((x) => x[1])
@@ -263,9 +263,9 @@ export default function Product() {
           )
         }
       />
-      <div className="mt-8 rounded-card border border-line p-6 md:p-9">
+      <div className="md:mt-8 rounded-card border border-line p-5 md:p-9">
         <h2 className="eyebrow mb-6 text-muted">Product information</h2>
-        <dl className="grid gap-x-10 gap-y-[18px] text-sm md:grid-cols-3">
+        <dl className="grid gap-x-10 text-sm md:grid-cols-3 md:gap-y-[18px]">
           {[
             ['Generic name', p.genericName],
             ['Net quantity', v.weightGrams + ' g'],
@@ -283,17 +283,22 @@ export default function Product() {
               (s.store.email || '[Store email]') + ' · ' + (s.store.phone || '[Phone number]'),
             ],
           ].map(([k, t]) => (
-            <div key={k}>
-              <dt className="mb-1 text-muted">{k}</dt>
-              <dd>{t}</dd>
+            <div
+              className="max-md:flex max-md:justify-between max-md:gap-3 max-md:py-3 max-md:border-b max-md:border-line max-md:last:border-0 max-md:text-[13px]"
+              key={k}
+            >
+              <dt className="mb-1 text-muted max-md:w-[43%] max-md:shrink-0">{k}</dt>
+              <dd className="max-md:text-right break-words">{t}</dd>
             </div>
           ))}
         </dl>
       </div>
       {!!p.related.length && (
         <>
-          <h2 className="heading mt-12">You may also like</h2>
-          <Cards items={p.related} />
+          <h2 className="heading md:mt-12">You may also like</h2>
+          <div className="max-md:[&_.products]:flex max-md:[&_.products]:overflow-x-auto max-md:[&_article]:min-w-[46%]">
+            <Cards items={p.related} />
+          </div>
         </>
       )}
     </section>
