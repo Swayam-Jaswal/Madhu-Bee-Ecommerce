@@ -337,9 +337,9 @@ export default function Orders() {
       <PageMeta title={title} noindex />
       <div className="stack">
         {!o.total && (
-          <div className="panel stack">
-            No orders yet.
-            <Link to="/shop" className="pill self-start">
+          <div className="stack items-center bg-wax py-14 px-5 md:py-20 rounded-card">
+            <h2 className="small-title">No orders yet.</h2>
+            <Link to="/shop" className="pill max-md:w-full">
               Shop candles
             </Link>
           </div>

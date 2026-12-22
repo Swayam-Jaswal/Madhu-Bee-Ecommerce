@@ -155,3 +155,41 @@ input.switch:checked:before {
     width: 72px;
   }
 }
+
+@media (max-width: 767px) {
+  .shop-filters fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 18px;
+  }
+  .shop-filters fieldset label,
+  .shop-filters fieldset a {
+    gap: 6px;
+    border: 1px solid #9c8b70;
+    border-radius: 999px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .shop-filters fieldset label:has(input:checked),
+  .shop-filters fieldset a:has(.bg-propolis) {
+    background: #2b2016;
+    color: #fbf7ef;
+  }
+  .shop-filters fieldset label:focus-within {
+    outline: 2px solid #8a5a0e;
+    outline-offset: 2px;
+  }
+  .shop-filters fieldset input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .shop-filters fieldset a > span {
+    display: none;
+  }
+  .shop-filters {
+    gap: 18px;
+  }
+}

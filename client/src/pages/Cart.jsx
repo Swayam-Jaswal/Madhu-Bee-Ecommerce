@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Truck, ShoppingBag } from 'lucide-react';
+import { Truck } from 'lucide-react';
 import { useCart } from '@/lib/cart';
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/lib/api';
@@ -72,7 +72,11 @@ export function Coupon({ q }) {
       >
         <input
           aria-label="Coupon code"
-          className="box flex-1 uppercase placeholder:normal-case"
+          className={
+            'box flex-1 uppercase placeholder:normal-case ' +
+            (q.coupon?.error ? 'border-error' : '')
+          }
+          aria-invalid={!!q.coupon?.error}
           placeholder="Coupon code"
           maxLength={20}
           value={value}
@@ -102,7 +106,7 @@ export function CartLine({ line: l, mini, review }) {
   const to = '/products/' + l.slug + '?variant=' + l.variantId;
   if (!l.qty) return null;
   return (
-    <article className="flex gap-3 md:gap-4 border-b border-line py-5">
+    <article className="flex gap-3 md:gap-4 border-b border-line py-4 md:py-5">
       <Link
         className={'shrink-0 ' + (mini || review ? 'w-[72px]' : 'w-24 md:w-36')}
         onClick={() => show(false)}
@@ -159,10 +163,13 @@ export function CartLine({ line: l, mini, review }) {
 }
 export function Empty() {
   return (
-    <div className="stack items-center py-16 text-center">
-      <ShoppingBag size={42} strokeWidth={1.3} />
+    <div className="stack items-center rounded-card bg-wax py-14 px-5 md:py-20 text-center">
       <h2 className="small-title">Your cart is empty</h2>
-      <Link className="pill" to="/shop" onClick={() => useCart.getState().show(false)}>
+      <Link
+        className="pill max-md:w-full"
+        to="/shop"
+        onClick={() => useCart.getState().show(false)}
+      >
         Shop candles
       </Link>
     </div>
@@ -236,12 +243,14 @@ function Basket({ mini = false }) {
           <p role="alert" className="bg-surface p-4 rounded-input">
             {s?.closedMessage || 'Orders are paused right now.'}
           </p>
+        ) : q.canCheckout ? (
+          <Link className="pill" to="/checkout" onClick={close}>
+            Checkout <span aria-hidden="true">→</span>
+          </Link>
         ) : (
-          q.canCheckout && (
-            <Link className="pill" to="/checkout" onClick={close}>
-              Checkout <span aria-hidden="true">→</span>
-            </Link>
-          )
+          <button disabled className="pill">
+            Checkout
+          </button>
         )}
         {mini ? (
           <Link className="pill outline-btn col-start-1 row-start-2" to="/cart" onClick={close}>
@@ -278,13 +287,15 @@ export function MiniCart() {
 export default function Cart() {
   const n = useCart((s) => s.items.reduce((sum, i) => sum + i.qty, 0));
   return (
-    <section className="wrap stack gap-8 pt-8 pb-24 md:pt-12">
+    <section className="wrap stack gap-5 pt-6 pb-12 md:gap-8 md:pb-24 md:pt-12">
       <PageMeta title="Your cart" noindex />
       <div className="flex items-baseline gap-4">
         <h1 className="title">Your cart</h1>
-        <span className="text-muted">
-          {n} {n === 1 ? 'item' : 'items'}
-        </span>
+        {n > 0 && (
+          <span className="text-muted">
+            {n} {n === 1 ? 'item' : 'items'}
+          </span>
+        )}
       </div>
       <Basket />
     </section>

@@ -1,4 +1,4 @@
-import { SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal, Hexagon, Search } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -61,10 +61,16 @@ export default function Shop() {
       () => change({ category: null }),
     ],
     range && [range[0], () => change({ underPrice: null, minPrice: null, maxPrice: null })],
+    !range &&
+      (f.minPrice || f.maxPrice || f.underPrice) && [
+        'Price',
+        () => change({ underPrice: null, minPrice: null, maxPrice: null }),
+      ],
     f.inStock && ['In stock only', () => change({ inStock: null })],
   ].filter(Boolean);
+  const noResults = first && count === 0 && !chips.length && f.q;
   const filters = (
-    <div className="stack gap-7 text-sm [&_fieldset]:border-b [&_fieldset]:border-line [&_fieldset]:pb-6 [&_input]:size-5 [&_label]:flex [&_label]:min-h-10 [&_label]:cursor-pointer [&_label]:items-center [&_label]:gap-3 [&_legend]:mb-3 [&_legend]:text-xs [&_legend]:font-semibold [&_legend]:tracking-eyebrow [&_legend]:uppercase">
+    <div className="shop-filters stack gap-7 text-sm [&_fieldset]:border-b [&_fieldset]:border-line [&_fieldset]:pb-6 [&_input]:size-5 [&_label]:flex [&_label]:min-h-10 [&_label]:cursor-pointer [&_label]:items-center [&_label]:gap-3 [&_legend]:mb-3 [&_legend]:text-xs [&_legend]:font-semibold [&_legend]:tracking-eyebrow [&_legend]:uppercase">
       <fieldset>
         <legend>Category</legend>
         {cats.data?.map((c) =>
@@ -138,23 +144,26 @@ export default function Shop() {
     </div>
   );
   return (
-    <section className="wrap stack gap-6 pt-5 pb-24 md:gap-8 md:pt-8">
+    <section className="wrap stack gap-4 pt-5 pb-14 md:pb-24 md:gap-8 md:pt-8">
       <PageMeta
         title={title}
         description={cat?.description || 'Shop hand-poured Himalayan beeswax candles.'}
       />
       <div className="text-sm text-muted">
-        <Link to="/">Home</Link> / <Link to="/shop">Shop</Link>
-        {cat && ' / ' + cat.name}
+        <Link to="/">Home</Link> / {f.q ? 'Search' : cat ? cat.name : <Link to="/shop">Shop</Link>}
       </div>
-      <div className={'between ' + (cat ? 'overflow-hidden rounded-card bg-wax' : 'items-end')}>
-        <div className={cat ? 'stack p-7 md:p-12' : ''}>
+      <div
+        className={'between ' + (cat ? 'overflow-hidden rounded-card bg-wax gap-0' : 'items-end')}
+      >
+        <div className={cat ? 'stack p-5 gap-2 w-full md:w-[64%] md:p-12' : ''}>
           <h1 className="title md:text-[56px]">{title}</h1>
-          {cat && <p className="text-muted">{cat.description}</p>}
+          {cat && (
+            <p className="text-muted text-[15px] leading-relaxed md:text-base">{cat.description}</p>
+          )}
         </div>
         {cat ? (
-          <div className="hidden w-[36%] md:block">
-            <Picture image={cat.image} className="h-64 object-contain" />
+          <div className="max-md:order-first w-full md:w-[36%]">
+            <Picture image={cat.image} className="h-[180px] md:h-64 object-cover rounded-none" />
           </div>
         ) : (
           <span className="hidden text-sm text-muted md:block">
@@ -163,9 +172,9 @@ export default function Shop() {
         )}
       </div>
       {f.q && (
-        <form action="/search" className="flex max-w-xl gap-3">
+        <form action="/search" className="relative flex max-w-xl gap-3">
           <input
-            className="box flex-1 rounded-full"
+            className="box flex-1 rounded-full pl-11"
             aria-label="Search candles"
             name="q"
             minLength={2}
@@ -173,98 +182,110 @@ export default function Shop() {
             key={f.q}
             defaultValue={f.q}
           />
-          <button className="pill">Search</button>
+          <Search size={17} className="absolute left-4 top-[17px] text-muted" />
+          <button className="pill max-md:sr-only">Search</button>
         </form>
       )}
-      <div className="grid items-start gap-12 md:grid-cols-[minmax(180px,20%)_1fr]">
-        <aside className="hidden md:block">{filters}</aside>
-        <Sheet title="Filters" side="bottom" open={open} onOpenChange={show}>
-          <div className="stack p-5">
-            {filters}
-            <button onClick={clear} className="link">
-              Clear all
-            </button>
-            <button className="pill" onClick={() => show(false)}>
-              Show {count} candles
-            </button>
-          </div>
-        </Sheet>
-        <div className="stack gap-7">
-          <div className="between border-line text-sm md:border-b md:pb-5">
-            <button
-              className="pill outline-btn min-h-11 flex-1 px-3 md:hidden"
-              onClick={() => show(true)}
-            >
-              <SlidersHorizontal size={16} />
-              Filters {chips.length > 0 && '(' + chips.length + ')'}
-            </button>
-            <div className="order-last flex max-w-full gap-2 overflow-x-auto whitespace-nowrap md:order-first md:flex-wrap">
-              {chips.map(([name, remove]) => (
-                <button className="rounded-full bg-wax px-3 py-2" key={name} onClick={remove}>
-                  {name} ×
-                </button>
-              ))}
-              {!!chips.length && (
-                <button className="link" onClick={clear}>
-                  Clear all
-                </button>
-              )}
-            </div>
-            <label>
-              <span className="mr-2 hidden text-muted md:inline">Sort</span>
-              <select
-                aria-label="Sort"
-                value={f.sort ?? 'featured'}
-                onChange={(e) => change({ sort: e.target.value })}
-                className="box min-h-11 rounded-full text-sm"
-              >
-                <option value="featured">Featured</option>
-                <option value="newest">Newest</option>
-                <option value="price_asc">Price: low to high</option>
-                <option value="price_desc">Price: high to low</option>
-                <option value="bestselling">Bestselling</option>
-              </select>
-            </label>
-          </div>
-          {!first ? (
-            <Load query={result} />
-          ) : count ? (
-            <>
-              <p className="text-sm text-muted md:hidden">{count} candles</p>
-              <Cards items={items} listing />
-              <p className="text-center text-sm text-muted">
-                Showing {items.length} of {count}
-              </p>
-              {result.hasNextPage && (
-                <button
-                  className="pill outline-btn self-center"
-                  disabled={result.isFetching}
-                  onClick={() => result.fetchNextPage()}
-                >
-                  Load more
-                </button>
-              )}
-            </>
-          ) : (
-            <div className="stack items-center py-16 text-center">
-              <h2 className="small-title">
-                {f.q && !chips.length
-                  ? 'No results for “' + f.q + '”.'
-                  : 'No candles match these filters.'}
-              </h2>
-              {chips.length ? (
-                <button className="pill" onClick={clear}>
-                  Clear filters
-                </button>
-              ) : (
-                <Link className="pill" to="/shop">
-                  Browse all candles
-                </Link>
-              )}
-            </div>
-          )}
+      {noResults ? (
+        <div className="stack items-center text-center py-10 md:py-14 border-t border-line">
+          <Hexagon size={64} strokeWidth={1.25} className="hidden md:block text-honey" />
+          <h2 className="small-title">No results for “{f.q}”.</h2>
+          <p className="text-muted">Check the spelling, or try “pillar” or “tealight”.</p>
+          <Link to="/shop" className="pill max-md:w-full">
+            Browse all candles
+          </Link>
         </div>
-      </div>
+      ) : (
+        <div className="grid items-start gap-12 md:grid-cols-[minmax(180px,20%)_1fr]">
+          <aside className="hidden md:block">{filters}</aside>
+          <Sheet title="Filters" side="bottom" open={open} onOpenChange={show}>
+            <div className="stack p-5 pt-1">
+              {filters}
+              <button onClick={clear} className="link">
+                Clear all
+              </button>
+              <button className="pill" onClick={() => show(false)}>
+                Show {count} candles
+              </button>
+            </div>
+          </Sheet>
+          <div className="stack gap-4 md:gap-7">
+            <div className="between border-line text-sm md:border-b md:pb-5">
+              <button
+                className="pill outline-btn min-h-11 flex-1 px-3 md:hidden"
+                onClick={() => show(true)}
+              >
+                <SlidersHorizontal size={16} />
+                Filters {chips.length > 0 && '(' + chips.length + ')'}
+              </button>
+              <div className="order-last flex max-w-full max-md:w-full max-md:empty:hidden gap-2 overflow-x-auto whitespace-nowrap md:order-first md:flex-wrap">
+                {chips.map(([name, remove]) => (
+                  <button className="rounded-full bg-wax px-3 py-2" key={name} onClick={remove}>
+                    {name} ×
+                  </button>
+                ))}
+                {!!chips.length && (
+                  <button className="link" onClick={clear}>
+                    Clear all
+                  </button>
+                )}
+              </div>
+              <label>
+                <span className="mr-2 hidden text-muted md:inline">Sort</span>
+                <select
+                  aria-label="Sort"
+                  value={f.sort ?? 'featured'}
+                  onChange={(e) => change({ sort: e.target.value })}
+                  className="box min-h-11 rounded-full text-sm"
+                >
+                  <option value="featured">Featured</option>
+                  <option value="newest">Newest</option>
+                  <option value="price_asc">Price: low to high</option>
+                  <option value="price_desc">Price: high to low</option>
+                  <option value="bestselling">Bestselling</option>
+                </select>
+              </label>
+            </div>
+            {!first ? (
+              <Load query={result} />
+            ) : count ? (
+              <>
+                <p className="text-sm text-muted md:hidden">{count} candles</p>
+                <Cards items={items} listing />
+                <p className="text-center text-sm text-muted">
+                  Showing {items.length} of {count}
+                </p>
+                {result.hasNextPage && (
+                  <button
+                    className="pill outline-btn self-center max-md:w-full"
+                    disabled={result.isFetching}
+                    onClick={() => result.fetchNextPage()}
+                  >
+                    Load more
+                  </button>
+                )}
+              </>
+            ) : (
+              <div className="stack items-center py-16 text-center">
+                <h2 className="small-title">
+                  {f.q && !chips.length
+                    ? 'No results for “' + f.q + '”.'
+                    : 'No candles match these filters.'}
+                </h2>
+                {chips.length ? (
+                  <button className="pill" onClick={clear}>
+                    Clear filters
+                  </button>
+                ) : (
+                  <Link className="pill" to="/shop">
+                    Browse all candles
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

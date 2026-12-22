@@ -40,6 +40,7 @@ export default function Checkout() {
     query = useQuote(),
     { user } = useAuth(),
     settings = useSettings();
+  const [changed, setChanged] = useState(null);
   const [chosen, select] = useState(''),
     [adding, add] = useState(false),
     [gift, toggleGift] = useState(false),
@@ -58,6 +59,7 @@ export default function Checkout() {
   async function pay() {
     if (busy) return;
     wait(true);
+    setChanged(null);
     fail('');
     const data = {
       addressId,
@@ -117,21 +119,47 @@ export default function Checkout() {
     } catch (e) {
       if (e.code === 'CART_CHANGED') {
         query.refetch();
-        fail('Some items changed — please review your updated cart.');
+        setChanged(
+          q.lines.flatMap((old) => {
+            const fresh = e.details?.lines?.find((l) => l.variantId === old.variantId);
+            if (!fresh) return [];
+            if (!fresh.qty) return [old.name + ' · No longer available'];
+            if (fresh.qty !== old.qty) return [old.name + ' · Quantity adjusted to ' + fresh.qty];
+            if (fresh.unitPrice !== old.unitPrice)
+              return [
+                old.name +
+                  ' · Price changed from ' +
+                  money(old.unitPrice) +
+                  ' to ' +
+                  money(fresh.unitPrice),
+              ];
+            return [];
+          }),
+        );
+        globalThis.scrollTo(0, 0);
       } else fail(e.message);
       if (e.status && e.code !== 'PAYMENT_STARTING') key.current = null;
       wait(false);
     }
   }
   return (
-    <section className="wrap stack gap-7 pt-8 pb-24 md:pt-10">
+    <section className="wrap stack gap-5 pt-6 pb-12 md:pb-24 md:gap-7 md:pt-10 max-md:[&_.panel]:p-4 max-md:[&_.panel]:gap-3 max-md:[&_.small-title]:text-[21px]">
       <PageMeta title="Checkout" noindex />
       <Link className="text-sm font-medium" to="/cart">
         ← Back to cart
       </Link>
       <h1 className="title">Checkout</h1>
-      <div className="split">
-        <div className="stack gap-7">
+      {changed && (
+        <div role="alert" className="rounded-panel p-5 bg-[#f6e6c2] text-sm leading-relaxed">
+          <strong>Some items changed — please review</strong>
+          {changed.map((line, i) => (
+            <p key={i}>{line}</p>
+          ))}
+          <p>Updated total · {money(q.total)}</p>
+        </div>
+      )}
+      <div className="split max-md:gap-5">
+        <div className="stack gap-4 md:gap-7">
           <section className="panel stack">
             <Heading n={1}>Delivery address</Heading>
             <div className="grid gap-4 lg:grid-cols-2">
@@ -203,7 +231,7 @@ export default function Checkout() {
             {gift && (
               <>
                 <label className="stack gap-2 text-sm">
-                  Your note
+                  <span className="max-md:hidden">Your note</span>
                   <textarea
                     aria-label="Gift note"
                     className="box"
@@ -225,7 +253,7 @@ export default function Checkout() {
             ))}
           </section>
         </div>
-        <div className="stack rounded-card md:bg-wax md:p-8 md:sticky md:top-6">
+        <div className="stack rounded-card max-md:[&_p]:text-[13px] md:bg-wax md:p-8 md:sticky md:top-6">
           <h2 className="small-title max-md:hidden">Payment</h2>
           <Coupon q={q} />
           <Totals pricing={q} code={q.coupon?.code} />
