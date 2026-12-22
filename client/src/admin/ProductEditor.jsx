@@ -334,6 +334,27 @@ function Editor({ initial, categories }) {
         </>
       }
     >
+      {dirty && (
+        <div className="between bg-[#f6e6c2] rounded-input py-3 px-5">
+          <strong>You have unsaved changes.</strong>
+          <div className="flex gap-3">
+            <button
+              className="pill outline-btn"
+              disabled={save.isPending}
+              onClick={() => {
+                set({ ...initial, variants: initial.variants.filter((v) => !v.retired) });
+                mark(false);
+                save.reset();
+              }}
+            >
+              Discard
+            </button>
+            <button className="pill" disabled={save.isPending} onClick={update}>
+              Save changes
+            </button>
+          </div>
+        </div>
+      )}
       {save.error && (
         <p role="alert" className="text-error">
           {problem(save.error)}
@@ -486,10 +507,14 @@ function Editor({ initial, categories }) {
               onChange={(isFeatured) => patch({ isFeatured })}
             />
             {field('sortOrder', 'Sort order', { type: 'number' })}
-            <button className="pill" disabled={save.isPending} onClick={update}>
-              Save
-            </button>
           </Panel>
+          <div className="stack gap-1.5 rounded-panel bg-wax p-5">
+            <span className="eyebrow text-muted">Total stock</span>
+            <strong className="font-display font-normal text-[30px]">
+              {p.variants.filter((v) => v.isActive).reduce((n, v) => n + (v.stock || 0), 0)}
+            </strong>
+            <span>Across {p.variants.filter((v) => v.isActive).length} active variants</span>
+          </div>
         </div>
       </div>
     </AdminPage>

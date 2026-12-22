@@ -123,9 +123,9 @@ export function Products() {
                 <Link className="link" to={path}>
                   Edit
                 </Link>
-                <details>
+                <details name="product-menu" className="relative">
                   <summary aria-label="More actions">•••</summary>
-                  <div className="stack items-start gap-2 py-2">
+                  <div className="stack items-start gap-3 bg-surface shadow-float p-4 rounded-panel absolute z-10 right-5 min-w-36">
                     <button
                       onClick={() =>
                         save.mutate(async () =>
@@ -422,17 +422,39 @@ function CouponForm({ initial }) {
     >
       <div className="columns">
         <div className="stack">
-          <Panel title="Coupon details">
-            {field('code', 'Code *')}
-            {field('description', 'Description shown to customers')}
-            {field('type', 'Type *', Field, {
-              options: [
-                ['percent', 'Percent off'],
-                ['flat', 'Flat amount off'],
-                ['free_shipping', 'Free shipping'],
-              ],
-              onChange: (type) => set({ ...c, type, value: type === 'percent' ? 10 : 0 }),
-            })}
+          <Panel title="Code">
+            <div className="fields">
+              {field('code', 'Code *')}
+              {field('description', 'Description shown to customers')}
+            </div>
+          </Panel>
+          <Panel title="Offer">
+            <fieldset className="grid gap-3 md:grid-cols-3">
+              <legend className="text-[13px] font-medium mb-2">Type *</legend>
+              {[
+                ['percent', 'Percent off', '10%'],
+                ['flat', 'Flat amount off', '₹100'],
+                ['free_shipping', 'Free shipping', 'Shipping on us'],
+              ].map(([key, label, sample]) => (
+                <label
+                  key={key}
+                  className={
+                    'rounded-input p-4 border cursor-pointer ' +
+                    (c.type === key ? 'border-propolis bg-ivory' : 'border-line')
+                  }
+                >
+                  <input
+                    type="radio"
+                    name="type"
+                    value={key}
+                    checked={c.type === key}
+                    onChange={() => set({ ...c, type: key, value: key === 'percent' ? 10 : 0 })}
+                  />{' '}
+                  <b className="text-[13px]">{label}</b>
+                  <p className="text-muted text-xs ml-4 mt-1">{sample}</p>
+                </label>
+              ))}
+            </fieldset>
             <div className="fields">
               {c.type === 'percent' ? (
                 <>
@@ -462,10 +484,18 @@ function CouponForm({ initial }) {
               })}
               {field('perUserLimit', 'Uses per customer', Field, { type: 'number' })}
             </div>
-            {field('firstOrderOnly', 'First order only', Toggle)}
+            <div className="between">
+              {field('firstOrderOnly', 'First order only', Toggle)}
+              {field('isActive', 'Active', Toggle)}
+            </div>
           </Panel>
         </div>
-        <Panel title="Summary">
+        <section className="stack bg-propolis text-ivory rounded-panel p-5">
+          <span className="eyebrow text-honey">How customers see it</span>
+          <div className="bg-surface rounded-input p-4 text-propolis">
+            <b>{c.code?.toUpperCase() || 'Coupon code'}</b>
+            <p>{c.description || offer(c)}</p>
+          </div>
           <p>
             {offer(c)}
             {c.minSubtotal > 0 && ', on orders above ' + money(c.minSubtotal)}.{' '}
@@ -473,13 +503,15 @@ function CouponForm({ initial }) {
             {c.perUserLimit} per customer.{' '}
             {c.endsAt && 'Valid until ' + formatDateTime(c.endsAt) + '.'}
           </p>
-          {field('isActive', 'Active', Toggle)}
           {c.id && (
-            <Link className="link" to={'/admin/orders?status=all&coupon=' + initial.code}>
+            <Link
+              className="link text-honey"
+              to={'/admin/orders?status=all&coupon=' + initial.code}
+            >
               View orders
             </Link>
           )}
-        </Panel>
+        </section>
       </div>
     </AdminPage>
   );

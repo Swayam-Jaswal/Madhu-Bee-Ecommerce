@@ -42,7 +42,7 @@ export function Pager({ data, change }) {
       <span>
         Showing {(page - 1) * limit + 1}–{Math.min(total, page * limit)} of {total}
       </span>
-      <div className="flex gap-4">
+      <div className="flex gap-2 [&_button]:border [&_button]:rounded-full [&_button]:border-input-border [&_button]:px-4 [&_button]:py-2">
         <button disabled={page === 1} onClick={() => change({ page: page - 1 })}>
           ← Previous
         </button>

@@ -78,7 +78,7 @@ export function Documents({ o }) {
     </div>
   );
 }
-export function OrderItems({ o, admin = false }) {
+export function OrderItems({ o }) {
   return (
     <div>
       {o.items.map((l) => (
@@ -91,11 +91,6 @@ export function OrderItems({ o, admin = false }) {
               {l.name}
             </h3>
             {l.variantLabel} · Qty {l.qty}
-            {admin && (
-              <p>
-                {l.sku} · {money(l.unitPrice)} each · MRP {money(l.unitMrp)}
-              </p>
-            )}
             {l.lineDiscount > 0 && (
               <p>
                 {money(l.lineSubtotal)} − {money(l.lineDiscount)}
@@ -106,38 +101,6 @@ export function OrderItems({ o, admin = false }) {
         </div>
       ))}
     </div>
-  );
-}
-export function Tracking({ o }) {
-  return (
-    o.shipment?.courier && (
-      <section className="panel stack">
-        <h2 className="small-title">Tracking</h2>
-        <p>
-          {o.shipment.courier} · {o.shipment.trackingNumber}
-        </p>
-        {o.shipment.trackingUrl && (
-          <a className="link" href={o.shipment.trackingUrl}>
-            Track your order
-          </a>
-        )}
-      </section>
-    )
-  );
-}
-export function History({ o, admin = false }) {
-  return (
-    <ol className="stack">
-      {(admin ? o.statusHistory : o.timeline).map((h, i) => (
-        <li key={i} className="between border-l-2 border-honey pl-4">
-          <span>
-            {names[h.status]} {admin && '· ' + (h.by?.name || 'System')}
-          </span>
-          <span className="text-sm text-muted">{formatDateTime(h.at)}</span>
-          {admin && h.note && <p className="w-full text-sm">{h.note}</p>}
-        </li>
-      ))}
-    </ol>
   );
 }
 function Confirmation({ q }) {

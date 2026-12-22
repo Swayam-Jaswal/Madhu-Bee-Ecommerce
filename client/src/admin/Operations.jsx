@@ -4,8 +4,8 @@ import { Link, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { AdminPage } from './components/AdminPage';
 import { Field, Money, Panel, Pager, Table, Toggle, Upload, useFilters, useSave } from './Shared';
-import { Badge, Documents, History, OrderItems, Tracking } from '@/pages/Orders';
-import { Load, Address, Totals, useGet } from '@/components/Store';
+import { Badge, Documents } from '@/pages/Orders';
+import { Load, Address, Totals, Picture, useGet } from '@/components/Store';
 import { Sheet } from '@/components/ui/sheet';
 import { api } from '@/lib/api';
 import { formatMoney as money } from '@/lib/money';
@@ -314,6 +314,9 @@ export function Order({ print = false }) {
       actions={
         <>
           <Badge status={o.status} admin />
+          <Link className="pill outline-btn" to="packing-slip">
+            Print packing slip
+          </Link>
           {actions.map((k) => (
             <button
               key={k}
@@ -338,31 +341,87 @@ export function Order({ print = false }) {
       )}
       <div className="columns">
         <div className="stack">
-          <Panel
-            title="Items"
-            action={
-              <Link className="link" to="packing-slip">
-                Print packing slip
-              </Link>
-            }
-          >
-            <OrderItems o={o} admin />
-            {o.coupon && (
-              <p>
-                {o.coupon.code} · {o.coupon.description}
-              </p>
-            )}
-            <Totals pricing={o.pricing} code={o.coupon?.code} />
-          </Panel>
-          {o.giftNote && <Panel title="Gift note">{o.giftNote}</Panel>}
-          <Panel title="Payment">
-            <p>
-              {p?.method?.toUpperCase()} {money(p?.amountPaid)} · {formatDateTime(p?.paidAt)}
-            </p>
-            <p>
-              {p?.razorpayPaymentId} · {p?.razorpayOrderId}
-            </p>
-          </Panel>
+          <div className="panel stack">
+            <Table headers={['Item', 'Price', 'Qty', 'Subtotal', 'Discount', 'Total']}>
+              {o.items.map((l) => (
+                <tr key={l.variantId}>
+                  <td>
+                    <div className="flex gap-2 items-center">
+                      <div className="w-11 shrink-0">
+                        <Picture image={{ alt: l.name, url: l.image }} />
+                      </div>
+                      <div>
+                        <b>{l.name}</b>
+                        <p className="text-xs text-muted">
+                          {l.variantLabel} · {l.sku}
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    {money(l.unitPrice)}
+                    {l.unitMrp > l.unitPrice && (
+                      <s className="block text-xs text-muted">{money(l.unitMrp)}</s>
+                    )}
+                  </td>
+                  <td>{l.qty}</td>
+                  <td>{money(l.lineSubtotal)}</td>
+                  <td>{money(l.lineDiscount)}</td>
+                  <td>
+                    <b>{money(l.lineTotal)}</b>
+                  </td>
+                </tr>
+              ))}
+            </Table>
+            <div className="flex justify-between gap-5 flex-wrap text-xs">
+              <p>{o.coupon && o.coupon.code + ' · ' + (o.coupon.description || '')}</p>
+              <div className="w-72 max-w-full [&_.between]:text-sm">
+                <Totals pricing={o.pricing} code={o.coupon?.code} />
+              </div>
+            </div>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Panel title="Payment">
+              <dl className="grid grid-cols-[36%_1fr] gap-y-2 gap-x-3 text-[13px] [&_dd]:break-all [&_dt]:text-muted">
+                <dt>Method</dt>
+                <dd>{p?.method?.toUpperCase() || '—'}</dd>
+                <dt>Amount paid</dt>
+                <dd>{money(p?.amountPaid ?? 0)}</dd>
+                <dt>Paid at</dt>
+                <dd>{formatDateTime(p?.paidAt) || '—'}</dd>
+                <dt>Payment ID</dt>
+                <dd>{p?.razorpayPaymentId || '—'}</dd>
+                <dt>Order ID</dt>
+                <dd>{p?.razorpayOrderId || '—'}</dd>
+              </dl>
+            </Panel>
+            <Panel title="Shipment">
+              {o.shipment?.courier ? (
+                <dl className="grid grid-cols-[36%_1fr] gap-y-2 gap-x-3 text-[13px] [&_dd]:break-words [&_dt]:text-muted">
+                  <dt>Courier</dt>
+                  <dd>{o.shipment.courier}</dd>
+                  <dt>Tracking no.</dt>
+                  <dd>{o.shipment.trackingNumber}</dd>
+                  {o.shipment.trackingUrl && (
+                    <>
+                      <dt>Tracking link</dt>
+                      <dd>
+                        <a href={o.shipment.trackingUrl} className="link">
+                          Open tracking
+                        </a>
+                      </dd>
+                    </>
+                  )}
+                  <dt>Shipped at</dt>
+                  <dd>{formatDateTime(o.shipment.shippedAt) || '—'}</dd>
+                  <dt>Delivered at</dt>
+                  <dd>{formatDateTime(o.shipment.deliveredAt) || 'Not yet'}</dd>
+                </dl>
+              ) : (
+                <p>Not shipped</p>
+              )}
+            </Panel>
+          </div>
           {o.refund && (
             <Panel title="Refund">
               {money(o.refund.amount)} · {o.refund.status} · {o.refund.razorpayRefundId}
@@ -372,7 +431,21 @@ export function Order({ print = false }) {
             </Panel>
           )}
           <Panel title="History">
-            <History o={o} admin />
+            <Table headers={['Status', 'At', 'By', 'Note']}>
+              {o.statusHistory
+                .slice()
+                .reverse()
+                .map((h, i) => (
+                  <tr key={i}>
+                    <td>
+                      <Badge status={h.status} admin />
+                    </td>
+                    <td>{formatDateTime(h.at)}</td>
+                    <td>{h.by?.name || 'System'}</td>
+                    <td>{h.note || '—'}</td>
+                  </tr>
+                ))}
+            </Table>
           </Panel>
         </div>
         <div className="stack">
@@ -406,7 +479,12 @@ export function Order({ print = false }) {
           >
             <Address a={a} />
           </Panel>
-          <Tracking o={o} />
+          {o.giftNote && (
+            <section className="rounded-panel bg-[#f6e6c2] p-5">
+              <h2 className="text-sm font-medium mb-2">Gift note</h2>
+              <p className="font-display text-[18px] italic">“{o.giftNote}”</p>
+            </section>
+          )}
           {o.invoice && (
             <Panel title="Documents">
               {[o.invoice, o.creditNote].filter(Boolean).map((x) => (
