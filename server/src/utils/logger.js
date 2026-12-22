@@ -21,6 +21,11 @@ export const REDACT_PATHS = [
   'err.config.headers',
 ];
 
+// Exclude query strings (including verification tokens), Referer, cookies and request bodies.
+export function requestLog({ id, method, url }) {
+  return { id, method, path: url?.split('?')[0] };
+}
+
 const usePretty = env.NODE_ENV === 'development';
 
 export const logger = pino({

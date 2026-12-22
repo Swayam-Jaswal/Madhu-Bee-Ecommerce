@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import mongoose from 'mongoose';
 import { User } from '../src/models/User.js';
+import * as mail from '../src/services/email/send.js';
 import { outbox } from '../src/services/email/send.js';
 import { client, createUser, lastToken, loggedInClient, PASSWORD } from './helpers.js';
 
@@ -186,9 +187,41 @@ describe('login and logout', () => {
 });
 
 describe('Google sign-in', () => {
+  it('requires an authoritative email and never replaces a different Google identity', async () => {
+    const user = await createUser({
+      email: 'staff@example.com',
+      role: 'admin',
+      googleId: 'linked-subject',
+    });
+    for (const authoritative of [false, true]) {
+      verifyGoogleCredential.mockResolvedValueOnce({
+        googleId: 'new-subject',
+        email: user.email,
+        authoritative,
+        name: 'Staff',
+      });
+      await client()
+        .post('/api/auth/google')
+        .send({ credential: 'x'.repeat(40) })
+        .expect(403);
+    }
+    expect((await User.findById(user._id)).googleId).toBe('linked-subject');
+    verifyGoogleCredential.mockResolvedValueOnce({
+      googleId: 'unverified-subject',
+      email: 'external@example.com',
+      authoritative: false,
+      name: 'Someone',
+    });
+    await client()
+      .post('/api/auth/google')
+      .send({ credential: 'x'.repeat(40) })
+      .expect(403);
+    expect(await User.exists({ email: 'external@example.com' })).toBeNull();
+  });
   it('links Google to an existing email account', async () => {
     const user = await createUser({ email: 'linked@example.com' });
     verifyGoogleCredential.mockResolvedValueOnce({
+      authoritative: true,
       googleId: 'google-123',
       email: 'linked@example.com',
       name: 'Ananya From Google',
@@ -215,6 +248,7 @@ describe('Google sign-in', () => {
       .post('/api/auth/signup')
       .send({ name: 'Half Way', email: 'halfway@example.com' });
     verifyGoogleCredential.mockResolvedValueOnce({
+      authoritative: true,
       googleId: 'google-456',
       email: 'halfway@example.com',
       name: 'Half Way',
@@ -229,6 +263,7 @@ describe('Google sign-in', () => {
     ).toBeNull();
 
     verifyGoogleCredential.mockResolvedValueOnce({
+      authoritative: true,
       googleId: 'google-789',
       email: 'fresh@example.com',
       name: 'Fresh Face',
@@ -249,6 +284,7 @@ describe('Google sign-in', () => {
   it('refuses a blocked account found by googleId', async () => {
     await createUser({ googleId: 'google-blocked', isBlocked: true });
     verifyGoogleCredential.mockResolvedValueOnce({
+      authoritative: true,
       googleId: 'google-blocked',
       email: 'other@example.com',
       name: 'X Y',
@@ -370,4 +406,32 @@ describe('access control', () => {
     expect(blocked.status).toBe(429);
     expect(blocked.body.error.code).toBe('RATE_LIMITED');
   });
+});
+
+it('keeps recovery and resend responses generic during a mail outage', async () => {
+  const send = vi.spyOn(mail, 'sendEmail').mockRejectedValue(Error('Mail unavailable'));
+  try {
+    for (const path of ['forgot-password', 'resend-verification']) {
+      const user = await createUser({ emailVerified: path === 'forgot-password' });
+      const response = await client()
+        .post('/api/auth/' + path)
+        .send({ email: user.email })
+        .expect(200);
+      const unknown = await client()
+        .post('/api/auth/' + path)
+        .send({ email: 'nobody@example.com' })
+        .expect(200);
+      expect(response.body).toEqual(unknown.body);
+    }
+    expect(send).toHaveBeenCalledTimes(2);
+  } finally {
+    send.mockRestore();
+  }
+});
+it('requires a new login after a role change outside the staff dashboard', async () => {
+  const user = await createUser();
+  const c = await loggedInClient(user);
+  await User.updateOne({ _id: user._id }, { role: 'admin' });
+  await c.get('/api/admin/products').expect(401);
+  await (await loggedInClient(user)).get('/api/admin/products').expect(200);
 });

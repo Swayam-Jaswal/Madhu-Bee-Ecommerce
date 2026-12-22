@@ -22,11 +22,13 @@ beforeAll(async () => {
     .withMetadata()
     .toBuffer();
 });
-it('limits catalog permissions and applies both grants and revocation to existing sessions', async () => {
+it('limits catalog permissions and ends old sessions when staff access changes', async () => {
   const member = await createUser();
-  const agent = await loggedInClient(member);
+  let agent = await loggedInClient(member);
   await send(agent, photos).expect(403);
   await owner.post('/api/admin/admins').send({ email: member.email, role: 'catalog' }).expect(204);
+  await agent.get('/api/admin/products').expect(401);
+  agent = await loggedInClient(member);
   await agent.get('/api/admin/products').expect(200);
   expect(
     (await owner.get('/api/admin/admins')).body.some(
@@ -39,7 +41,7 @@ it('limits catalog permissions and applies both grants and revocation to existin
   await agent.post('/api/admin/admins').send({ email: member.email }).expect(403);
   await send(agent, signatures).expect(403);
   await owner.delete('/api/admin/admins/' + member.id).expect(204);
-  await agent.get('/api/admin/products').expect(403);
+  await agent.get('/api/admin/products').expect(401);
 });
 it('compresses photos, strips metadata, serves both sizes and preserves shared images', async () => {
   const p = (await send(editor, photos).expect(201)).body;

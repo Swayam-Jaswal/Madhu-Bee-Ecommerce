@@ -15,7 +15,7 @@ function resendClient() {
 
 /**
  * Sends one email. Throws on failure; callers decide whether that matters
- * (sign-up and reset emails → 502 EMAIL_SEND_FAILED; order emails are logged only).
+ * (initial sign-up returns 502 on failure, recovery and order emails log failures).
  */
 export async function sendEmail({ to, subject, html, text, replyTo, attachments }) {
   let storeEmail = '';

@@ -28,12 +28,13 @@ export function createSessionMiddleware() {
 
 const sessions = () => mongoose.connection.collection('sessions');
 
-/** Log in: new session id (prevents fixation), then store only the user id. */
-export async function logIn(req, userId) {
+/** Log in: new session id (prevents fixation), bind the login to the current role. */
+export async function logIn(req, user) {
   await new Promise((resolve, reject) =>
     req.session.regenerate((err) => (err ? reject(err) : resolve())),
   );
-  req.session.userId = String(userId);
+  req.session.userId = String(user._id);
+  req.session.loginRole = user.role;
   await new Promise((resolve, reject) =>
     req.session.save((err) => (err ? reject(err) : resolve())),
   );

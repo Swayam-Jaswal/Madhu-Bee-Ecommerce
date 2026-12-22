@@ -9,7 +9,13 @@ export async function loadSessionUser(req, res) {
   const id = req.session?.userId;
   if (!id) return null;
   const user = await User.findById(id, FIELDS).lean();
-  if (!user || user.isBlocked || user.deletedAt) {
+  // An existing shopper session cannot inherit a later staff grant.
+  if (
+    !user ||
+    user.isBlocked ||
+    user.deletedAt ||
+    user.role !== (req.session.loginRole ?? 'customer')
+  ) {
     await logOut(req, res);
     return null;
   }

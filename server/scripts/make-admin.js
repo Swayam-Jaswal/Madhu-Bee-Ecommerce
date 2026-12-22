@@ -32,7 +32,7 @@ try {
   } else {
     await User.updateOne({ _id: user._id }, { $set: { role: 'admin' } });
     console.log(
-      `Done: ${user.name} <${email}> is now an admin. Reload the site to see the Admin link.`,
+      `Done: ${user.name} <${email}> is now an admin. Log in again to see the Admin link.`,
     );
   }
 } finally {

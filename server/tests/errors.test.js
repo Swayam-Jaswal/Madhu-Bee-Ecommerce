@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import mongoose from 'mongoose';
 import { z } from 'zod';
+import { requestLog } from '../src/utils/logger.js';
 import { createApp } from '../src/app.js';
 import { AppError } from '../src/utils/AppError.js';
 import { validate } from '../src/middleware/validate.js';
@@ -102,4 +103,15 @@ describe('test database guard', () => {
   it('rejects unrelated local databases', () => {
     expect(() => assertSafeTestDb('mongodb://127.0.0.1:27017/dev')).toThrow(/local/);
   });
+});
+
+it('omits URL parameters, request bodies and referrers from access logs', () => {
+  const log = requestLog({
+    method: 'GET',
+    url: '/reset-password?token=private',
+    id: 'sample',
+    body: { password: 'private' },
+    headers: { cookie: 'private', referer: 'private' },
+  });
+  expect(log).toEqual({ method: 'GET', path: '/reset-password', id: 'sample' });
 });

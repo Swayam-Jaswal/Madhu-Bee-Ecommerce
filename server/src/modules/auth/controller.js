@@ -17,19 +17,19 @@ export async function resendVerification(req, res) {
 
 export async function completeSignup(req, res) {
   const user = await auth.completeSignup(req.valid.body);
-  await logIn(req, user._id);
+  await logIn(req, user);
   res.json({ user: toUserDto(user) });
 }
 
 export async function login(req, res) {
   const user = await auth.login(req.valid.body);
-  await logIn(req, user._id);
+  await logIn(req, user);
   res.json({ user: toUserDto(user) });
 }
 
 export async function google(req, res) {
   const user = await auth.googleSignIn(req.valid.body);
-  await logIn(req, user._id);
+  await logIn(req, user);
   res.json({ user: toUserDto(user) });
 }
 
@@ -54,7 +54,7 @@ export async function forgotPassword(req, res) {
 export async function resetPassword(req, res) {
   const user = await auth.resetPasswordWithToken(req.valid.body);
   await signOutEverywhere(user._id);
-  await logIn(req, user._id);
+  await logIn(req, user);
   res.json({ user: toUserDto(user) });
 }
 

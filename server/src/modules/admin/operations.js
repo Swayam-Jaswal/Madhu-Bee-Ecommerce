@@ -184,6 +184,7 @@ ops.post(
         'NOT_FOUND',
         'Choose a verified customer who does not already have staff access.',
       );
+    await signOutEverywhere(u._id);
     res.sendStatus(204);
   },
 );
@@ -208,5 +209,6 @@ ops.delete('/admins/:id', validate({ params }), async (req, res) => {
       ),
     );
   });
+  await signOutEverywhere(req.valid.params.id);
   res.sendStatus(204);
 });

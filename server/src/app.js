@@ -12,7 +12,7 @@ import express from 'express';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import { env } from './config/env.js';
-import { logger } from './utils/logger.js';
+import { logger, requestLog } from './utils/logger.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { apiNotFound } from './middleware/notFound.js';
 import { healthRouter } from './modules/health/routes.js';
@@ -67,6 +67,7 @@ export function createApp(options = {}) {
   app.use(
     pinoHttp({
       logger,
+      serializers: { req: requestLog, res: ({ statusCode }) => ({ statusCode }) },
       genReqId(req, res) {
         const incoming = req.headers['x-request-id'];
         const id =

@@ -25,6 +25,7 @@ export async function verifyGoogleCredential(credential) {
   }
   return {
     googleId: payload.sub,
+    authoritative: payload.email.toLowerCase().endsWith('@gmail.com') || Boolean(payload.hd),
     email: payload.email.toLowerCase(),
     name: payload.name ?? '',
     picture: payload.picture ?? null,

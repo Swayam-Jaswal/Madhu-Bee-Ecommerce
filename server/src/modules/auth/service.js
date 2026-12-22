@@ -22,19 +22,31 @@ async function deliver(build, to, context) {
     const message = await build();
     await sendEmail({ to, ...message });
   } catch (err) {
-    logger.error({ err, context }, 'Email could not be sent');
+    logger.error({ context, code: err.code }, 'Email could not be sent');
     throw new AppError(502, 'EMAIL_SEND_FAILED', "We couldn't send the email. Please try again.");
   }
 }
 
-async function sendVerification(user) {
+// Responses for recovery and resend must not reveal whether a provider tried to send.
+// Resend runs after token creation. Console transport is synchronous for local use.
+async function privateDelivery(promise) {
+  const handled = promise.catch(() => {}); // deliver already logs failures
+  if (env.EMAIL_TRANSPORT === 'console') await handled;
+}
+
+async function sendVerification(user, resend = false) {
   const t = createToken(DAY);
   await User.updateOne(
     { _id: user._id },
     { $set: { emailVerifyTokenHash: t.hash, emailVerifyExpiresAt: t.expiresAt } },
   );
   const link = `${env.APP_URL}/complete-signup?token=${t.token}`;
-  await deliver(() => confirmEmail({ name: user.name, link }), user.email, 'confirm-email');
+  const sending = deliver(
+    () => confirmEmail({ name: user.name, link }),
+    user.email,
+    'confirm-email',
+  );
+  return resend ? privateDelivery(sending) : sending;
 }
 
 /** POST /api/auth/signup — email first, the password comes after confirming (spec §6.2). */
@@ -75,7 +87,7 @@ export async function resendVerification({ email }) {
     { email, emailVerified: false, isBlocked: false, deletedAt: null },
     'name email',
   ).lean();
-  if (user) await sendVerification(user);
+  if (user) await sendVerification(user, true);
 }
 
 /** POST /api/auth/complete-signup → the verified user (caller logs them in). */
@@ -128,7 +140,7 @@ export async function login({ email, password }) {
 }
 
 /** POST /api/auth/google (spec §6.4). */
-export async function googleSignIn({ credential }) {
+export async function googleSignIn({ credential }, retry = true) {
   const g = await verifyGoogleCredential(credential);
   const now = new Date();
 
@@ -140,6 +152,13 @@ export async function googleSignIn({ credential }) {
     return user;
   }
 
+  // A verified third-party email can change ownership outside Google's control.
+  if (!g.authoritative)
+    throw new AppError(
+      403,
+      'EMAIL_SIGN_IN_REQUIRED',
+      'Please use email sign-up or sign in with your password for this address.',
+    );
   // 2. Existing account with this email: link Google to it.
   user = await User.findOne({ email: g.email, deletedAt: null }).lean();
   if (user) {
@@ -152,7 +171,18 @@ export async function googleSignIn({ credential }) {
       lastLoginAt: now,
     };
     if (!user.avatarUrl && g.picture) set.avatarUrl = g.picture;
-    return User.findByIdAndUpdate(user._id, { $set: set }, { returnDocument: 'after' }).lean();
+    const linked = await User.findOneAndUpdate(
+      { _id: user._id, email: g.email, googleId: null, deletedAt: null, isBlocked: false },
+      { $set: set },
+      { returnDocument: 'after' },
+    ).lean();
+    if (!linked)
+      throw new AppError(
+        403,
+        'EMAIL_SIGN_IN_REQUIRED',
+        'Sign in with the original Google account or your password.',
+      );
+    return linked;
   }
 
   // 3. New account.
@@ -169,8 +199,8 @@ export async function googleSignIn({ credential }) {
     });
     return created.toObject();
   } catch (err) {
-    if (err?.code !== 11000) throw err;
-    return googleSignIn({ credential }); // created by a parallel request: retry once through step 1/2
+    if (err?.code !== 11000 || !retry) throw err;
+    return googleSignIn({ credential }, false); // created by a parallel request: retry once through step 1/2
   }
 }
 
@@ -187,7 +217,9 @@ export async function forgotPassword({ email }) {
     { $set: { passwordResetTokenHash: t.hash, passwordResetExpiresAt: t.expiresAt } },
   );
   const link = `${env.APP_URL}/reset-password?token=${t.token}`;
-  await deliver(() => resetPassword({ name: user.name, link }), user.email, 'reset-password');
+  await privateDelivery(
+    deliver(() => resetPassword({ name: user.name, link }), user.email, 'reset-password'),
+  );
 }
 
 /** POST /api/auth/reset-password → the user (caller signs out everywhere and logs in). */
