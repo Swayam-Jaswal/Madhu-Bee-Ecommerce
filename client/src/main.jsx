@@ -13,10 +13,6 @@ import './store.css';
 import { queryClient } from '@/lib/queryClient';
 import { router } from '@/App';
 
-// Head tags injected by the server are for crawlers and link previews; in the browser React
-// manages <title>/<meta> itself (spec §16).
-document.querySelectorAll('[data-server-head]').forEach((el) => el.remove());
-
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>

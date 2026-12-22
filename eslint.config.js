@@ -5,6 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 export default [
   { ignores: ['**/node_modules/**', 'client/dist/**', 'coverage/**', 'design/**', 'Docs/**'] },
   js.configs.recommended,
+  { files: ['shared/**/*.js'], languageOptions: { globals: { URL: 'readonly' } } },
   {
     files: ['server/**/*.js', '*.js', 'loadtest/**/*.js', 'client/vite.config.js'],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: { ...globals.node } },

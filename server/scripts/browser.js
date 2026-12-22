@@ -117,6 +117,15 @@ try {
   assert.match(html, /<title[^>]*>Classic Honeycomb Pillar/);
   assert.match(html, /property="og:image" content="[^"]+candle-pillar/);
   assert.ok((await (await ctx.request.get(url + '/sitemap.xml')).text()).includes(url + product));
+  const schema = JSON.parse(
+    html.match(/<script type="application\/ld\+json"[^>]*>(.*)<\/script>/)[1],
+  );
+  assert.equal(schema['@type'], 'ProductGroup');
+  const sensitive = await ctx.request.get(url + '/reset-password?token=example');
+  assert.match(sensitive.headers()['cache-control'], /no-store/);
+  assert.equal(sensitive.headers()['referrer-policy'], 'no-referrer');
+  assert.equal(sensitive.headers()['x-robots-tag'], 'noindex');
+  assert.ok(!(await sensitive.text()).includes('token=example'));
   const click = (name) => page.getByRole('button', { name, exact: true }).first().click();
   for (const w of [1440, 390]) {
     await visit('/', 'Candlelight from the Himalayan hive', w);
@@ -124,11 +133,22 @@ try {
     await visit('/shop', 'All candles', w);
     await shot('shop' + w);
     await visit('/shop/pillar-candles?color=Natural&inStock=1', 'Pillar candles', w);
+    const canonical = page.locator('head link[rel=canonical]');
+    assert.equal(await canonical.getAttribute('href'), url + '/shop/pillar-candles');
     await click('Pillar candles ×');
     await page.waitForURL(/\/shop\?color=Natural&inStock=1$/);
     await click('Clear all');
     await page.waitForURL(url + '/shop');
     await visit(product, 'Classic Honeycomb Pillar', w);
+    assert.equal(await canonical.getAttribute('href'), url + product);
+    assert.deepEqual(
+      JSON.parse(await page.locator('head script[type="application/ld+json"]').textContent()),
+      schema,
+    );
+    assert.equal(
+      await page.locator('head meta[property="og:url"]').getAttribute('content'),
+      url + product,
+    );
     await click('Ivory');
     await click('Medium');
     assert.match(page.url(), /variant=/);
@@ -140,6 +160,9 @@ try {
     await page.getByPlaceholder('Coupon code').fill('WELCOME10');
     await click('Apply');
     await page.getByText('10% off your first order').waitFor();
+    assert.equal(await canonical.count(), 0);
+    assert.equal(await page.locator('head script[type="application/ld+json"]').count(), 0);
+    assert.equal(await page.locator('head meta[name=robots]').getAttribute('content'), 'noindex');
     await shot('cart' + w);
     if (w === 1440) await page.evaluate(() => globalThis.localStorage.removeItem('mb-cart'));
   }

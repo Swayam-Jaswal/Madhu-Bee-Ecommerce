@@ -159,6 +159,7 @@ export default function Shop() {
   return (
     <section className="wrap stack gap-4 pt-5 pb-14 md:pb-24 md:gap-8 md:pt-8">
       <PageMeta
+        category={cat}
         title={title}
         description={cat?.description || 'Shop hand-poured Himalayan beeswax candles.'}
       />

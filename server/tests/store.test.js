@@ -82,9 +82,25 @@ it('provides product metadata, handles missing slugs, and traps contact spam', a
   const c = client();
   const { head } = await headForPath('/products/honey');
   expect(head).toContain('Honey candle');
-  expect(head).toContain('AggregateOffer');
+  const schema = JSON.parse(head.match(/<script [^>]+>(.*)<\/script>/)[1]);
+  expect(schema['@type']).toBe('ProductGroup');
+  expect(schema.hasVariant).toHaveLength(3);
+  expect(schema.hasVariant[1].offers).toMatchObject({
+    price: '499.00',
+    priceCurrency: 'INR',
+    availability: 'https://schema.org/InStock',
+  });
+  expect(schema.hasVariant[2].offers.availability).toMatch(/OutOfStock$/);
+  expect(schema.hasVariant[0].offers.url).toContain('/products/honey?variant=' + p.variants[0]._id);
+  expect(head).toContain('rel="canonical"');
+  expect((await headForPath('/products/honey', true)).head).toContain('noindex');
+  expect((await headForPath('/shop/pillar')).head).toContain('Pillar · Madhu-Bee');
   expect((await headForPath('/shop/missing')).status).toBe(404);
-  expect((await c.get('/sitemap.xml')).text).toContain('/products/honey');
+  const sitemap = (await c.get('/sitemap.xml')).text;
+  expect(sitemap).toContain('/products/honey');
+  expect(sitemap).toContain('<image:loc>');
+  expect(sitemap).not.toContain('/admin');
+  expect((await c.get('/robots.txt')).text).toContain('Allow: /api/media/');
   expect((await c.get('/robots.txt')).text).toContain('Disallow: /admin');
   const n = outbox.length;
   await c.post('/api/contact').send({ website: 'spam' }).expect(204);

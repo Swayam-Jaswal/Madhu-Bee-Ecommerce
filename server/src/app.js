@@ -146,10 +146,15 @@ export function createApp(options = {}) {
       }),
     );
     app.get('/{*splat}', async (req, res) => {
-      const { status, head } = await headForPath(req.path);
+      const { status, head, noindex } = await headForPath(
+        req.path,
+        Object.hasOwn(req.query, 'preview'),
+      );
+      if (noindex) res.set({ 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' });
+
       res
         .status(status)
-        .set('Cache-Control', 'no-cache')
+        .set('Cache-Control', noindex ? 'private, no-store' : 'no-cache')
         .type('html')
         .send(
           (indexHtml ?? (await fs.promises.readFile(indexPath, 'utf8'))).replace(

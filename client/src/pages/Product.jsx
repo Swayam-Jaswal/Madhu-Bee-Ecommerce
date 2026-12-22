@@ -274,7 +274,7 @@ export default function Product() {
   const a = s.store.address;
   return (
     <section className="wrap stack gap-5 md:gap-7 md:pt-7 pb-14 md:pb-24">
-      <PageMeta title={p.seoTitle || p.name} description={p.seoDescription || p.shortDescription} />
+      <PageMeta product={p} />
       <Crumbs p={p} className="hidden md:block" />
       <Buy
         key={v.id}
