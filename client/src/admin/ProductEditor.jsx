@@ -158,73 +158,84 @@ function Variants({ p, patch }) {
         Generate variants after changing options. Variants that have been ordered are switched off
         instead of removed.
       </p>
-      <Table headers={['Variant', 'SKU', ...Object.values(columns), 'Active', 'Remove']}>
-        {variants.map((v, i) => (
-          <tr key={i}>
-            <td>{v.optionValues.join(' / ') || 'Default'}</td>
-            <td>
-              <div className="w-40">
-                <Field
-                  aria-label="SKU"
-                  value={v.sku}
-                  onChange={(x) => edit(i, 'sku', x.toUpperCase())}
+      <div className="variant-editor">
+        <Table headers={['Variant', 'SKU', ...Object.values(columns), 'Active', 'Remove']}>
+          {variants.map((v, i) => (
+            <tr key={i}>
+              <td>{v.optionValues.join(' / ') || 'Default'}</td>
+              <td>
+                <div className="md:w-40">
+                  <span className="md:hidden">SKU *</span>
+                  <Field
+                    aria-label="SKU"
+                    value={v.sku}
+                    onChange={(x) => edit(i, 'sku', x.toUpperCase())}
+                  />
+                </div>
+              </td>
+              {Object.entries(columns).map(([k, label]) => {
+                const Input = ['price', 'mrp'].includes(k) ? Money : Field;
+                return (
+                  <td key={k}>
+                    <div className="md:w-24">
+                      <span className="md:hidden">
+                        {label}
+                        {['price', 'mrp', 'stock', 'weightGrams'].includes(k) && ' *'}
+                      </span>
+                      <Input
+                        aria-label={label}
+                        type={Input === Money || k === 'dimensions' ? 'text' : 'number'}
+                        value={v[k]}
+                        onChange={(x) => edit(i, k, x)}
+                      />
+                    </div>
+                  </td>
+                );
+              })}
+              <td>
+                <Toggle
+                  aria-label="Active"
+                  label="Active"
+                  value={v.isActive}
+                  onChange={(x) => edit(i, 'isActive', x)}
                 />
-              </div>
-            </td>
-            {Object.entries(columns).map(([k, label]) => {
-              const Input = ['price', 'mrp'].includes(k) ? Money : Field;
-              return (
-                <td key={k}>
-                  <div className="w-24">
-                    <Input
-                      aria-label={label}
-                      type={Input === Money || k === 'dimensions' ? 'text' : 'number'}
-                      value={v[k]}
-                      onChange={(x) => edit(i, k, x)}
-                    />
-                  </div>
-                </td>
-              );
-            })}
-            <td>
-              <Toggle
-                aria-label="Active"
-                label="Active"
-                value={v.isActive}
-                onChange={(x) => edit(i, 'isActive', x)}
-              />
-            </td>
-            <td>
-              <button
-                aria-label="Remove variant"
-                disabled={variants.length === 1}
-                onClick={() => patch({ variants: removeAt(variants, i) })}
-              >
-                ×
-              </button>
-            </td>
-          </tr>
-        ))}
-      </Table>
-      <div className="flex flex-wrap gap-4">
-        Apply first row to all{' '}
-        {Object.keys(columns)
-          .slice(0, 4)
-          .map((k) => (
-            <button
-              key={k}
-              className="link"
-              onClick={() =>
-                patch({ variants: variants.map((v) => ({ ...v, [k]: variants[0][k] })) })
-              }
-            >
-              {columns[k]}
-            </button>
+              </td>
+              <td>
+                <button
+                  aria-label="Remove variant"
+                  className="size-11 md:size-auto text-xl text-error"
+                  disabled={variants.length === 1}
+                  onClick={() => patch({ variants: removeAt(variants, i) })}
+                >
+                  ×
+                </button>
+              </td>
+            </tr>
           ))}
+        </Table>
       </div>
+      {variants.length > 1 && (
+        <div className="flex flex-wrap gap-4">
+          Apply first row to all{' '}
+          {Object.keys(columns)
+            .slice(0, 4)
+            .map((k) => (
+              <button
+                key={k}
+                className="link"
+                onClick={() =>
+                  patch({ variants: variants.map((v) => ({ ...v, [k]: variants[0][k] })) })
+                }
+              >
+                {columns[k]}
+              </button>
+            ))}
+        </div>
+      )}
     </Panel>
   );
 }
+const suggestedSku = (name) => slugify(name).slice(0, 26).toUpperCase();
 function Editor({ initial, categories }) {
   const [p, set] = useState(() => ({
     ...initial,
@@ -252,6 +263,13 @@ function Editor({ initial, categories }) {
       onChange={(x) =>
         patch({
           [key]: x,
+          ...(key === 'name' &&
+            !p.id &&
+            p.variants.length === 1 &&
+            !p.options.length &&
+            (!p.variants[0].sku || p.variants[0].sku === suggestedSku(p.name)) && {
+              variants: [{ ...p.variants[0], sku: suggestedSku(x) }],
+            }),
           ...(key === 'name' && (!p.slug || p.slug === slugify(p.name)) && { slug: slugify(x) }),
         })
       }
@@ -534,6 +552,24 @@ function Editor({ initial, categories }) {
             </strong>
             <span>Across {p.variants.filter((v) => v.isActive).length} active variants</span>
           </div>
+          {dirty && (
+            <button
+              className="pill md:hidden"
+              disabled={save.isPending || uploading}
+              onClick={update}
+            >
+              {save.isPending
+                ? 'Saving…'
+                : p.isActive
+                  ? initial.isActive
+                    ? 'Save product'
+                    : 'Save and publish'
+                  : initial.isActive
+                    ? 'Save and unpublish'
+                    : 'Save draft'}
+            </button>
+          )}
+          {save.error && <p className="md:hidden text-error">{problem(save.error)}</p>}
         </div>
       </div>
     </AdminPage>

@@ -79,6 +79,12 @@ export function AdminNav({ user, onLogout, toShip = 0 }) {
             )}
           </NavLink>
         ))}
+        <Link to="/" className="md:hidden px-3 flex items-center whitespace-nowrap text-sm">
+          Store
+        </Link>
+        <button onClick={onLogout} className="md:hidden px-3 whitespace-nowrap text-sm">
+          Log out
+        </button>
       </nav>
       <div className="mt-auto flex flex-col gap-3 border-t border-line pt-4">
         <Link

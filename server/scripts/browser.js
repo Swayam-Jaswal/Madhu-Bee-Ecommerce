@@ -1,4 +1,5 @@
 // Smoke-test the production bundle on a disposable loopback replica set.
+import sharp from 'sharp';
 import { chromium } from 'playwright';
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core';
 import { tmpdir, homedir } from 'node:os';
@@ -223,10 +224,53 @@ try {
     'settings',
   ])
     await visit('/admin/' + name, name[0].toUpperCase() + name.slice(1));
-  await visit('/admin/products/new', 'New product');
-  await shot('editor');
+  await visit('/admin/coupons/new', 'Create coupon');
+  const managerEmail = 'catalog@example.test';
+  await User.create({
+    name: 'Catalog Editor',
+    email: managerEmail,
+    emailVerified: true,
+    passwordHash: await hashPassword(password),
+  });
+  await visit('/admin/admins', 'Admins');
+  await page.locator('main input[type=email]').fill(managerEmail);
+  await click('Add catalog editor');
+  await page.getByText(managerEmail, { exact: true }).waitFor();
+  await ctx.clearCookies();
+  const signedIn = await ctx.request.post(url + '/api/auth/login', {
+    headers: { Origin: url },
+    data: { email: managerEmail, password },
+  });
+  assert.equal(signedIn.status(), 200);
+  await visit('/admin', 'Products', 390);
+  assert.equal(await page.getByRole('link', { name: 'Orders', exact: true }).count(), 0);
+  await page.getByRole('link', { name: '+ Add product' }).click();
+  await page.getByRole('heading', { name: 'New product' }).waitFor();
+  const buffer = await sharp(
+    join(import.meta.dirname, '../../client/public/images/candles/candle-jar-natural-lit.svg'),
+  )
+    .resize(1200)
+    .png()
+    .toBuffer();
+  await page.locator('input[type=file]').setInputFiles([
+    { name: 'jar.png', mimeType: 'image/png', buffer },
+    { name: 'detail.png', mimeType: 'image/png', buffer },
+  ]);
+  await page.getByText(/2 uploaded/).waitFor();
+  const alt = page.getByLabel('Alt text *');
+  await alt.first().fill('Jar candle');
+  await alt.last().fill('Jar detail');
+  await page.getByRole('button', { name: 'Move up' }).last().click();
   await page.getByLabel('Name *', { exact: true }).fill('Test Jar');
   await page.getByLabel('Category *').selectOption({ index: 1 });
+  await shot('editor');
+  assert.equal(await page.getByLabel('SKU', { exact: true }).inputValue(), 'TEST-JAR');
+  assert.equal(
+    await page
+      .locator('.variant-editor')
+      .evaluate((el) => el.querySelector('table').scrollWidth <= el.clientWidth),
+    true,
+  );
   await click('+ Add option');
   await page.getByLabel('Option name').fill('Color');
   await page.getByLabel('Option value 1').fill('Gold');
@@ -247,30 +291,34 @@ try {
     await page.getByLabel(label, { exact: true }).first().fill(value);
     await click(label);
   }
-  await click('Save');
+  await click('Save draft');
   await page.waitForURL(/products\/[a-f0-9]{24}$/);
   const id = page.url().split('/').at(-1);
   const created = await (await ctx.request.get(url + '/api/admin/products/' + id)).json();
   assert.equal(created.variants.length, 4);
   assert.equal(created.variants[0].price, 49950);
-  const published = await ctx.request.put(url + '/api/admin/products/' + id, {
-    headers: { Origin: url },
-    data: {
-      ...created,
-      isActive: true,
-      images: [
-        { url: '/images/candles/candle-jar-natural-lit.svg', alt: 'Test jar', publicId: '' },
-      ],
-    },
-  });
-  assert.equal(published.status(), 200);
+  assert.equal(created.images[0].alt, 'Jar detail');
+  assert.equal(created.isActive, false);
+  await page.getByLabel('Published').check();
+  const publish = page.waitForResponse(
+    (r) => r.url().endsWith('/admin/products/' + id) && r.request().method() === 'PUT',
+  );
+  await click('Save and publish');
+  assert.equal((await publish).status(), 200);
+  await page.getByText('You have unsaved changes.').waitFor({ state: 'hidden' });
   await visit('/products/test-jar', 'Test Jar', 390);
+  await page
+    .locator('main img[alt="Jar detail"]')
+    .first()
+    .evaluate((img) => img.decode());
+  console.log(
+    'Catalog role → phone photo uploads → reorder → draft → publish → storefront passed.',
+  );
   await click('White');
   await click('Large');
   await visit('/shop?color=Gold&maxPrice=500', 'All candles', 390);
   await page.getByRole('heading', { name: 'Test Jar' }).waitFor();
 
-  await visit('/admin/coupons/new', 'Create coupon');
   await visit('/faq', 'Questions, answered', 360);
   await visit('/shipping-policy', 'Shipping policy', 390);
   await visit('/contact', 'We’d love to hear from you', 390);
