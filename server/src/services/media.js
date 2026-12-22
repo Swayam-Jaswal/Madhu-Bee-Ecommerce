@@ -3,6 +3,7 @@ import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import {
   S3Client,
+  HeadBucketCommand,
   GetObjectCommand,
   PutObjectCommand,
   DeleteObjectCommand,
@@ -14,7 +15,8 @@ import { AppError } from '../utils/AppError.js';
 export const localRoot = join(import.meta.dirname, '../../.media');
 export const photoKey = /^products\/[0-9a-f-]{36}\.webp$/;
 export const signatureKey = /^signatures\/[0-9a-f-]{36}\.png$/;
-const validKey = /^(?:products\/[0-9a-f-]{36}(?:-480)?\.webp|signatures\/[0-9a-f-]{36}\.png)$/;
+export const validKey =
+  /^(?:products\/[0-9a-f-]{36}(?:-480)?\.webp|signatures\/[0-9a-f-]{36}\.png)$/;
 export const photoURL = (key) => '/api/media/' + key.slice('products/'.length);
 export const signatureURL = (key) => '/api/admin/' + key;
 const thumb = (key) => key.replace('.webp', '-480.webp');
@@ -39,9 +41,11 @@ export function r2Storage(
     });
   return {
     kind: 'r2',
+    check: () => send(HeadBucketCommand),
     async put(key, bytes) {
       await send(PutObjectCommand, key, {
         Body: bytes,
+        IfNoneMatch: '*',
         ContentType: key.endsWith('.png') ? 'image/png' : 'image/webp',
       });
     },
@@ -166,14 +170,12 @@ export const upload =
         if (!signature) await removePhoto(publicId).catch(() => {});
         throw new AppError(502, 'UPLOAD_FAILED', 'Photo storage is unavailable. Please retry.');
       }
-      res
-        .status(201)
-        .json({
-          publicId,
-          url: signature ? signatureURL(publicId) : photoURL(publicId),
-          bytes: main.length,
-          storage: store.kind,
-        });
+      res.status(201).json({
+        publicId,
+        url: signature ? signatureURL(publicId) : photoURL(publicId),
+        bytes: main.length,
+        storage: store.kind,
+      });
     } finally {
       processing--;
     }

@@ -1,6 +1,7 @@
 // Read-only readiness checks. Uses the configured database. No email, payment,
 // account changes or creation of collections and indexes.
 import mongoose from 'mongoose';
+import { r2Storage } from '../src/services/media.js';
 import { readFileSync } from 'node:fs';
 import { env, parseEnv } from '../src/config/env.js';
 import { dbNameFromUri } from '../src/config/db.js';
@@ -16,6 +17,14 @@ check(
   'Matching Google client IDs at build and runtime',
   env.GOOGLE_CLIENT_ID && process.env.VITE_GOOGLE_CLIENT_ID === env.GOOGLE_CLIENT_ID,
 );
+if (env.R2_BUCKET && !env.isTest) {
+  try {
+    await r2Storage(env).check();
+    check('R2 bucket reachable', true);
+  } catch {
+    check('R2 bucket access. Verify account, bucket and token scope.', false);
+  }
+}
 check('Resend API key configured', env.RESEND_API_KEY);
 check('Live payment key selected', env.RAZORPAY_KEY_ID?.startsWith('rzp_live_'));
 check(

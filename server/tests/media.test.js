@@ -1,3 +1,7 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { mkdir, mkdtemp, unlink, rmdir, writeFile } from 'node:fs/promises';
+import { copyMedia } from '../scripts/migrate-media.js';
 import { beforeAll, expect, it } from 'vitest';
 import sharp from 'sharp';
 import { client, createUser, loggedInClient } from './helpers.js';
@@ -112,10 +116,12 @@ it('passes R2 object operations to the SDK and rejects incomplete configuration'
     },
   );
   const key = 'products/photo.webp';
+  await store.check();
   await store.put(key, png);
   expect((await store.read(key)).equals(png)).toBe(true);
   await store.remove(key);
   expect(operations).toEqual([
+    ['HeadBucketCommand', 'test-bucket', undefined, undefined],
     ['PutObjectCommand', 'test-bucket', key, 'image/webp'],
     ['GetObjectCommand', 'test-bucket', key, undefined],
     ['DeleteObjectCommand', 'test-bucket', key, undefined],
@@ -127,4 +133,37 @@ it('passes R2 object operations to the SDK and rejects incomplete configuration'
       R2_BUCKET: 'test-bucket',
     }).problems,
   ).toBeTruthy();
+});
+it('copies only managed local images, verifies bytes and safely resumes transfers', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'mb-images-'));
+  const key = 'products/' + crypto.randomUUID() + '.webp';
+  const objects = new Map();
+  const remote = { read: (key) => objects.get(key), put: (key, data) => objects.set(key, data) };
+  try {
+    await mkdir(join(dir, 'products'));
+    await writeFile(join(dir, key), png);
+    await writeFile(join(dir, 'products', 'other.txt'), 'ignore');
+    expect(await copyMedia(dir, remote)).toEqual({ copied: 1, existing: 0 });
+    expect(await copyMedia(dir, remote)).toEqual({ copied: 0, existing: 1 });
+    objects.set(key, Buffer.from('different'));
+    await expect(copyMedia(dir, remote)).rejects.toThrow('differs');
+    expect(objects.size).toBe(1);
+  } finally {
+    await unlink(join(dir, key));
+    await unlink(join(dir, 'products', 'other.txt'));
+    await rmdir(join(dir, 'products'));
+    await rmdir(dir);
+  }
+});
+it('accepts still JPEG, WebP and AVIF and auto-rotates phone images', async () => {
+  for (const format of ['jpeg', 'webp', 'avif']) {
+    const img = sharp(png).resize(100, 150);
+    if (format === 'jpeg') img.withMetadata({ orientation: 6 });
+    const encoded = await img.toFormat(format).toBuffer();
+    const result = (await send(editor, photos, encoded, 'image/' + format).expect(201)).body;
+    const body = (await client().get(result.url).expect(200)).body;
+    const info = await sharp(body).metadata();
+    expect(info.width).toBe(format === 'jpeg' ? 150 : 100);
+    expect(info.orientation).toBeUndefined();
+  }
 });
