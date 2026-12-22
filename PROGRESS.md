@@ -7,7 +7,7 @@ _Last updated: 22 Dec 2026_
 | # | Milestone | Status |
 |---|---|---|
 | — | Project setup: CLAUDE.md, PROGRESS.md, git | Done |
-| M1 | Foundation | Implemented. Atlas health checked. |
+| M1 | Foundation | Implemented. Latest Atlas connection failed during TLS negotiation. |
 | M2 | Auth & accounts | Implemented. Google credentials pending. |
 | M3 | Catalog | Implemented with seed artwork. Cloudinary upload needs credentials. |
 | M4 | Cart & coupons | Implemented and tested locally. |
@@ -15,7 +15,17 @@ _Last updated: 22 Dec 2026_
 | M6 | Fulfilment, GST & admin operations | Implemented and tested locally. Live refunds and invoice review pending. |
 | M7 | Dashboard | Implemented and tested locally. |
 | M8 | Content & SEO | Implemented. Owner copy and external preview review pending. |
-| M9 | Hardening & launch | Local checks complete. Production launch pending. |
+| M9 | Hardening & launch | Local checks passed. Launch blocked by database access, production setup and live verification. |
+
+## Visual and launch review, 22 Dec 2026
+
+**Keep real checkout closed.** The latest read-only `npm run check:launch` could not establish a TLS connection to the configured Atlas cluster. The earlier seed succeeded, but this run could not verify current inventory, store details or admin access. Check cluster status and the Atlas network access list for the machine and deployment. Rerun the check from the intended host. Keep certificate verification enabled.
+
+- `npm run preview:local` serves a temporary loopback shop with a separate database, sample products, console mail and payments disabled. The application needs only one MongoDB URI. Test and preview databases never reuse that URI.
+- `npm run test:design` produces the local HTML comparison. It covers all 174 page and state references, including 22 desktop storefront pages and their phone layouts, 13 desktop admin pages, and 117 alternate states. The run also includes 13 extra phone views of admin and 133 checks at other widths. The eight brand component crops are compared separately. The brand board is a reference only.
+- No overflow, broken images, missing expected dialogs or browser execution errors were flagged in the 187 captures. Pixel differences remain, particularly where data, copy, vertical spacing, signed-in controls and provider UI differ. Each shop screenshot uses synthetic examples where the handoff shows products that would be excluded by its selected filters. The separate browser suite exercises actual local filtering.
+- The browser suite exercised a purchase, a signed payment response from a simulated gateway, cart clearing, tracking, A4 printing, delivery and a refund. The API suite also covers duplicate events, stock, amount checks and refund failures. Reopening an old confirmation no longer empties a new cart. A paused store blocks checkout. Admins must reconcile uncertain refunds before clearing alerts.
+- Finish the provider, catalog, policy and operational checks in the README and spec §23. Validate a real low-value payment and refund through Razorpay, including webhook delivery, settlement, email, invoice and credit note. Local checks cannot establish production capacity or delivery by outside services.
 
 ## Working mode
 
@@ -121,7 +131,7 @@ Provider credentials and a deployed environment are still needed for Google, Clo
 
 ## Verification and launch
 
-- Node 26, lint, production build and 52 server tests. Browser checks at 360, 390, 768, 1024, 1280 and 1440 pixels for home, shop and detail, plus selected admin, checkout and content flows. These checks cover a subset of the design states.
+- Node 26, lint, production build and 55 passing server tests. Chromium checked the built site at 360, 390, 768, 1024, 1280 and 1440 pixels. See the visual and launch review above.
 - The repeat two-minute local load check with 50 simulated shoppers recorded 2,944 requests, zero errors and a 68 ms 95th percentile.
 - Local mobile Lighthouse performance scores were 81 for home and 83 for product, with accessibility and SEO at 100 for both. Local results depend on the machine and network.
 - The owner supplied one Atlas URI. The server accepts server/.env or the root .env. The development database was seeded with five categories, six products and three coupons. Tests use their own loopback databases regardless of developer settings.

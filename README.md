@@ -64,10 +64,23 @@ required from the milestone that first uses it.
 
 ### Local verification
 
-Run `npm test` for the API suite. The first run downloads MongoDB 8.2.6 to the user cache. All three test commands start private local databases. No test URI is required.
+Run `npm test` for the API suite. The first run downloads MongoDB 8.2.6 to the user cache. The API, browser, design and load suites each start a private local database. No test URI is required.
 
 - Run `npx playwright install chromium --only-shell` once, then `npm run test:browser`. Alternatively set `MB_BROWSER` to an installed Chromium executable. The suite checks the built site with production CSP at six widths and saves screenshots in the OS temporary folder.
 - Run `npm run test:load` for the two-minute loopback load check. Production capacity needs a separate check on the intended hosting plan.
+
+### Preview and compare the designs
+
+- Run `npm run preview:local` for a temporary sample shop at http://127.0.0.1:4173. It builds the client and starts a disposable MongoDB replica set. It ignores the shop database URI, disables payments and prints mail to the local console. Enter sample data only. Closing the process discards its records.
+- Run `npm run test:design` after installing Chromium as above. The script renders the storefront at 1440 and 390 pixels, admin at desktop and phone sizes, and the printable A4 slip. It also checks additional viewport widths. Payment, identity, shop and order examples are synthetic. The handoff shows some items that would fail its selected price and inventory filters, so those sample lists are confined to visual comparisons. Actual category filtering is checked separately in the browser suite. The local HTML report shows each design beside the rendered page. The console prints the report path. Set `MB_DIR` to choose a different output directory outside the repo.
+- The handoff has one visual brand board, eight component references and 174 page and state images. A changed-pixel count highlights areas to review. Product availability, addresses, data, installed integrations, scrolling and font rendering affect the values. A passing run checks technical issues such as horizontal overflow, missing images and missing dialogs. It does not certify pixel identity.
+- The separate `npm run test:browser` suite submits real requests to the local Express app, verifies signed checkout responses with a simulated external gateway and exercises the shipping, print, delivery and refund screens.
+
+### Before opening the shop
+
+Run `npm run check:launch` against the intended environment. This read-only command checks configuration, store details, active inventory, administrator access and remaining policy placeholders. It exits with a nonzero status if items need attention. It cannot confirm the validity of a key, the contents of a policy, mail delivery, payment settlement or production capacity. With a failed Atlas connection it skips database-dependent checks.
+
+If an admin sees **Refund unconfirmed**, check the corresponding payment in Razorpay first. The app blocks retries until an admin clears the flag. If the provider already issued a refund, reconcile the records before doing anything else. A failed refund webhook raises a separate alert. Follow the business launch checklist in section 23 of the spec.
 
 ### Payments and uploads
 
