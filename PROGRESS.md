@@ -17,10 +17,13 @@ _Last updated: 26 Dec 2026_
 | M8 | Content & SEO | Implemented. Owner copy and external preview review pending. |
 | M9 | Hardening & launch | Local checks passed. Production setup and live verification pending. |
 
-## Account page follow-up, 26 Dec 2026
+## Account and admin review, 26 Dec 2026
 
-- The owner signed in with Google on localhost and reached `/account` with the profile populated.
-- [ ] **Deferred UI fix** — In the desktop Profile form, the separate “Optional” line pushes the Mobile number input below the Name input. Align both fields, keep the optional hint visible and verify the stacked phone layout and validation messages. See `client/src/pages/account/Account.jsx`.
+- The owner confirmed real Google login locally before this change. Ordinary email and Google sign-ins now go to `/shop`. Email signup completion also opens the shop. Explicit internal destinations such as checkout and admin are preserved when switching between the login and signup forms. Password recovery still returns to the account.
+- [x] The profile form now puts the optional mobile hint in the label. Name and phone fields align side by side, including when validation errors appear. On phones they stack. Password fields for changing, creating and confirming passwords and for authorizing account deletion have independent Show and Hide controls.
+- On small screens the admin sidebar becomes an expandable menu. Wide tables show labelled records with the actions in view. The category editor receives focus when adding or editing a category, and the chart supports tapping a day and reading the 90-day view.
+- Checked 35 admin views per device class across all 13 admin screens, plus four profile views. The captures use synthetic data. The browser suite checks admin navigation, reporting, orders and print, product duplication and deletion, category and coupon edits, customer blocking and unblocking, staff access and all seven settings panels at 1440 and 390 px. An additional mobile catalog editor flow covers uploads, variant creation, drafts and publishing.
+- Browser checks use a local disposable replica set. They simulate the Google callback when the button is configured, payment processing and image storage. Live checkout remains pending.
 
 ## ImageKit change, 26 Dec 2026
 
@@ -107,7 +110,7 @@ The owner requested continuous work across milestones, independent decisions, fr
 - **Phone numbers** are accepted as "98765 43210", "+91 98765-43210" or "09876543210" and stored as 10 digits.
 - **Blocked user who signs up again** → 403 `ACCOUNT_BLOCKED`.
 - **Account deletion** frees the email (it becomes `deleted-<id>@deleted.invalid`), so the person can sign up again later.
-- **Logged-in visitors** on `/login` or `/signup` go straight to `?next=` (or `/account`).
+- **Logged-in visitors** on `/login` or `/signup` follow a safe internal `?next=` destination or open `/shop`.
 - **Address deletion** is confirmed inline ("Delete this address? Yes, delete / Keep it") rather than with a browser dialog. The address form is the shared `components/account/AddressForm.jsx` (checkout reuses it in M5).
 - **Toasts** are not drawn in the designs: a light Surface card with the Line ring and the float shadow, bottom centre, so they stay readable over the dark footer.
 - **Code splitting**: auth and account pages are their own chunks (`lazy` routes); the main bundle is ~450 kB (140 kB gzip).

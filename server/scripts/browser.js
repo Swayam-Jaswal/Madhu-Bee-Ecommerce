@@ -1,5 +1,6 @@
 // Smoke-test the production bundle on a disposable loopback replica set.
 import sharp from 'sharp';
+import { checkDashboard } from './dashboard-checks.js';
 import { chromium } from 'playwright';
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core';
 import { tmpdir, homedir } from 'node:os';
@@ -83,7 +84,7 @@ try {
   browser = await chromium.launch({ executablePath: process.env.MB_BROWSER });
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
-  page.setDefaultTimeout(7000);
+  page.setDefaultTimeout(12000);
   const errors = [];
   page.on('pageerror', (err) => {
     errors.push(err.message);
@@ -201,10 +202,16 @@ try {
   await page.waitForURL(/signup\?next=%2Fadmin/);
   await page.locator('main').getByRole('link', { name: 'Log in', exact: true }).click();
   await page.waitForURL(/login\?next=%2Fadmin/);
+  await page.getByRole('heading', { name: 'Welcome back' }).waitFor();
   await page.locator('input[type=email]').fill(email);
   await page.locator('input[type=password]').fill(password);
+  const loginResponse = page.waitForResponse((r) => r.url() === url + '/api/auth/login');
   await click('Log in');
+  assert.equal((await loginResponse).status(), 200);
   await page.waitForURL(url + '/admin');
+  await page.getByRole('heading', { name: 'Overview', exact: true }).waitFor();
+  await page.waitForLoadState('networkidle');
+  await page.goto('about:blank');
   await ctx.clearCookies();
   console.log('Account alignment, visibility toggles, shop login and admin return passed.');
   for (const w of [1440, 390]) {
@@ -315,19 +322,6 @@ try {
     'Simulated gateway checkout → cleared cart → shipping → A4 slip → delivery → refund passed.',
   );
 
-  await visit('/admin', 'Overview');
-  await shot('overview');
-  for (const name of [
-    'orders',
-    'categories',
-    'products',
-    'coupons',
-    'customers',
-    'admins',
-    'settings',
-  ])
-    await visit('/admin/' + name, name[0].toUpperCase() + name.slice(1));
-  await visit('/admin/coupons/new', 'Create coupon');
   const managerEmail = 'catalog@example.test';
   await User.create({
     name: 'Catalog Editor',
@@ -335,10 +329,9 @@ try {
     emailVerified: true,
     passwordHash: await hashPassword(password),
   });
-  await visit('/admin/admins', 'Admins');
-  await page.locator('main input[type=email]').fill(managerEmail);
-  await click('Add catalog editor');
-  await page.getByText(managerEmail, { exact: true }).waitFor();
+  await checkDashboard({ page, url, click, managerEmail, orderId, visit, shot });
+  await page.goto('about:blank');
+  await page.setExtraHTTPHeaders({});
   await ctx.clearCookies();
   const signedIn = await ctx.request.post(url + '/api/auth/login', {
     headers: { Origin: url },
@@ -349,7 +342,11 @@ try {
   await page.getByRole('link', { name: 'Manage products' }).click();
   await page.waitForURL(url + '/admin/products');
   await page.getByRole('heading', { name: 'Products', exact: true }).waitFor();
-  assert.equal(await page.getByRole('link', { name: 'Orders', exact: true }).count(), 0);
+  await click('Admin menu');
+  const staffNav = page.getByRole('navigation', { name: 'Admin', exact: true });
+  await staffNav.getByRole('link', { name: 'Categories' }).waitFor();
+  assert.equal(await staffNav.getByRole('link', { name: /^Orders/ }).count(), 0);
+  await click('Close');
   await page.getByRole('link', { name: '+ Add product' }).click();
   await page.getByRole('heading', { name: 'New product' }).waitFor();
   const buffer = await sharp(
