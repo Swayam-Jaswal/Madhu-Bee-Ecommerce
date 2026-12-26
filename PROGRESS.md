@@ -8,7 +8,7 @@ _Last updated: 26 Dec 2026_
 |---|---|---|
 | — | Project setup: CLAUDE.md, PROGRESS.md, git | Done |
 | M1 | Foundation | Implemented. Atlas reachable on latest check. |
-| M2 | Auth & accounts | Implemented. Google credentials pending. |
+| M2 | Auth & accounts | Google sign-in confirmed locally. Live domain setup and testing pending. |
 | M3 | Catalog | Implemented with seed artwork. Sharp processing tested. ImageKit credentials and live test pending. |
 | M4 | Cart & coupons | Implemented and tested locally. |
 | M5 | Checkout & payments | Implemented with mocked gateway tests. Razorpay test transaction pending. |
@@ -16,6 +16,11 @@ _Last updated: 26 Dec 2026_
 | M7 | Dashboard | Implemented and tested locally. |
 | M8 | Content & SEO | Implemented. Owner copy and external preview review pending. |
 | M9 | Hardening & launch | Local checks passed. Production setup and live verification pending. |
+
+## Account page follow-up, 26 Dec 2026
+
+- The owner signed in with Google on localhost and reached `/account` with the profile populated.
+- [ ] **Deferred UI fix** — In the desktop Profile form, the separate “Optional” line pushes the Mobile number input below the Name input. Align both fields, keep the optional hint visible and verify the stacked phone layout and validation messages. See `client/src/pages/account/Account.jsx`.
 
 ## ImageKit change, 26 Dec 2026
 
