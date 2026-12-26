@@ -9,6 +9,7 @@ import { Avatar } from '@/components/account/Avatar';
 import { PageMeta } from '@/components/common/PageMeta';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Input } from '@/components/ui/input';
 import { useAuth, useSetUser } from '@/hooks/useAuth';
 import { api } from '@/lib/api';
@@ -150,8 +151,8 @@ function PasswordSection({ user }) {
             error={errors.currentPassword?.message}
             className="md:max-w-[360px]"
           >
-            <Input
-              type="password"
+            <PasswordInput
+              toggleLabel="current password"
               autoComplete="current-password"
               className={inputClass}
               {...register('currentPassword')}
@@ -160,8 +161,8 @@ function PasswordSection({ user }) {
         )}
         <div className={grid}>
           <Field label="New password" hint="8 to 64 characters" error={errors.newPassword?.message}>
-            <Input
-              type="password"
+            <PasswordInput
+              toggleLabel="new password"
               autoComplete="new-password"
               maxLength={64}
               className={inputClass}
@@ -169,8 +170,8 @@ function PasswordSection({ user }) {
             />
           </Field>
           <Field label="Confirm new password" error={errors.confirm?.message}>
-            <Input
-              type="password"
+            <PasswordInput
+              toggleLabel="password confirmation"
               autoComplete="new-password"
               maxLength={64}
               className={inputClass}
@@ -242,8 +243,8 @@ function DeleteSection({ user }) {
           </Field>
           {user.hasPassword && (
             <Field label="Password" error={errors.password?.message}>
-              <Input
-                type="password"
+              <PasswordInput
+                toggleLabel="account deletion password"
                 autoComplete="current-password"
                 className={inputClass}
                 {...register('password')}

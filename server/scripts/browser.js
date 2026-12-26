@@ -136,6 +136,77 @@ try {
   assert.equal(sensitive.headers()['x-robots-tag'], 'noindex');
   assert.ok(!(await sensitive.text()).includes('token=example'));
   const click = (name) => page.getByRole('button', { name, exact: true }).first().click();
+  // Keep account checks independent of the checkout's anonymous cart and cookies.
+  await page.route('https://accounts.google.com/gsi/client', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `window.google={accounts:{id:{
+        initialize(options){this.callback=options.callback},
+        renderButton(el){const button=document.createElement('button'); button.textContent='Test Google sign-in'; button.onclick=()=>this.callback({credential:'test'});el.appendChild(button)}
+      }}}`,
+    }),
+  );
+  for (const width of [1440, 390]) {
+    await visit('/login', 'Welcome back', width);
+    await page.locator('input[type=email]').fill(email);
+    await page.locator('input[type=password]').fill(password);
+    await click('Log in');
+    await page.waitForURL(url + '/shop');
+    await visit('/account', 'Your account', width);
+    const name = page.locator('input[name=name]');
+    const phone = page.locator('input[name=phone]');
+    const checkAlignment = async () => {
+      const a = await name.boundingBox(),
+        b = await phone.boundingBox();
+      if (width >= 768) assert.equal(a.y, b.y);
+      else {
+        assert.equal(a.x, b.x);
+        assert.ok(a.y + a.height < b.y);
+      }
+    };
+    await checkAlignment();
+    await phone.fill('123');
+    await click('Save');
+    await page.getByText('Enter a valid 10-digit mobile number').waitFor();
+    await checkAlignment();
+    const toggles = page.locator('button[aria-controls][aria-pressed]').filter({ hasText: 'Show' });
+    assert.equal(await toggles.count(), 4);
+    for (const toggle of await toggles.all()) {
+      const id = await toggle.getAttribute('aria-controls');
+      const input = page.locator('input[id="' + id + '"]');
+      await input.fill('temporary sample');
+      await toggle.click();
+      assert.equal(await input.getAttribute('type'), 'text');
+      assert.equal(await page.locator('main input[type=password]').count(), 3);
+      await page.locator('button[aria-controls="' + id + '"]').click();
+      assert.equal(await input.getAttribute('type'), 'password');
+      assert.equal(await input.inputValue(), 'temporary sample');
+    }
+    await ctx.clearCookies();
+  }
+  // The production build may have Google disabled when no client ID is supplied.
+  await visit('/login', 'Welcome back', 390);
+  if (await page.getByText('Test Google sign-in').count()) {
+    await page.route('**/api/auth/google', (route) =>
+      route.fulfill({ json: { user: { id: 'google-demo', name: 'Test', hasPassword: false } } }),
+    );
+    await click('Test Google sign-in');
+    await page.waitForURL(url + '/shop');
+    await page.unroute('**/api/auth/google');
+    console.log('Simulated Google callback landed on /shop.');
+  }
+  await page.goto(url + '/admin');
+  await page.waitForURL(/login\?next=%2Fadmin/);
+  await page.getByRole('link', { name: 'Create an account' }).click();
+  await page.waitForURL(/signup\?next=%2Fadmin/);
+  await page.locator('main').getByRole('link', { name: 'Log in', exact: true }).click();
+  await page.waitForURL(/login\?next=%2Fadmin/);
+  await page.locator('input[type=email]').fill(email);
+  await page.locator('input[type=password]').fill(password);
+  await click('Log in');
+  await page.waitForURL(url + '/admin');
+  await ctx.clearCookies();
+  console.log('Account alignment, visibility toggles, shop login and admin return passed.');
   for (const w of [1440, 390]) {
     await visit('/', 'Candlelight from the Himalayan hive', w);
     await shot('home' + w);

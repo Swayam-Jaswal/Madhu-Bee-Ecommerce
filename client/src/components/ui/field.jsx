@@ -3,21 +3,12 @@ import { cn } from '@/lib/utils';
 
 // Label + control + hint/error, as the designs' .fd label (13 px, weight 500, 8 px gap).
 // The control gets id, aria-invalid and aria-describedby wired up.
-export function Field({
-  label,
-  required,
-  optional,
-  hint,
-  error,
-  children,
-  className,
-  labelExtra,
-  optionalInline = false,
-}) {
+export function Field({ label, required, optional, hint, error, children, className, labelExtra }) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
-  const describedBy = [error && errorId, hint && hintId].filter(Boolean).join(' ') || undefined;
+  const describedBy =
+    [error && errorId, !error && hint && hintId].filter(Boolean).join(' ') || undefined;
   const control = isValidElement(children)
     ? cloneElement(children, {
         id,
@@ -33,18 +24,10 @@ export function Field({
         <label htmlFor={id}>
           {label}
           {required && ' *'}
-          {optional && (
-            <span className={cn('font-normal text-muted', !optionalInline && 'md:hidden')}>
-              {' '}
-              (optional)
-            </span>
-          )}
+          {optional && <span className="font-normal text-muted"> (optional)</span>}
         </label>
         {labelExtra}
       </span>
-      {optional && !optionalInline && (
-        <span className="-mt-1 hidden font-normal text-muted md:block">Optional</span>
-      )}
       {control}
       {error && (
         <span id={errorId} className="font-medium text-error">

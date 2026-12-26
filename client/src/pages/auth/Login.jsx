@@ -130,7 +130,7 @@ export default function Login() {
       <p className="m-0 text-center text-sm text-propolis-line">
         New here?{' '}
         <Link
-          to={next === '/account' ? '/signup' : `/signup?next=${encodeURIComponent(next)}`}
+          to={next === '/shop' ? '/signup' : `/signup?next=${encodeURIComponent(next)}`}
           className="link"
         >
           Create an account

@@ -44,7 +44,7 @@ export function useLogout() {
 }
 
 /** Safe in-app redirect target from ?next= (never another site). */
-export function safeNext(next, fallback = '/account') {
+export function safeNext(next, fallback = '/shop') {
   return typeof next === 'string' &&
     next.startsWith('/') &&
     !next.startsWith('//') &&

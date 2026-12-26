@@ -73,7 +73,7 @@ export default function CompleteSignup() {
       const { user } = await api.post('/auth/complete-signup', { token, password });
       setUser(user);
       toast('Welcome to Madhu-Bee');
-      navigate('/account', { replace: true });
+      navigate('/shop', { replace: true });
     } catch (err) {
       if (err.code === 'TOKEN_INVALID') setExpired(true);
       else if (!applyServerErrors(err, setError, ['password'])) setMessage(err.message);

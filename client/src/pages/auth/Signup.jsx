@@ -32,6 +32,7 @@ const MESSAGES = {
 export default function Signup() {
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
+  const loginPath = next === '/shop' ? '/login' : `/login?next=${encodeURIComponent(next)}`;
   const navigate = useNavigate();
   const setUser = useSetUser();
   const [message, setMessage] = useState(null);
@@ -109,10 +110,7 @@ export default function Signup() {
         <Alert tone={message.tone}>
           {message.text}
           {message.login && (
-            <Link
-              to={`/login${next !== '/account' ? `?next=${encodeURIComponent(next)}` : ''}`}
-              className="link self-start text-sm"
-            >
+            <Link to={loginPath} className="link self-start text-sm">
               Log in
             </Link>
           )}
@@ -142,7 +140,7 @@ export default function Signup() {
       </form>
       <p className="m-0 text-center text-sm text-propolis-line">
         Already have an account?{' '}
-        <Link to="/login" className="link">
+        <Link to={loginPath} className="link">
           Log in
         </Link>
       </p>
