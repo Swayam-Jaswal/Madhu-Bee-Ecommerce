@@ -39,7 +39,7 @@ function Chart({ days }) {
                 ' · ' +
                 hover.orders +
                 ' orders'
-              : 'Hover a day to see its numbers'}
+              : 'Select a day to see its numbers'}
           </div>
           {['revenue', 'orders'].map((k) => {
             const max = Math.max(1, ...days.map((d) => d[k]));
@@ -48,13 +48,14 @@ function Chart({ days }) {
               <div className="stack gap-2" key={k}>
                 <b className="text-xs capitalize">{k}</b>
                 <div className="flex gap-3">
-                  <div className="stack w-10 shrink-0 justify-between text-right text-[11px] text-muted">
+                  <div className="stack min-w-10 shrink-0 justify-between text-right text-[11px] text-muted">
                     {revenue ? money(max) : max}
                     <span>0</span>
                   </div>
                   <div
                     className={
-                      'flex flex-1 items-end gap-1 border-b border-line bg-[linear-gradient(#e4d9c6_1px,transparent_1px)] bg-size-[100%_25%] ' +
+                      'flex flex-1 min-w-0 items-end border-b border-line bg-[linear-gradient(#e4d9c6_1px,transparent_1px)] bg-size-[100%_25%] ' +
+                      (days.length > 31 ? 'gap-px lg:gap-1 ' : 'gap-1 ') +
                       (revenue ? 'h-44' : 'h-24')
                     }
                   >
@@ -65,6 +66,7 @@ function Chart({ days }) {
                           formatDate(d.date) + ' ' + (revenue ? money(d[k]) : d[k] + ' orders')
                         }
                         onMouseEnter={() => set(d)}
+                        onClick={() => set(d)}
                         onFocus={() => set(d)}
                         className="flex h-full min-w-0 flex-1 items-end justify-center hover:bg-wax"
                       >

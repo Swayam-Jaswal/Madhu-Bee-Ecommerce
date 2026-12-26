@@ -86,15 +86,12 @@
     padding: 12px;
     gap: 8px;
   }
-  .admin > aside > nav {
-    flex-direction: row;
-    overflow: auto;
+  .admin > aside > div:last-child {
+    display: none;
   }
   .admin > aside > nav a {
-    flex-shrink: 0;
-  }
-  .admin > aside > div {
-    display: none;
+    gap: 6px;
+    padding: 0 8px;
   }
   .admin main {
     padding: 16px;
@@ -165,6 +162,12 @@
   .admin .pill {
     min-height: 44px;
   }
+  .admin .box {
+    font-size: 16px;
+  }
+  .admin .row > label:has(input[type='text']) {
+    flex-basis: 100%;
+  }
   .admin .stack,
   .admin .panel,
   .admin .columns > *,
@@ -173,6 +176,80 @@
   }
   .admin :is(h1, h2, p) {
     overflow-wrap: anywhere;
+  }
+}
+
+/* Keep the action column reachable on phones and narrow tablet layouts.
+   Three-column summaries, the variant editor and the printed slip stay compact. */
+@media screen and (max-width: 1023px) {
+  .admin .responsive-list thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .admin :is(.responsive-list, .responsive-list tbody) {
+    display: block;
+  }
+  .admin .responsive-list tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    padding: 16px;
+  }
+  .admin .responsive-list tr + tr {
+    border-top: 1px solid var(--color-line);
+  }
+  .admin .responsive-list td {
+    display: block;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .admin .responsive-list td:first-child,
+  .admin
+    .responsive-list
+    td:is([data-label='Email'], [data-label='Customer'], [data-label='Valid']) {
+    grid-column: 1/-1;
+  }
+  .admin .responsive-list td:first-child {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .admin .responsive-list td:not(:first-child, [data-label=''], [data-label='Actions'])::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 3px;
+    font-size: 11px;
+    color: var(--color-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .admin .responsive-list td:is([data-label=''], [data-label='Actions']) {
+    display: flex;
+    grid-column: 1/-1;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 20px;
+    border-top: 1px solid var(--color-line);
+  }
+  .admin .responsive-list td:empty {
+    display: none;
+  }
+  .admin .responsive-list td:is([data-label=''], [data-label='Actions']) :is(button, a, summary) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .admin .responsive-list details {
+    flex: 1;
+  }
+  .admin .responsive-list details > div {
+    position: static;
+    gap: 0;
+    padding: 0;
+    box-shadow: none;
   }
 }
 

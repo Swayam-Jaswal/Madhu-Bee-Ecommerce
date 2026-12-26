@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { AdminPage } from './components/AdminPage';
 import {
@@ -104,7 +104,9 @@ export function Products() {
                   </div>
                   <div>
                     {p.name}
-                    <div className="text-xs text-muted">{p.variants.length} variants</div>
+                    <div className="text-xs text-muted">
+                      {p.variants.length} {p.variants.length === 1 ? 'variant' : 'variants'}
+                    </div>
                   </div>
                 </Link>
               </td>
@@ -124,7 +126,10 @@ export function Products() {
                   Edit
                 </Link>
                 <details name="product-menu" className="relative">
-                  <summary aria-label="More actions">•••</summary>
+                  <summary aria-label="More actions">
+                    <span className="lg:hidden link">More actions</span>
+                    <span className="hidden lg:inline">•••</span>
+                  </summary>
                   <div className="stack items-start gap-3 bg-surface shadow-float p-4 rounded-panel absolute z-10 right-5 min-w-36">
                     <button
                       onClick={() =>
@@ -191,18 +196,29 @@ function Actions({ path, item: x, edit }) {
 const blank = { name: '', slug: '', description: '', sortOrder: 0, isActive: true, image: null };
 export function Categories() {
   const [uploading, setUploading] = useState(false);
+  const nameInput = useRef(null);
   const path = '/admin/categories',
     q = useGet(path + '?limit=100'),
     [c, set] = useState(blank),
     save = useSave();
   if (!q.data) return <Load query={q} />;
   const patch = (x) => set({ ...c, ...x });
+  function openEditor(category) {
+    if (uploading || save.isPending) return;
+    set(category);
+    nameInput.current?.focus({ preventScroll: true });
+    nameInput.current?.scrollIntoView({ block: 'center' });
+  }
   return (
     <AdminPage
       title="Categories"
       subtitle="How the shop is organised"
       actions={
-        <button className="pill" disabled={uploading} onClick={() => set(blank)}>
+        <button
+          className="pill"
+          disabled={uploading || save.isPending}
+          onClick={() => openEditor(blank)}
+        >
           + Add category
         </button>
       }
@@ -231,13 +247,14 @@ export function Categories() {
                 <Badge status={x.isActive ? 'Active' : 'Inactive'} />
               </td>
               <td>
-                <Actions path={path} item={x} edit={() => !uploading && set(x)} />
+                <Actions path={path} item={x} edit={() => openEditor(x)} />
               </td>
             </tr>
           ))}
         </Table>
         <Panel title={c.id ? 'Edit category' : 'Add category'}>
           <Field
+            ref={nameInput}
             label="Name *"
             value={c.name}
             onChange={(name) =>

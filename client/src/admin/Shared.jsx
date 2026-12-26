@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Children, cloneElement, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
@@ -53,18 +53,35 @@ export function Pager({ data, change }) {
     </div>
   );
 }
-export function Table({ headers, children, empty }) {
+export function Table({ headers, children, empty, stack = headers.length > 3 }) {
+  // Keep one set of controls and use the real column names as labels on narrow screens.
+  const rows = stack
+    ? Children.map(
+        children,
+        (row) =>
+          row &&
+          cloneElement(
+            row,
+            {},
+            Children.map(row.props.children, (cell, i) =>
+              cloneElement(cell, { 'data-label': headers[i] }),
+            ),
+          ),
+      )
+    : children;
   return (
     <div className="overflow-x-auto rounded-panel bg-surface shadow-ring">
-      <table>
+      <table className={stack ? 'responsive-list' : undefined}>
         <thead>
           <tr>
             {headers.map((h) => (
-              <th key={h}>{h}</th>
+              <th scope="col" key={h}>
+                {h}
+              </th>
             ))}
           </tr>
         </thead>
-        <tbody>{children}</tbody>
+        <tbody>{rows}</tbody>
       </table>
       {empty && <p className="p-10 text-center text-muted">{empty}</p>}
     </div>

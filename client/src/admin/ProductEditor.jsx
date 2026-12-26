@@ -159,7 +159,10 @@ function Variants({ p, patch }) {
         instead of removed.
       </p>
       <div className="variant-editor">
-        <Table headers={['Variant', 'SKU', ...Object.values(columns), 'Active', 'Remove']}>
+        <Table
+          stack={false}
+          headers={['Variant', 'SKU', ...Object.values(columns), 'Active', 'Remove']}
+        >
           {variants.map((v, i) => (
             <tr key={i}>
               <td>{v.optionValues.join(' / ') || 'Default'}</td>

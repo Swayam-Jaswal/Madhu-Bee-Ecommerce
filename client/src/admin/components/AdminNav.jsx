@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { NavLink, Link } from 'react-router';
 import { Logo } from '@/components/brand/Logo';
 import { Avatar } from '@/components/account/Avatar';
@@ -43,25 +44,46 @@ const Icon = ({ d }) => (
   </svg>
 );
 
-// Admin menu (design/source-dc/AdminNav.dc.html). The "to ship" badge on Orders arrives in M6.
+// The desktop sidebar becomes a disclosure on small screens.
 export function AdminNav({ user, onLogout, toShip = 0 }) {
+  const [open, setOpen] = useState(false);
   return (
     <aside className="box-border flex h-full min-h-dvh flex-col gap-7 border-r border-line bg-wax px-4 pt-7 pb-5 text-propolis">
-      <div className="flex flex-col gap-2.5 px-2">
-        <Link to="/admin" aria-label="Admin overview" className="flex w-fit no-underline">
+      <div className="flex items-center justify-between md:flex-col md:items-start gap-2.5 px-2">
+        <Link
+          to="/admin"
+          onClick={() => setOpen(false)}
+          aria-label="Admin overview"
+          className="flex w-fit no-underline"
+        >
           <Logo size={22} tagline={false} />
         </Link>
-        <span className="self-start rounded-full bg-ivory px-[9px] py-[5px] text-[11px] font-semibold tracking-[0.14em] text-amber uppercase">
+        <span className="hidden md:block self-start rounded-full bg-ivory px-[9px] py-[5px] text-[11px] font-semibold tracking-[0.14em] text-amber uppercase">
           Admin
         </span>
+        <button
+          className="md:hidden flex min-h-11 items-center gap-2 rounded-full bg-ivory px-4 text-sm font-medium"
+          type="button"
+          aria-expanded={open}
+          aria-controls="admin-nav"
+          onClick={() => setOpen(!open)}
+        >
+          <Icon d={open ? 'M6 6l12 12M6 18L18 6' : 'M3 6h18M3 12h18M3 18h18'} />
+          {open ? 'Close' : 'Admin menu'}
+        </button>
       </div>
-      <nav aria-label="Admin" className="flex flex-col gap-0.5">
+      <nav
+        id="admin-nav"
+        aria-label="Admin"
+        className={cn('md:flex md:flex-col gap-0.5', open ? 'grid grid-cols-2' : 'hidden')}
+      >
         {ADMIN_NAV.filter(
           (it) => user.role !== 'catalog' || ['products', 'categories'].includes(it.key),
         ).map((it) => (
           <NavLink
             key={it.key}
             to={it.to}
+            onClick={() => setOpen(false)}
             end={it.end}
             className={({ isActive }) =>
               cn(
@@ -79,8 +101,8 @@ export function AdminNav({ user, onLogout, toShip = 0 }) {
             )}
           </NavLink>
         ))}
-        <Link to="/" className="md:hidden px-3 flex items-center whitespace-nowrap text-sm">
-          Store
+        <Link to="/" className="md:hidden px-3 h-11 flex items-center whitespace-nowrap text-sm">
+          View store
         </Link>
         <button onClick={onLogout} className="md:hidden px-3 whitespace-nowrap text-sm">
           Log out

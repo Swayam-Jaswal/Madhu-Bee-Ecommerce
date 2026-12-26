@@ -23,8 +23,8 @@ const jobs = refs.slice(9).flatMap((d) =>
 );
 jobs.push(
   ...jobs
-    .filter((d) => d.id.startsWith('A-') && d.name === d.id)
-    .map((d) => ({ ...d, name: 'phone-' + d.id, designWidth: 390, ref: null })),
+    .filter((d) => d.id.startsWith('A-'))
+    .map((d) => ({ ...d, name: 'phone-' + d.name, designWidth: 390, ref: null })),
 );
 const db = await MongoMemoryReplSet.create({
   binary: { version: '8.2.6', downloadDir: join(homedir(), '.cache', 'mongodb-binaries') },
@@ -590,8 +590,16 @@ try {
         }
       }
       if (key.startsWith('phone-')) {
+        const hiddenColumns = () =>
+          page
+            .locator('main table')
+            .evaluateAll((tables) =>
+              tables.some((table) => table.scrollWidth > table.parentElement.clientWidth + 1),
+            );
+        if (await hiddenColumns()) flags.push('Hidden columns at 390');
         await page.setViewportSize({ width: 360, height: 844 });
         widths.push(360);
+        if (await hiddenColumns()) flags.push('Hidden columns at 360');
         if (await page.evaluate(() => globalThis.document.documentElement.scrollWidth > 361))
           flags.push('Horizontal overflow at 360');
       }
