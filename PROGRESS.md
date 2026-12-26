@@ -9,7 +9,7 @@ _Last updated: 26 Dec 2026_
 | — | Project setup: CLAUDE.md, PROGRESS.md, git | Done |
 | M1 | Foundation | Implemented. Atlas reachable on latest check. |
 | M2 | Auth & accounts | Google sign-in confirmed locally. Live domain setup and testing pending. |
-| M3 | Catalog | Implemented with seed artwork. Sharp processing tested. ImageKit credentials and live test pending. |
+| M3 | Catalog | Implemented with seed artwork. Sharp processing tested. Live ImageKit uploads, CDN delivery and deletion verified. |
 | M4 | Cart & coupons | Implemented and tested locally. |
 | M5 | Checkout & payments | Implemented with mocked gateway tests. Razorpay test transaction pending. |
 | M6 | Fulfilment, GST & admin operations | Implemented and tested locally. Live refunds and invoice review pending. |
@@ -27,7 +27,8 @@ _Last updated: 26 Dec 2026_
 - The owner chose ImageKit's free plan for product and category photos. This supersedes the earlier R2 setup and the original Cloudinary spec. Sharp generates both sizes. The shop redirects its existing product image links to the ImageKit CDN. Draft product photos are public to anyone with the URL.
 - The server keeps the private key outside the React bundle. With ImageKit configured, MongoDB holds deletion IDs and the small private invoice signatures, which are never uploaded to ImageKit. For local development the existing file fallback is unchanged.
 - Lint, production build, all 73 server tests and six-width Chromium checks passed. The browser used disposable storage for the mobile photo and publishing workflow. The real ImageKit SDK used simulated HTTP responses for upload, delivery verification and deletion tests.
-- No managed local images needed migration. The read-only launch check reached Atlas and reported 22 outstanding checks in the current development configuration. Supply both ImageKit variables in `server/.env`, restart, verify library access and test a draft upload, both sizes and deletion on the account. See README for migration and backup details.
+- Live verification passed using an isolated local database and the real ImageKit account. The catalog editor upload API returned 201. Both WebP originals were readable, and the CDN delivered the 960 × 720 image and 480 × 360 thumbnail with HTTP 200. Both temporary files were deleted and confirmed absent from the library.
+- No local uploads required migration. The read-only launch check reached Atlas and ImageKit. It flagged 18 remaining items in the development environment. Configure the production host separately.
 
 ## Repository, search and security review, 22 Dec 2026
 
