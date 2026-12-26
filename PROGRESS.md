@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 22 Dec 2026_
+_Last updated: 26 Dec 2026_
 
 ## Milestones
 
@@ -9,13 +9,20 @@ _Last updated: 22 Dec 2026_
 | — | Project setup: CLAUDE.md, PROGRESS.md, git | Done |
 | M1 | Foundation | Implemented. Atlas reachable on latest check. |
 | M2 | Auth & accounts | Implemented. Google credentials pending. |
-| M3 | Catalog | Implemented with seed artwork. Sharp processing tested. R2 bucket credentials pending. |
+| M3 | Catalog | Implemented with seed artwork. Sharp processing tested. ImageKit credentials and live test pending. |
 | M4 | Cart & coupons | Implemented and tested locally. |
 | M5 | Checkout & payments | Implemented with mocked gateway tests. Razorpay test transaction pending. |
 | M6 | Fulfilment, GST & admin operations | Implemented and tested locally. Live refunds and invoice review pending. |
 | M7 | Dashboard | Implemented and tested locally. |
 | M8 | Content & SEO | Implemented. Owner copy and external preview review pending. |
 | M9 | Hardening & launch | Local checks passed. Production setup and live verification pending. |
+
+## ImageKit change, 26 Dec 2026
+
+- The owner chose ImageKit's free plan for product and category photos. This supersedes the earlier R2 setup and the original Cloudinary spec. Sharp generates both sizes. The shop redirects its existing product image links to the ImageKit CDN. Draft product photos are public to anyone with the URL.
+- The server keeps the private key outside the React bundle. With ImageKit configured, MongoDB holds deletion IDs and the small private invoice signatures, which are never uploaded to ImageKit. For local development the existing file fallback is unchanged.
+- Lint, production build, all 73 server tests and six-width Chromium checks passed. The browser used disposable storage for the mobile photo and publishing workflow. The real ImageKit SDK used simulated HTTP responses for upload, delivery verification and deletion tests.
+- No managed local images needed migration. The read-only launch check reached Atlas and reported 22 outstanding checks in the current development configuration. Supply both ImageKit variables in `server/.env`, restart, verify library access and test a draft upload, both sizes and deletion on the account. See README for migration and backup details.
 
 ## Repository, search and security review, 22 Dec 2026
 
@@ -53,7 +60,7 @@ The owner requested continuous work across milestones, independent decisions, fr
 ### Decided by Claude (owner to review)
 
 **Open questions from the previous session**
-1. **Production env vars per milestone** (was open question 1): accepted the proposal. `server/src/config/env.js` has a `PROD_REQUIRED` list that grows by milestone: M1 `APP_URL`, `MONGODB_URI`; M2 `SESSION_SECRET`, `GOOGLE_CLIENT_ID`, `EMAIL_FROM`, `ADMIN_ALERT_EMAIL`; M3 Cloudflare R2; M5 Razorpay. `RESEND_API_KEY` is required whenever `EMAIL_TRANSPORT=resend`.
+1. **Production env vars per milestone** (was open question 1): accepted the proposal. `server/src/config/env.js` has a `PROD_REQUIRED` list that grows by milestone: M1 `APP_URL`, `MONGODB_URI`; M2 `SESSION_SECRET`, `GOOGLE_CLIENT_ID`, `EMAIL_FROM`, `ADMIN_ALERT_EMAIL`; M3 ImageKit; M5 Razorpay. `RESEND_API_KEY` is required whenever `EMAIL_TRANSPORT=resend`.
 2. **Database for early Render deploys** (was open question 2): accepted the proposal. Until M9, Render uses the free development cluster with its own `madhubee` database, and Atlas network access also allows Render's outbound IPs. Move to Flex at launch.
 3. **Swatches "+N"**: add `swatchCount` to the ProductCard DTO (M3).
 4. **Google sign-in and blocked users**: a blocked or deleted user found by `googleId` also gets 403 `ACCOUNT_BLOCKED`, the same as password login (M2).
@@ -102,6 +109,8 @@ The owner requested continuous work across milestones, independent decisions, fr
 
 ## Approved packages beyond spec §2
 
+- `@imagekit/nodejs` for server-side product uploads and deletion. Removed the AWS S3 client.
+
 - `react-dom`, `@vitejs/plugin-react`: required to run React with Vite.
 - `clsx`, `tailwind-merge`, `class-variance-authority`, `tw-animate-css`: what `shadcn init` installs.
 - `@eslint/js`, `globals`: the "recommended" flat config and the browser/Node globals for ESLint.
@@ -109,7 +118,7 @@ The owner requested continuous work across milestones, independent decisions, fr
 
 ## Outstanding launch checks
 
-Provider credentials and a deployed environment are still needed for Google, Cloudflare R2, Resend, Razorpay, production load, monitoring and a backup restore drill. Replace sample products and [EDIT] placeholders, confirm business details and review tax settings and PDFs before launch.
+Provider credentials and a deployed environment are still needed for Google, ImageKit, Resend, Razorpay, production load, monitoring and a backup restore drill. Replace sample products and [EDIT] placeholders, confirm business details and review tax settings and PDFs before launch.
 
 ## M1 — what was built
 
@@ -132,7 +141,7 @@ Provider credentials and a deployed environment are still needed for Google, Clo
 
 ## M3 through M9
 
-- **M3** adds catalog and category management, server-side Cloudflare R2 uploads, variant combinations, shop, search, filters, gallery and sample data. The browser test creates four Color × Size variants in admin, publishes from the product editor with uploaded photos, and checks selection and filtering.
+- **M3** adds catalog and category management, server-side ImageKit uploads, variant combinations, shop, search, filters, gallery and sample data. The browser test creates four Color × Size variants in admin, publishes from the product editor with uploaded photos, and checks selection and filtering.
 - **M4** adds a persistent cart, mini cart, server pricing, coupon links, coupon management and stock adjustments. Prices use integer paise.
 - **M5** adds checkout, Razorpay order creation, signature verification and raw webhooks, transactional payment processing, stock and coupon updates, confirmation mail and order history. Without credentials the cart remains available and checkout stops before taking payment.
 - **M6** adds fulfilment and refund actions, order history, packing slips, invoices, credit notes, store settings, customer controls and admin safeguards. Verify any unclear refund result in Razorpay before retrying.
@@ -142,7 +151,7 @@ Provider credentials and a deployed environment are still needed for Google, Clo
 
 ## Verification and launch
 
-- Node 26, lint, production build and 70 passing server tests. Chromium checked the built site at 360, 390, 768, 1024, 1280 and 1440 pixels. See the visual and launch review above.
+- Node 26, lint, production build and 73 passing server tests. Chromium checked the built site at 360, 390, 768, 1024, 1280 and 1440 pixels. See the visual and launch review above.
 - The repeat two-minute local load check with 50 simulated shoppers recorded 2,944 requests, zero errors and a 68 ms 95th percentile.
 - Local mobile Lighthouse performance scores were 81 for home and 83 for product, with accessibility and SEO at 100 for both. Local results depend on the machine and network.
 - The owner supplied one Atlas URI. The server accepts server/.env or the root .env. The development database was seeded with five categories, six products and three coupons. Tests use their own loopback databases regardless of developer settings.

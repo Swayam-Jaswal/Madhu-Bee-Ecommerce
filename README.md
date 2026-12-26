@@ -41,7 +41,7 @@ Only `VITE_`-prefixed values reach the browser.
 | `EMAIL_TRANSPORT`                           | M2              | `console` in development (emails and links are printed in the server terminal). `resend` in production.                               |
 | `RESEND_API_KEY`, `EMAIL_FROM`              | M2 (production) | Resend dashboard → API keys; `EMAIL_FROM` must use your verified domain.                                                              |
 | `ADMIN_ALERT_EMAIL`                         | M2 (production) | Where [Admin] emails go.                                                                                                              |
-| `R2_*` | M3 | Private Cloudflare R2 bucket and server credentials. See storage setup below. |
+| `IMAGEKIT_URL_ENDPOINT`, `IMAGEKIT_PRIVATE_KEY` | M3 | Default ImageKit URL endpoint and server-only private key. See storage setup below. |
 | `RAZORPAY_*`                                | M5              | Razorpay dashboard → API keys and Webhooks (test mode first).                                                                         |
 
 The server checks these at start-up and names anything missing or invalid. In production each value is
@@ -89,7 +89,7 @@ Run `npm test` for the API suite. The first run downloads MongoDB 8.2.6 to the u
 - Sign in again after a staff role change. Give listing staff the catalog editor role. For first-time Google account linking, use a verified Gmail or managed Workspace address. Other addresses can use email sign-up and login. Existing Google links still work by Google ID.
 - Password reset and verification resend requests give a generic response even if delivery fails. Monitor provider failures and retry affected requests. These sends run in the background without a durable queue. Treat local email console output as private because it includes sign-in links.
 
-Run `npm run check:launch` against the intended environment. This read-only command checks configuration, store details, active inventory, administrator access and remaining policy placeholders. It exits with a nonzero status if items need attention. A successful R2 bucket check does not verify write permissions. It cannot confirm the contents of a policy, mail delivery, payment settlement or production capacity. With a failed Atlas connection it skips database-dependent checks.
+Run `npm run check:launch` against the intended environment. This read-only command checks configuration, store details, active inventory, administrator access and remaining policy placeholders. It exits with a nonzero status if items need attention. A successful ImageKit library check does not verify write permissions. It cannot confirm the contents of a policy, mail delivery, payment settlement or production capacity. With a failed Atlas connection it skips database-dependent checks.
 
 If an admin sees **Refund unconfirmed**, check the corresponding payment in Razorpay first. The app blocks retries until an admin clears the flag. If the provider already issued a refund, reconcile the records before doing anything else. A failed refund webhook raises a separate alert. Follow the business launch checklist in section 23 of the spec.
 
@@ -107,13 +107,26 @@ The seed uses the supplied candle illustrations. Replace all examples and policy
 4. The editor can open **Your account → Manage products** on a phone, or **Admin → Products** on a computer. Direct links are `/admin/products`, `/admin/products/new` and `/admin/categories`. Use a visible category. Give each listing a unique page address, descriptive text and an accurate stock count. Confirm the suggested SKU, MRP, price and weight. For options such as colour and size, generate variants and check each combination.
 5. Add up to 12 photos, each at most 8 MB and 50 megapixels. Choose still JPEG, PNG, WebP or AVIF. Export HEIC as JPEG first. Describe each photo in the alt text. Move the cover to the first position and optionally associate photos with variants. Save with **Published** off to review the draft, then turn it on and save again. Check the listing in a signed-out window. **Featured** controls home page placement. Photos have public, unguessable URLs from upload time, even on draft listings. Never upload private material as product photos.
 
-### Cloudflare R2 and Sharp
+### ImageKit and Sharp
 
-- Create a **private** standard R2 bucket. Disable public bucket access. The server also stores private invoice signatures in this bucket. In [Cloudflare’s R2 token settings](https://developers.cloudflare.com/r2/api/tokens/), generate **Object Read & Write** credentials limited to this bucket. Choose a separate production bucket for production inventory.
-- Put `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` in the server environment. Use the S3 access key and secret. Keep them out of Git and the browser. The SDK uses the default Cloudflare account endpoint. Run `npm run check:launch` to check bucket access. Also test uploading a product, opening its full-size image and thumbnail and removing it in a test catalog.
-- Leaving all four values blank in development stores files in the ignored `server/.media/` folder. Back it up. To switch, pause editing, set the R2 credentials and run `npm run media:migrate` from the computer holding those files. The script copies all managed photos, thumbnails and signatures in that folder to the specified private bucket, verifies bytes, skips identical copies and stops at conflicts. Local copies are retained. Restart the server and check the photos. Switching databases also requires transferring the listings separately.
-- Sharp applies orientation and strips metadata. Photo uploads produce a WebP up to 1600 px and a smaller WebP for cards. The application serves immutable images through `/api/media/` with no bucket credentials in the client. R2 stores the files and the app serves cache misses. Signed-in full admins upload signatures separately as private PNGs. Earlier signatures are kept for historical invoices. Discarding an unsaved edit can leave an unreferenced file.
-- Razorpay keys can stay blank during local catalog work. Production startup requires R2 and Razorpay credentials. Configure and verify Razorpay before accepting orders.
+1. [Register for the free ImageKit plan](https://imagekit.io/registration/?planType=free) and verify your email. Choose a brand ID and the processing region closest to your customers. Use the default ImageKit Media Library and URL endpoint.
+2. In the dashboard, find your [private API key under Developer options](https://imagekit.io/docs/api-keys). The server needs permission to list, upload and delete files. Put the two values below in `server/.env` and in the hosting service's private environment when deploying. Keep the key out of Git, chat, screenshots and all `VITE_` settings. The browser needs no API key.
+
+   ```dotenv
+   IMAGEKIT_URL_ENDPOINT=https://ik.imagekit.io/your_imagekit_id
+   IMAGEKIT_PRIVATE_KEY=
+   ```
+
+3. Restart the server. Run `npm run check:launch` and look for **ImageKit media library reachable**. This read-only check tests listing. For a complete test, upload a sample candle photo to a draft in a test catalog, open both sizes, confirm both appear in the Media Library under `/madhu-bee/products`, and delete the draft. Check the library for removal. CDN caches can outlive a deleted file.
+4. Both ImageKit settings are required for production. Leave both blank to save files locally in the ignored `server/.media/` during development. The preview and test suites use temporary storage. Razorpay can stay blank for local catalog work. Production startup still requires payment credentials.
+
+Sharp rotates photos, removes metadata and creates a WebP up to 1600 px plus a smaller WebP for cards. The shop's existing `/api/media/` links redirect to the ImageKit CDN. Product images are public. Check [free plan limits](https://imagekit.io/docs/how-pricing-works) as traffic grows. Reaching a quota can interrupt uploads or delivery.
+
+With ImageKit configured, MongoDB stores the ImageKit file IDs and private signature PNGs in `mediaassets`. Signature uploads never go to the CDN. The admin route and invoice generator use these PNGs, including historical versions. Include this collection in database backups. An abandoned draft can leave unused photos in the library.
+
+#### Moving existing local uploads
+
+If `server/.media/` contains uploads, pause editing, back it up, set both variables and check the target database. Run `npm run media:migrate` on the computer with the files. It records the ImageKit IDs and private signatures in the configured database, verifies bytes, skips identical files and stops at conflicts. Local copies are retained. Restart the app and check photos before resuming edits. Moving to another database requires copying the matching listings and media records together. Avoid sharing the same ImageKit assets between development and production because deleting an image from one catalog could remove it from both.
 
 ### First admin
 
@@ -137,7 +150,7 @@ On Render, run the same command from the service's **Shell** tab.
 3. **Environment**: add every variable from `.env.example` with production values:
    `NODE_ENV=production`, `APP_URL=https://<your-render-url or domain>`, `MONGODB_URI`, `SESSION_SECRET`,
    `GOOGLE_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID`, `EMAIL_TRANSPORT=resend`, `RESEND_API_KEY`, `EMAIL_FROM`,
-   `ADMIN_ALERT_EMAIL`, and the R2 and Razorpay values. (`VITE_` values are read at build time,
+   `ADMIN_ALERT_EMAIL`, and the ImageKit and Razorpay values. (`VITE_` values are read at build time,
    so redeploy after changing them.)
 4. **Atlas network access**: Render → your service → **Connect → Outbound** lists its outbound IPs; add each one
    in Atlas → Network Access. Until launch the deploy uses the development cluster with its own `madhubee`
