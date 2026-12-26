@@ -1,9 +1,10 @@
 // Run explicitly on the computer that holds the development uploads.
-// No database updates or local deletions. Repeating a migration is safe.
+// Stores file IDs and private signature PNGs in the target database. Repeating a migration is safe.
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { connectDb, disconnectDb } from '../src/config/db.js';
 import { env } from '../src/config/env.js';
-import { localRoot, r2Storage, storageKind, validKey } from '../src/services/media.js';
+import { localRoot, imageKitStorage, storageKind, validKey } from '../src/services/media.js';
 
 export async function copyMedia(dir, remote) {
   let copied = 0,
@@ -35,13 +36,14 @@ export async function copyMedia(dir, remote) {
   return { copied, existing };
 }
 if (import.meta.main) {
-  if (storageKind !== 'r2') {
-    console.error('Configure all four R2 variables before migrating local photos.');
+  if (storageKind !== 'imagekit') {
+    console.error('Configure both ImageKit variables before migrating local photos.');
     process.exitCode = 1;
   } else {
     try {
-      const target = r2Storage(env);
+      const target = imageKitStorage(env);
       await target.check();
+      await connectDb();
       const { copied, existing } = await copyMedia(localRoot, target);
       console.log(
         copied +
@@ -51,9 +53,11 @@ if (import.meta.main) {
       );
     } catch {
       console.error(
-        'Migration stopped. Check bucket access, local files and conflicting keys. No existing files were overwritten.',
+        'Migration stopped. Check ImageKit, database access, local files and conflicting keys. No existing files were overwritten.',
       );
       process.exitCode = 1;
+    } finally {
+      await disconnectDb();
     }
   }
 }

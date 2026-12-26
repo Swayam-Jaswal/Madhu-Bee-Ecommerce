@@ -1,13 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import {
-  S3Client,
-  HeadBucketCommand,
-  GetObjectCommand,
-  PutObjectCommand,
-  DeleteObjectCommand,
-} from '@aws-sdk/client-s3';
+import ImageKit from '@imagekit/nodejs';
+import mongoose from 'mongoose';
 import sharp from 'sharp';
 import { env } from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
@@ -21,43 +16,90 @@ export const photoURL = (key) => '/api/media/' + key.slice('products/'.length);
 export const signatureURL = (key) => '/api/admin/' + key;
 const thumb = (key) => key.replace('.webp', '-480.webp');
 
-export function r2Storage(
-  config,
-  client = new S3Client({
-    region: 'auto',
-    endpoint: 'https://' + config.R2_ACCOUNT_ID + '.r2.cloudflarestorage.com',
-    forcePathStyle: true,
-    requestChecksumCalculation: 'WHEN_REQUIRED',
-    responseChecksumValidation: 'WHEN_REQUIRED',
-    credentials: {
-      accessKeyId: config.R2_ACCESS_KEY_ID,
-      secretAccessKey: config.R2_SECRET_ACCESS_KEY,
+// Keep stable shop URLs. Only product WebPs leave the server for ImageKit.
+// File IDs make deletes precise even if the Media Library has similar names.
+const MediaAsset = mongoose.model(
+  'MediaAsset',
+  new mongoose.Schema(
+    {
+      _id: String,
+      fileId: String,
+      signature: { type: Buffer, select: false },
     },
-  }),
-) {
-  const send = (Command, Key, extra) =>
-    client.send(new Command({ Bucket: config.R2_BUCKET, Key, ...extra }), {
-      abortSignal: AbortSignal.timeout(15000),
-    });
+    { versionKey: false },
+  ),
+);
+
+export function imageKitStorage(config, request = fetch) {
+  const client = new ImageKit({
+    privateKey: config.IMAGEKIT_PRIVATE_KEY,
+    timeout: 15000,
+    maxRetries: 0,
+    logLevel: 'off',
+    fetch: request,
+  });
+  const folder = '/madhu-bee/products';
+  const endpoint = config.IMAGEKIT_URL_ENDPOINT;
+  function cdnURL(key) {
+    if (!validKey.test(key) || !key.startsWith('products/'))
+      throw Error('Expected a product image');
+    return endpoint + '/madhu-bee/' + key;
+  }
   return {
-    kind: 'r2',
-    check: () => send(HeadBucketCommand),
+    kind: 'imagekit',
+    cdnURL,
+    check: () => client.assets.list({ type: 'file', limit: 1 }),
     async put(key, bytes) {
-      await send(PutObjectCommand, key, {
-        Body: bytes,
-        IfNoneMatch: '*',
-        ContentType: key.endsWith('.png') ? 'image/png' : 'image/webp',
+      if (signatureKey.test(key)) {
+        await MediaAsset.create({ _id: key, signature: bytes });
+        return;
+      }
+      const url = cdnURL(key);
+      const fileName = key.slice('products/'.length);
+      const result = await client.files.upload({
+        file: new File([bytes], fileName, { type: 'image/webp' }),
+        fileName,
+        folder,
+        useUniqueFileName: false,
+        overwriteFile: false,
       });
-    },
-    async read(key) {
+      if (!result.fileId) throw Error('Missing ImageKit file ID');
       try {
-        const response = await send(GetObjectCommand, key);
-        return Buffer.from(await response.Body.transformToByteArray());
-      } catch (e) {
-        if (e.name !== 'NoSuchKey' && e.$metadata?.httpStatusCode !== 404) throw e;
+        if (result.url !== url || result.filePath !== folder + '/' + fileName) {
+          throw Error('Check the ImageKit endpoint and account');
+        }
+        await MediaAsset.create({ _id: key, fileId: result.fileId });
+      } catch (error) {
+        await client.files.delete(result.fileId).catch(() => {});
+        throw error;
       }
     },
-    remove: (key) => send(DeleteObjectCommand, key),
+    async read(key) {
+      if (signatureKey.test(key)) {
+        const asset = await MediaAsset.findById(key).select('+signature');
+        return asset?.signature && Buffer.from(asset.signature);
+      }
+      // The migration compares the original bytes, without CDN recompression.
+      const url = cdnURL(key);
+      if (!(await MediaAsset.exists({ _id: key }))) return;
+      const response = await request(url + '?tr=orig-true', {
+        redirect: 'error',
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok) throw Error('ImageKit verification failed');
+      return Buffer.from(await response.arrayBuffer());
+    },
+    async remove(key) {
+      cdnURL(key);
+      const asset = await MediaAsset.findById(key);
+      if (!asset?.fileId) return;
+      try {
+        await client.files.delete(asset.fileId);
+      } catch (error) {
+        if (error.status !== 404) throw error;
+      }
+      await MediaAsset.deleteOne({ _id: key, fileId: asset.fileId });
+    },
   };
 }
 function storage() {
@@ -71,8 +113,8 @@ function storage() {
       remove: (k) => data.delete(k),
     };
   }
-  if (env.R2_BUCKET) return r2Storage(env);
-  if (env.isProd) throw Error('R2 storage is required');
+  if (env.IMAGEKIT_URL_ENDPOINT) return imageKitStorage(env);
+  if (env.isProd) throw Error('ImageKit storage is required');
   return {
     kind: 'local',
     async put(key, bytes) {
@@ -163,29 +205,35 @@ export const upload =
       }
       const id = randomUUID();
       const publicId = signature ? 'signatures/' + id + '.png' : 'products/' + id + '.webp';
+      let saved = false;
       try {
         await store.put(publicId, main);
+        saved = true;
         if (small) await store.put(thumb(publicId), small);
       } catch {
-        if (!signature) await removePhoto(publicId).catch(() => {});
+        if (saved && small) await store.remove(publicId).catch(() => {});
         throw new AppError(502, 'UPLOAD_FAILED', 'Photo storage is unavailable. Please retry.');
       }
       res.status(201).json({
         publicId,
         url: signature ? signatureURL(publicId) : photoURL(publicId),
         bytes: main.length,
-        storage: store.kind,
+        storage: signature && store.kind === 'imagekit' ? 'mongodb' : store.kind,
       });
     } finally {
       processing--;
     }
   };
-export function serveMedia(signature = false) {
+export function serveMedia(signature = false, source = store) {
   return async (req, res) => {
     const key = (signature ? 'signatures/' : 'products/') + req.params.file;
+    if (!validKey.test(key)) throw new AppError(404, 'NOT_FOUND', 'Image not found.');
+    if (!signature && source.cdnURL) {
+      return res.set('Cache-Control', 'public, max-age=3600').redirect(302, source.cdnURL(key));
+    }
     let bytes;
     try {
-      bytes = await readMedia(key);
+      bytes = await source.read(key);
     } catch {
       throw new AppError(502, 'MEDIA_UNAVAILABLE', 'Image storage is unavailable.');
     }

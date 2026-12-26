@@ -204,7 +204,9 @@ export function Upload({
               ? ' · Stored on this computer only'
               : data.storage === 'temporary'
                 ? ' · Temporary preview'
-                : ' · Cloudflare R2'),
+                : data.storage === 'mongodb'
+                  ? ' · Private signature'
+                  : ' · ImageKit'),
         );
       }
     } catch (e) {

@@ -23,7 +23,9 @@ try {
     MB_PREVIEW: '1',
   };
   for (const key of Object.keys(process.env)) {
-    if (/^(RAZORPAY_|R2_|GOOGLE_|RESEND_|SESSION_SECRET|EMAIL_FROM|ADMIN_ALERT_EMAIL)/.test(key))
+    if (
+      /^(RAZORPAY_|IMAGEKIT_|GOOGLE_|RESEND_|SESSION_SECRET|EMAIL_FROM|ADMIN_ALERT_EMAIL)/.test(key)
+    )
       delete process.env[key];
   }
   Object.assign(process.env, preview);

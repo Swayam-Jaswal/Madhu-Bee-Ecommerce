@@ -13,10 +13,8 @@ const PROD_REQUIRED = [
   'GOOGLE_CLIENT_ID',
   'EMAIL_FROM',
   'ADMIN_ALERT_EMAIL',
-  'R2_ACCOUNT_ID',
-  'R2_BUCKET',
-  'R2_ACCESS_KEY_ID',
-  'R2_SECRET_ACCESS_KEY',
+  'IMAGEKIT_URL_ENDPOINT',
+  'IMAGEKIT_PRIVATE_KEY',
   'RAZORPAY_KEY_ID',
   'RAZORPAY_KEY_SECRET',
   'RAZORPAY_WEBHOOK_SECRET',
@@ -45,24 +43,26 @@ const schema = z.object({
   RAZORPAY_KEY_ID: optionalString,
   RAZORPAY_KEY_SECRET: optionalString,
   RAZORPAY_WEBHOOK_SECRET: optionalString,
-  R2_ACCOUNT_ID: z.preprocess(
+  IMAGEKIT_URL_ENDPOINT: z.preprocess(
     blankToUndefined,
     z
       .string()
       .trim()
-      .regex(/^[a-f0-9]{32}$/i, 'expected a Cloudflare account ID')
+      .regex(
+        /^https:\/\/ik\.imagekit\.io\/[a-zA-Z0-9_-]+\/?$/,
+        'expected https://ik.imagekit.io/your_id',
+      )
+      .transform((s) => s.replace(/\/$/, ''))
       .optional(),
   ),
-  R2_BUCKET: z.preprocess(
+  IMAGEKIT_PRIVATE_KEY: z.preprocess(
     blankToUndefined,
     z
       .string()
       .trim()
-      .regex(/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/, 'expected an R2 bucket name')
+      .regex(/^private_\S+$/, 'expected the private API key')
       .optional(),
   ),
-  R2_ACCESS_KEY_ID: optionalString,
-  R2_SECRET_ACCESS_KEY: optionalString,
   EMAIL_TRANSPORT: z.preprocess(blankToUndefined, z.enum(['console', 'resend']).default('console')),
   RESEND_API_KEY: optionalString,
   EMAIL_FROM: z.preprocess(blankToUndefined, z.string().default('Madhu-Bee <orders@example.com>')),
@@ -97,15 +97,11 @@ export function parseEnv(source = process.env) {
     problems.push('APP_URL: use a site origin without credentials, path, query or fragment');
   }
   env.APP_URL = origin.origin;
-  const storageKeys = PROD_REQUIRED.filter((key) => key.startsWith('R2_'));
   if (
     env.NODE_ENV === 'development' &&
-    storageKeys.some((k) => env[k]) &&
-    storageKeys.some((k) => !env[k])
+    Boolean(env.IMAGEKIT_URL_ENDPOINT) !== Boolean(env.IMAGEKIT_PRIVATE_KEY)
   ) {
-    problems.push(
-      'R2: supply all four storage settings or leave them all empty for local development',
-    );
+    problems.push('ImageKit: supply both settings or leave both empty for local storage');
   }
   if (env.NODE_ENV === 'production') {
     if (env.EMAIL_TRANSPORT !== 'resend')

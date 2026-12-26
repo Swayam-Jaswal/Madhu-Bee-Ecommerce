@@ -3,9 +3,10 @@ import { join } from 'node:path';
 import { mkdir, mkdtemp, unlink, rmdir, writeFile } from 'node:fs/promises';
 import { copyMedia } from '../scripts/migrate-media.js';
 import { beforeAll, expect, it } from 'vitest';
+import express from 'express';
 import sharp from 'sharp';
 import { client, createUser, loggedInClient } from './helpers.js';
-import { invoiceSignature, r2Storage } from '../src/services/media.js';
+import { invoiceSignature, imageKitStorage, serveMedia } from '../src/services/media.js';
 import { parseEnv } from '../src/config/env.js';
 
 let owner, editor, user, png;
@@ -101,40 +102,120 @@ it('rejects anonymous, excessive, mislabeled, invalid and vector uploads', async
   await send(editor, photos, Buffer.from('<svg/>'), 'image/svg+xml').expect(400);
   await send(editor, photos, Buffer.alloc(8388609)).expect(413);
 });
-it('passes R2 object operations to the SDK and rejects incomplete configuration', async () => {
-  const operations = [];
-  const store = r2Storage(
-    { R2_BUCKET: 'test-bucket' },
-    {
-      send: async (cmd) => {
-        operations.push([
-          cmd.constructor.name,
-          cmd.input.Bucket,
-          cmd.input.Key,
-          cmd.input.ContentType,
-        ]);
-        return { Body: { transformToByteArray: async () => png } };
-      },
-    },
-  );
-  const key = 'products/photo.webp';
-  await store.check();
-  await store.put(key, png);
-  expect((await store.read(key)).equals(png)).toBe(true);
-  await store.remove(key);
-  expect(operations).toEqual([
-    ['HeadBucketCommand', 'test-bucket', undefined, undefined],
-    ['PutObjectCommand', 'test-bucket', key, 'image/webp'],
-    ['GetObjectCommand', 'test-bucket', key, undefined],
-    ['DeleteObjectCommand', 'test-bucket', key, undefined],
-  ]);
+const settings = {
+  IMAGEKIT_URL_ENDPOINT: 'https://ik.imagekit.io/shop_test',
+  IMAGEKIT_PRIVATE_KEY: 'private_test',
+};
+
+it('requires both ImageKit settings and validates the delivery origin', () => {
+  const base = { NODE_ENV: 'development', MONGODB_URI: 'mongodb://localhost/test' };
+  const endpoint = settings.IMAGEKIT_URL_ENDPOINT;
+  for (const config of [
+    { IMAGEKIT_URL_ENDPOINT: endpoint },
+    { IMAGEKIT_PRIVATE_KEY: settings.IMAGEKIT_PRIVATE_KEY },
+    { ...settings, IMAGEKIT_PRIVATE_KEY: 'public_test' },
+    { ...settings, IMAGEKIT_URL_ENDPOINT: 'https://ik.imagekit.io.example.com/demo' },
+    { ...settings, IMAGEKIT_URL_ENDPOINT: endpoint + '?x=1' },
+  ])
+    expect(parseEnv({ ...base, ...config }).problems).toBeTruthy();
   expect(
-    parseEnv({
-      NODE_ENV: 'development',
-      MONGODB_URI: 'mongodb://localhost/test',
-      R2_BUCKET: 'test-bucket',
-    }).problems,
-  ).toBeTruthy();
+    parseEnv({ ...base, ...settings, IMAGEKIT_URL_ENDPOINT: endpoint + '/' }).env
+      .IMAGEKIT_URL_ENDPOINT,
+  ).toBe(endpoint);
+  expect(parseEnv(base).env.IMAGEKIT_PRIVATE_KEY).toBeUndefined();
+  expect(
+    parseEnv({ ...base, NODE_ENV: 'production' }).problems.filter((x) => x.startsWith('IMAGEKIT_')),
+  ).toHaveLength(2);
+});
+
+it('uses ImageKit multipart uploads, redirects both sizes without keys and removes by file ID', async () => {
+  const name = crypto.randomUUID();
+  const bytes = await sharp(png).resize(20).webp().toBuffer();
+  const events = [];
+  const remote = imageKitStorage(settings, async (input, init) => {
+    // SDK probes FormData support with a local data URL before the first upload.
+    if (input === 'data:,') return new Response();
+    const req = new Request(input, init);
+    const url = new URL(req.url);
+    events.push(req.method + ' ' + url.host + url.pathname);
+    if (url.host === 'ik.imagekit.io') {
+      expect(req.headers.has('authorization')).toBe(false);
+      expect(url.search).toBe('?tr=orig-true');
+      return new Response(bytes);
+    }
+    expect(req.headers.get('authorization')).toMatch(/^Basic /);
+    if (req.method === 'GET') return Response.json([]);
+    if (req.method === 'DELETE') return new Response(null, { status: 204 });
+    const form = await req.formData();
+    expect(form.get('folder')).toBe('/madhu-bee/products');
+    expect(form.get('overwriteFile')).toBe('false');
+    expect(form.get('useUniqueFileName')).toBe('false');
+    expect(Buffer.from(await form.get('file').arrayBuffer())).toEqual(bytes);
+    const filePath = form.get('folder') + '/' + form.get('fileName');
+    return Response.json({
+      fileId: 'abc123',
+      filePath,
+      url: settings.IMAGEKIT_URL_ENDPOINT + filePath,
+    });
+  });
+  await remote.check();
+  const app = express();
+  app.get('/api/media/:file', serveMedia(false, remote));
+  for (const suffix of ['.webp', '-480.webp']) {
+    const file = name + suffix;
+    const key = 'products/' + file;
+    await remote.put(key, bytes);
+    const res = await client(app)
+      .get('/api/media/' + file + '?tracking=x')
+      .expect(302);
+    expect(res.headers.location).toBe(settings.IMAGEKIT_URL_ENDPOINT + '/madhu-bee/' + key);
+    expect(await remote.read(key)).toEqual(bytes);
+    await remote.remove(key);
+    expect(await remote.read(key)).toBeUndefined();
+    await remote.remove(key);
+  }
+  const lifecycle = [
+    'POST upload.imagekit.io/api/v1/files/upload',
+    'GET ik.imagekit.io/shop_test/madhu-bee/products/' + name + '.webp',
+    'DELETE api.imagekit.io/v1/files/abc123',
+  ];
+  expect(events).toEqual([
+    'GET api.imagekit.io/v1/files',
+    ...lifecycle,
+    ...lifecycle.map((s) => s.replace('.webp', '-480.webp')),
+  ]);
+});
+
+it('stores historical signature PNGs privately without contacting ImageKit', async () => {
+  let calls = 0;
+  const remote = imageKitStorage(settings, async () => {
+    calls++;
+    throw Error('Unexpected request');
+  });
+  const key = 'signatures/' + crypto.randomUUID() + '.png';
+  await remote.put(key, png);
+  expect((await remote.read(key)).equals(png)).toBe(true);
+  expect(() => remote.cdnURL(key)).toThrow();
+  await expect(remote.remove(key)).rejects.toThrow();
+  expect(calls).toBe(0);
+});
+
+it('cleans up the returned file if the private key belongs to another ImageKit account', async () => {
+  const key = 'products/' + crypto.randomUUID() + '.webp';
+  const events = [];
+  const remote = imageKitStorage(settings, async (input, init) => {
+    if (input === 'data:,') return new Response();
+    events.push(init.method);
+    if (init.method === 'DELETE') return new Response(null, { status: 204 });
+    return Response.json({
+      fileId: 'different',
+      filePath: '/madhu-bee/' + key,
+      url: 'https://ik.imagekit.io/other/madhu-bee/' + key,
+    });
+  });
+  await expect(remote.put(key, png)).rejects.toThrow('endpoint');
+  expect(events).toEqual(['POST', 'DELETE']);
+  expect(await remote.read(key)).toBeUndefined();
 });
 it('copies only managed local images, verifies bytes and safely resumes transfers', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'mb-images-'));
