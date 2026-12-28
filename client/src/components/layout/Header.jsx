@@ -80,7 +80,7 @@ export function Header() {
             </button>
           </div>
           <Link to="/" aria-label="MadhuBee home" className="flex no-underline">
-            <Logo size={22} tagline={false} />
+            <Logo size={22} tagline={false} className="max-[352px]:[&>svg]:hidden!" />
           </Link>
           <div className="flex items-center justify-end">
             <AccountControl variant="phone" />

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams, useBeforeUnload } from 'react-router';
+import { Link, useNavigate, useParams, useBeforeUnload, useBlocker } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { AdminPage } from './components/AdminPage';
 import {
@@ -18,6 +19,7 @@ import {
 } from './Shared';
 import { Load, useGet, Picture } from '@/components/Store';
 import { api } from '@/lib/api';
+import { formatMoney as money } from '@/lib/money';
 import { formatDate } from '@/lib/dates';
 const variant = {
   optionValues: [],
@@ -30,6 +32,7 @@ const variant = {
 };
 const blank = {
   name: '',
+  packSize: 1,
   slug: '',
   category: '',
   genericName: 'Beeswax candle',
@@ -46,6 +49,99 @@ const blank = {
   hsnCode: '3406',
   countryOfOrigin: 'India',
 };
+function PriceAndStock({ p, patch }) {
+  const item = p.variants[0];
+  const change = (data) => patch({ variants: [{ ...item, ...data }] });
+  return (
+    <Panel n="3" title="Price & stock">
+      <Toggle
+        label="Coming soon"
+        value={p.comingSoon}
+        onChange={(comingSoon) => patch({ comingSoon })}
+      />
+      {p.comingSoon && (
+        <p className="text-muted">
+          Publish a preview with no price or purchase button. Keep stock at zero. Turn this off when
+          you are ready to sell.
+        </p>
+      )}
+      <div className="fields">
+        <Money
+          label="Selling price (₹)"
+          aria-label="Price ₹"
+          value={item.price || null}
+          placeholder="e.g. 499"
+          onChange={(price) =>
+            change({ price, ...(!item.mrp || item.mrp === item.price ? { mrp: price } : {}) })
+          }
+        />
+        <Money
+          label="MRP on the pack (₹)"
+          aria-label="MRP ₹"
+          value={item.mrp || null}
+          onChange={(mrp) => change({ mrp })}
+        />
+        <Field
+          label="Stock available"
+          aria-label="Stock"
+          type="number"
+          min={0}
+          value={item.stock}
+          onChange={(stock) => change({ stock })}
+        />
+        <Field
+          label="Net weight (grams)"
+          aria-label="Weight g"
+          type="number"
+          min={1}
+          value={item.weightGrams || null}
+          onChange={(weightGrams) => change({ weightGrams })}
+        />
+      </div>
+      <p className="text-muted">
+        MRP follows the selling price until you change it. Stock counts the number of packs you can
+        sell.
+      </p>
+      <details>
+        <summary className="link">Product code & extra details</summary>
+        <div className="fields mt-4">
+          <Field
+            label="Stock code (SKU)"
+            aria-label="SKU"
+            value={item.sku}
+            maxLength={32}
+            onChange={(sku) => change({ sku: sku.toUpperCase() })}
+          />
+          <Field
+            label="Dimensions"
+            value={item.dimensions}
+            onChange={(dimensions) => change({ dimensions })}
+          />
+          <Field
+            label="Burn time (hours)"
+            type="number"
+            value={item.burnTimeHours}
+            onChange={(burnTimeHours) => change({ burnTimeHours })}
+          />
+          <Toggle
+            label="Active"
+            value={item.isActive}
+            onChange={(isActive) => change({ isActive })}
+          />
+        </div>
+      </details>
+      <div className="between">
+        <span className="text-muted">Offer different sizes or colours?</span>
+        <button
+          className="link"
+          onClick={() => patch({ options: [{ name: '', values: [{ value: '' }] }] })}
+        >
+          + Add option
+        </button>
+      </div>
+    </Panel>
+  );
+}
 function Variants({ p, patch }) {
   const { options, variants } = p;
   const opt = (i, data) => patch({ options: replaceAt(options, i, { ...options[i], ...data }) });
@@ -87,6 +183,11 @@ function Variants({ p, patch }) {
   };
   return (
     <Panel title="Options & variants" n="3">
+      <Toggle
+        label="Coming soon"
+        value={p.comingSoon}
+        onChange={(comingSoon) => patch({ comingSoon })}
+      />
       {options.map((o, i) => (
         <div className="stack rounded-input bg-wax p-4" key={i}>
           <div className="between">
@@ -244,6 +345,9 @@ function Editor({ initial, categories }) {
     ...initial,
     variants: initial.variants.filter((v) => !v.retired),
   }));
+  const [newCategory, setNewCategory] = useState(null);
+  const qc = useQueryClient();
+  const addCategory = useSave();
   const [dirty, mark] = useState(false);
   const [uploading, setUploading] = useState(false);
   const save = useSave(),
@@ -254,6 +358,11 @@ function Editor({ initial, categories }) {
       e.returnValue = true;
     }
   });
+  useBlocker(
+    () =>
+      uploading ||
+      (dirty && !save.isPending && !window.confirm('Discard unsaved changes to this candle?')),
+  );
   const patch = (data) => {
     mark(true);
     set((prev) => ({ ...prev, ...data }));
@@ -284,6 +393,16 @@ function Editor({ initial, categories }) {
     save.mutate(async () => {
       const data = {
         ...p,
+        packSize: p.packSize ?? 1,
+        tags: p.tags.map((t) => t.trim()).filter(Boolean),
+        images: p.images.map((img) => ({ ...img, alt: img.alt?.trim() || p.name })),
+        variants: p.variants.map((v) => ({
+          ...v,
+          price: v.price ?? 0,
+          mrp: v.mrp ?? v.price ?? 0,
+          stock: v.stock ?? 0,
+          weightGrams: v.weightGrams ?? 0,
+        })),
         options: p.options.map((o) => ({
           ...o,
           values: o.values.map((x) => ({
@@ -328,6 +447,7 @@ function Editor({ initial, categories }) {
               </a>
               <button
                 className="link"
+                disabled={dirty || save.isPending || uploading}
                 onClick={() =>
                   save.mutate(async () =>
                     navigate(path + '/' + (await api.post(path + '/' + p.id + '/duplicate')).id),
@@ -338,11 +458,14 @@ function Editor({ initial, categories }) {
               </button>
               <button
                 className="text-error"
+                disabled={dirty || save.isPending || uploading}
                 onClick={() =>
                   window.confirm('Delete this product?') &&
                   save.mutate(async () => {
-                    await api.delete(path + '/' + p.id);
-                    navigate(path);
+                    const detail = path + '/' + p.id;
+                    await api.delete(detail);
+                    qc.removeQueries({ queryKey: ['store', detail], exact: true });
+                    navigate(path, { replace: true });
                   })
                 }
               >
@@ -382,6 +505,20 @@ function Editor({ initial, categories }) {
           {problem(save.error)}
         </p>
       )}
+      {initial.isSample && (
+        <div className="stack gap-3 rounded-panel p-5 bg-wax">
+          <b>Sample listing</b>
+          <p>
+            Check the price, stock, weight, photos and description before selling. Shoppers can try
+            the cart while this is a sample.
+          </p>
+          <Toggle
+            label="I’ve checked the details. Replace this sample with a real listing."
+            value={!p.isSample}
+            onChange={(ready) => patch({ isSample: !ready })}
+          />
+        </div>
+      )}
       <div className="columns">
         <div className="stack">
           <Panel n="1" title="Basics">
@@ -391,9 +528,55 @@ function Editor({ initial, categories }) {
                 options: [['', 'Choose category'], ...categories.map((c) => [c.id, c.name])],
               })}
             </div>
-            {field('slug', 'Page address *')}
-            <small>/products/{p.slug} · Filled in from the name. You can edit it.</small>
-            {field('genericName', 'Generic name')}
+            {newCategory === null ? (
+              <button className="link self-start" onClick={() => setNewCategory('')}>
+                + Create category
+              </button>
+            ) : (
+              <div className="row">
+                <Field
+                  label="New category name"
+                  autoFocus
+                  value={newCategory}
+                  maxLength={40}
+                  onChange={setNewCategory}
+                />
+                <button
+                  className="pill"
+                  disabled={addCategory.isPending || newCategory.trim().length < 2}
+                  onClick={() =>
+                    addCategory.mutate(async () => {
+                      const item = await api.post('/admin/categories', {
+                        name: newCategory,
+                        slug: slugify(newCategory),
+                      });
+                      patch({ category: item.id });
+                      setNewCategory(null);
+                    })
+                  }
+                >
+                  Create category
+                </button>
+                <button className="link" onClick={() => setNewCategory(null)}>
+                  Cancel
+                </button>
+              </div>
+            )}
+            <details>
+              <summary className="link">Page address & product type</summary>
+              {field('slug', 'Page address *')}
+              <small>/products/{p.slug} · Filled in from the name. You can edit it.</small>
+              {field('genericName', 'Generic name')}
+            </details>
+            <Field
+              label="Candles per pack"
+              type="number"
+              min={1}
+              max={1000}
+              value={p.packSize === undefined ? 1 : p.packSize}
+              onChange={(packSize) => patch({ packSize })}
+            />
+            <small>Use 1 for a single candle. Enter the price and weight for the whole pack.</small>
             {field('shortDescription', 'Short description', { maxLength: 200 })}
             {field('description', 'Description', { type: 'textarea', maxLength: 5000 })}
             Highlights (up to 6)
@@ -437,7 +620,10 @@ function Editor({ initial, categories }) {
               onBusy={setUploading}
               onAdd={(photo) => {
                 mark(true);
-                set((prev) => ({ ...prev, images: [...prev.images, { ...photo, alt: '' }] }));
+                set((prev) => ({
+                  ...prev,
+                  images: [...prev.images, { ...photo, alt: prev.name.trim() }],
+                }));
               }}
             />
             {import.meta.env.DEV && !uploading && p.images.length < 12 && (
@@ -497,7 +683,11 @@ function Editor({ initial, categories }) {
               })}
             </div>
           </Panel>
-          <Variants p={p} patch={patch} />
+          {p.variants.length === 1 && !p.options.length && !p.variants[0].optionValues.length ? (
+            <PriceAndStock p={p} patch={patch} />
+          ) : (
+            <Variants p={p} patch={patch} />
+          )}
           <Panel n="4" title="Details">
             <div className="fields">
               {Object.entries({
@@ -538,15 +728,49 @@ function Editor({ initial, categories }) {
               onChange={(isActive) => patch({ isActive })}
             />
             <p className="text-muted">
-              Leave off to save a draft. To publish, add a photo with alt text and an active
-              variant, then save.
+              Leave this off to save a draft. To publish, add a photo and an active option, then
+              save. We use the product name for any missing photo descriptions.
             </p>
             <Toggle
               label="Featured"
               value={p.isFeatured}
               onChange={(isFeatured) => patch({ isFeatured })}
             />
+            <p className="text-muted">
+              Featured candles appear on the home page. Use a lower sort order to show them first.
+            </p>
             {field('sortOrder', 'Sort order', { type: 'number' })}
+          </Panel>
+          <Panel title="Listing preview">
+            {p.images[0] && <Picture image={p.images[0]} className="max-h-60 object-contain" />}
+            <b className="font-display text-xl">{p.name || 'Your candle'}</b>
+            {p.shortDescription && <p>{p.shortDescription}</p>}
+            <span>
+              {p.comingSoon
+                ? 'Coming soon'
+                : p.variants[0]?.price
+                  ? money(p.variants[0].price)
+                  : 'Enter your price'}
+            </span>
+            <ul className="text-sm space-y-1">
+              {Object.entries({
+                'Name and category': p.name.trim().length > 1 && p.category,
+                'Cover photo': p.images.length,
+                'Price and weight':
+                  p.comingSoon ||
+                  p.variants.every(
+                    (v) =>
+                      v.price >= 100 &&
+                      (v.mrp ?? v.price) >= v.price &&
+                      (p.isSample || v.weightGrams > 0),
+                  ),
+                'Active option': p.variants.some((v) => v.isActive),
+              }).map(([label, ready]) => (
+                <li className={ready ? 'text-green-800' : 'text-muted'} key={label}>
+                  {ready ? '✓' : '○'} {label}
+                </li>
+              ))}
+            </ul>
           </Panel>
           <div className="stack gap-1.5 rounded-panel bg-wax p-5">
             <span className="eyebrow text-muted">Total stock</span>
@@ -556,11 +780,7 @@ function Editor({ initial, categories }) {
             <span>Across {p.variants.filter((v) => v.isActive).length} active variants</span>
           </div>
           {dirty && (
-            <button
-              className="pill md:hidden"
-              disabled={save.isPending || uploading}
-              onClick={update}
-            >
+            <button className="pill" disabled={save.isPending || uploading} onClick={update}>
               {save.isPending
                 ? 'Saving…'
                 : p.isActive
@@ -572,7 +792,7 @@ function Editor({ initial, categories }) {
                     : 'Save draft'}
             </button>
           )}
-          {save.error && <p className="md:hidden text-error">{problem(save.error)}</p>}
+          {save.error && <p className="text-error">{problem(save.error)}</p>}
         </div>
       </div>
     </AdminPage>

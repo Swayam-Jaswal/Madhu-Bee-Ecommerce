@@ -93,6 +93,12 @@
     gap: 6px;
     padding: 0 8px;
   }
+  .admin .box {
+    font-size: 16px;
+  }
+  .admin .panel {
+    padding: 16px;
+  }
   .admin main {
     padding: 16px;
   }
@@ -181,7 +187,7 @@
 
 /* Keep the action column reachable on phones and narrow tablet layouts.
    Three-column summaries, the variant editor and the printed slip stay compact. */
-@media screen and (max-width: 1023px) {
+@media screen and (max-width: 1150px) {
   .admin .responsive-list thead {
     position: absolute;
     clip-path: inset(50%);
@@ -254,7 +260,13 @@
 }
 
 /* Keep all SKU and pricing controls visible without scrolling the table sideways. */
-@media (max-width: 767px) {
+.admin .variant-editor {
+  container-type: inline-size;
+}
+@container (max-width: 1260px) {
+  .admin .variant-editor td > div {
+    width: 100%;
+  }
   .admin .variant-editor :is(table, tbody) {
     display: block;
   }
@@ -291,5 +303,14 @@
   .admin .variant-editor .box {
     font-size: 16px;
     padding: 8px;
+  }
+}
+
+@container (min-width: 580px) and (max-width: 1260px) {
+  .admin .variant-editor tr {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .admin .variant-editor td:nth-child(-n + 2) {
+    grid-column: span 2;
   }
 }

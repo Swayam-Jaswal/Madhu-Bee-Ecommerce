@@ -24,6 +24,7 @@ const product = new Schema(
   {
     ...common,
     category: { type: id, ref: 'Category', required: true },
+    packSize: { type: Number, default: 1 },
     genericName: { type: String, default: 'Beeswax candle' },
     shortDescription: String,
     highlights: [String],

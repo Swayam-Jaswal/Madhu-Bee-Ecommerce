@@ -49,6 +49,10 @@ function card(p, cats) {
     slug,
     name,
     category: { slug: cat.slug, name: cat.name },
+    packSize: p.packSize ?? 1,
+    isSample: !!p.isSample,
+    comingSoon: !!p.comingSoon,
+    hasSales: p.soldCount > 0,
     priceMin,
     priceMax,
     mrpAtMin,
@@ -57,7 +61,7 @@ function card(p, cats) {
     discountPercent: discount(priceMin, mrpAtMin),
     swatches: swatches(p).slice(0, 6),
     swatchCount: swatches(p).length,
-    inStock: variants.some((v) => v.stock > 0),
+    inStock: !p.comingSoon && variants.some((v) => v.stock > 0),
     quickAddVariantId: variants.length === 1 ? variants[0]._id : null,
   };
 }
@@ -107,6 +111,7 @@ catalog.get('/products', validate({ query: filters }), async ({ valid: { query: 
       ...(q.maxPrice != null && { $lte: q.maxPrice * 100 }),
     });
   if (q.underPrice != null) filter.priceMin = trusted({ $lt: q.underPrice * 100 });
+  if (filter.priceMin || q.inStock) filter.comingSoon = trusted({ $ne: true });
   const facets = await Product.aggregate([
     { $match: filter },
     { $unwind: '$options' },
@@ -175,7 +180,7 @@ catalog.get(
         .map(({ _id, stock, isActive: _active, ...v }) => ({
           ...v,
           id: _id,
-          inStock: stock > 0,
+          inStock: !p.comingSoon && stock > 0,
           maxQty: Math.min(stock, 10),
           stockLeft: stock <= limit ? stock : null,
           discountPercent: discount(v.price, v.mrp),
@@ -227,7 +232,9 @@ for (const [path, Model, body] of [
       ).map((k) => ({ [k]: matchText(q.q) }));
     if (Model === Product) {
       if (q.category) f.category = q.category;
-      if (q.stock)
+      if (q.stock) {
+        f.comingSoon = trusted({ $ne: true });
+        f.isSample = trusted({ $ne: true });
         f.variants = trusted({
           $elemMatch: {
             isActive: true,
@@ -236,6 +243,7 @@ for (const [path, Model, body] of [
             },
           },
         });
+      }
     }
     const data = await list(Model, f, q, Model === Category ? { sortOrder: 1 } : { createdAt: -1 });
     if (Model === Category)

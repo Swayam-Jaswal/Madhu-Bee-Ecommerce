@@ -120,7 +120,7 @@ export function pageMetadata(
     page?.[1] ||
     description ||
     pages['/'][1];
-  const privatePage = noindex || !(page || record);
+  const privatePage = noindex || !!product?.isSample || !(page || record);
   const canonical = product
     ? '/products/' + product.slug
     : category
@@ -128,7 +128,8 @@ export function pageMetadata(
       : route;
   const url = privatePage ? undefined : new URL(canonical, origin).href;
   const image = product?.images[0]?.url || category?.image?.url || '/og-default.png';
-  const schema = url && product ? productSchema(product, url, text, origin) : undefined;
+  const schema =
+    url && product && !product.comingSoon ? productSchema(product, url, text, origin) : undefined;
   return {
     title: full,
     description: text,

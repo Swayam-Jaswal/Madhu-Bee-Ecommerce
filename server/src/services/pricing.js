@@ -52,7 +52,7 @@ export async function priceCart({ items, couponCode, user }) {
   const lines = [...merged.values()].map((item) => {
     const p = products.find((p) => String(p._id) === item.productId && p.category);
     const v = p?.variants.find((v) => String(v._id) === item.variantId && v.isActive);
-    if (!v || !v.stock)
+    if (!v || p.comingSoon || !v.stock || v.price < 100)
       return {
         ...item,
         qty: 0,
@@ -71,7 +71,10 @@ export async function priceCart({ items, couponCode, user }) {
       issue: item.qty > qty ? 'QTY_REDUCED' : null,
       slug: p.slug,
       name: p.name,
-      variantLabel: v.optionValues.join(' / '),
+      isSample: !!p.isSample,
+      variantLabel: [...v.optionValues, ...(p.packSize > 1 ? ['Pack of ' + p.packSize] : [])].join(
+        ' / ',
+      ),
       image: image?.url,
       unitPrice: v.price,
       unitMrp: v.mrp,
@@ -125,6 +128,9 @@ export async function priceCart({ items, couponCode, user }) {
     freeShippingRemaining,
     storeOpen,
     canCheckout:
-      storeOpen && subtotal > 0 && !lines.some((l) => l.issue) && coupon?.applied !== false,
+      storeOpen &&
+      subtotal > 0 &&
+      !lines.some((l) => l.issue || l.isSample) &&
+      coupon?.applied !== false,
   };
 }

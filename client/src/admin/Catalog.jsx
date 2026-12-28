@@ -112,12 +112,13 @@ export function Products() {
               </td>
               <td>{cats.data.items.find((c) => c.id === p.category)?.name}</td>
               <td>
-                {money(p.priceMin)}
+                {p.comingSoon ? 'Coming soon' : money(p.priceMin)}
                 {p.priceMax !== p.priceMin && ' – ' + money(p.priceMax)}
               </td>
               <td>{p.variants.filter((v) => v.isActive).reduce((s, v) => s + v.stock, 0)}</td>
               <td>
                 <Badge status={p.isActive ? 'Published' : 'Draft'} />
+                {p.isSample && <p>Sample · checkout off</p>}
               </td>
               <td>{p.isFeatured ? '★ Yes' : 'No'}</td>
               <td>{formatDate(p.updatedAt)}</td>

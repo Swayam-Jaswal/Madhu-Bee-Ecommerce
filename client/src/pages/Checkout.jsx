@@ -262,7 +262,11 @@ export default function Checkout() {
               {error}
             </p>
           )}
-          {q.storeOpen ? (
+          {q.lines.some((line) => line.isSample) ? (
+            <p role="alert" className="rounded-input p-4 bg-surface">
+              Remove preview candles from your cart before paying.
+            </p>
+          ) : q.storeOpen ? (
             <button
               className="pill"
               onClick={pay}

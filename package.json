@@ -21,6 +21,7 @@
     "test:browser": "npm run build && node server/scripts/browser.js",
     "lint": "eslint .",
     "format": "prettier --write .",
+    "collection": "node --env-file-if-exists=server/.env --env-file-if-exists=.env server/scripts/collection.js",
     "seed": "npm run seed -w server",
     "make-admin": "npm run make-admin -w server --",
     "preview:local": "npm run build && node server/scripts/preview.js"

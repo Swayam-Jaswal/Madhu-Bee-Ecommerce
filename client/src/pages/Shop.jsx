@@ -115,23 +115,25 @@ export default function Shop() {
           ),
         )}
       </fieldset>
-      <fieldset>
-        <legend>Colour</legend>
-        {first?.facets.colors.map(({ value, swatch }) => (
-          <label key={value}>
-            <input
-              type="checkbox"
-              checked={colors.includes(value)}
-              onChange={() => toggle(value)}
-            />
-            <span
-              className="size-[18px] rounded-full border border-propolis/30"
-              style={{ background: swatch }}
-            />
-            {value}
-          </label>
-        ))}
-      </fieldset>
+      {!!first?.facets.colors.length && (
+        <fieldset>
+          <legend>Colour</legend>
+          {first?.facets.colors.map(({ value, swatch }) => (
+            <label key={value}>
+              <input
+                type="checkbox"
+                checked={colors.includes(value)}
+                onChange={() => toggle(value)}
+              />
+              <span
+                className="size-[18px] rounded-full border border-propolis/30"
+                style={{ background: swatch }}
+              />
+              {value}
+            </label>
+          ))}
+        </fieldset>
+      )}
       <fieldset>
         <legend>Price</legend>
         {ranges.map((r) => (

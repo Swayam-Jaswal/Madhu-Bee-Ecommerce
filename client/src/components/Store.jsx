@@ -61,7 +61,9 @@ export function Picture({ image, className = '', eager = false }) {
       srcSet={
         image?.url?.startsWith('/api/media/')
           ? image.url.replace('.webp', '-480.webp') + ' 480w, ' + image.url + ' 1600w'
-          : undefined
+          : image?.url?.startsWith('/images/studio/')
+            ? image.url.replace('.webp', '-480.webp') + ' 480w, ' + image.url + ' 1200w'
+            : undefined
       }
       sizes={eager ? '(max-width: 767px) 100vw, 640px' : '(max-width: 767px) 48vw, 320px'}
       alt={image?.alt || ''}
@@ -83,18 +85,21 @@ export function Cards({ items, listing = false }) {
                   className="absolute inset-0 opacity-0 transition-opacity duration-300 md:group-hover:opacity-100"
                 />
               )}
-              {!p.inStock && (
+              {(!p.inStock || p.isSample) && (
                 <span className="absolute top-3 left-3 rounded-full px-3 py-1 text-[10px] md:text-xs font-semibold uppercase tracking-wider bg-propolis text-ivory">
-                  Sold out
+                  {p.comingSoon ? 'Coming soon' : p.isSample ? 'Preview' : 'Sold out'}
                 </span>
               )}
             </div>
             <div className="eyebrow text-[11px] tracking-[.12em] text-muted">{p.category.name}</div>
-            <h3 className="my-1.5 font-display text-base leading-[1.2] md:text-xl">{p.name}</h3>
+            <h3 className="my-1.5 font-display text-base leading-[1.2] md:text-xl">
+              {p.name}
+              {p.packSize > 1 && ' · Pack of ' + p.packSize}
+            </h3>
             <div className="flex flex-wrap items-baseline gap-x-1.5 text-sm font-semibold md:text-[15px]">
-              {p.priceMin < p.priceMax ? 'From ' : ''}
-              {money(p.priceMin)}
-              {p.discountPercent > 0 && (
+              {!p.comingSoon && p.priceMin < p.priceMax ? 'From ' : ''}
+              {!p.comingSoon && money(p.priceMin)}
+              {!p.comingSoon && p.discountPercent > 0 && (
                 <>
                   <s className="text-xs md:text-sm font-normal text-muted">{money(p.mrpAtMin)}</s>
                   <span className="text-xs md:text-sm text-amber">−{p.discountPercent}%</span>

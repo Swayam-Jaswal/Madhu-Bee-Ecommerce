@@ -129,6 +129,7 @@ export function CartLine({ line: l, mini, review }) {
           <strong>{money(l.lineTotal)}</strong>
         </div>
         <span className="text-muted">
+          {l.isSample && 'Preview only '}
           {l.variantLabel}
           {review && ' × ' + l.qty}
         </span>
@@ -239,7 +240,11 @@ function Basket({ mini = false }) {
             {bar}
           </>
         )}
-        {!q.storeOpen ? (
+        {q.lines.some((line) => line.isSample) ? (
+          <p role="status" className="bg-surface p-4 rounded-input">
+            Preview candles can’t be purchased yet. Remove them to check out other items.
+          </p>
+        ) : !q.storeOpen ? (
           <p role="alert" className="bg-surface p-4 rounded-input">
             {s?.closedMessage || 'Orders are paused right now.'}
           </p>

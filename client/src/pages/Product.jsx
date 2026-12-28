@@ -89,7 +89,7 @@ function Buy({ p, v, choose, s }) {
         : null,
     ],
     ['Dimensions', v.dimensions || p.specs.dimensions],
-    ['Net weight', v.weightGrams + ' g'],
+    ['Net weight', !p.comingSoon && v.weightGrams ? v.weightGrams + ' g' : null],
     ['Country of origin', p.countryOfOrigin],
   ];
   return (
@@ -164,24 +164,27 @@ function Buy({ p, v, choose, s }) {
         <div className="stack gap-3.5">
           <span className="eyebrow hidden md:block">{p.category.name}</span>
           <h1 className="font-display text-[34px] leading-[1.08] md:text-[46px]">{p.name}</h1>
+          {p.packSize > 1 && <strong>Pack of {p.packSize} candles</strong>}
           <p className="text-[15px] md:text-base leading-relaxed text-muted">
             {p.shortDescription}
           </p>
         </div>
-        <div>
-          <div className="flex items-center gap-3">
-            <strong className="text-[30px] font-semibold">{money(v.price)}</strong>
-            {v.price < v.mrp && (
-              <>
-                <s className="text-muted">{money(v.mrp)}</s>
-                <span className="rounded-full bg-amber px-2.5 py-1 text-xs text-ivory">
-                  −{v.discountPercent}%
-                </span>
-              </>
-            )}
+        {!p.comingSoon && (
+          <div>
+            <div className="flex items-center gap-3">
+              <strong className="text-[30px] font-semibold">{money(v.price)}</strong>
+              {v.price < v.mrp && (
+                <>
+                  <s className="text-muted">{money(v.mrp)}</s>
+                  <span className="rounded-full bg-amber px-2.5 py-1 text-xs text-ivory">
+                    −{v.discountPercent}%
+                  </span>
+                </>
+              )}
+            </div>
+            <p className="text-sm text-muted">MRP {money(v.mrp)} (incl. of all taxes)</p>
           </div>
-          <p className="text-sm text-muted">MRP {money(v.mrp)} (incl. of all taxes)</p>
-        </div>
+        )}
         <Options {...{ p, v, choose }} />
         {v.inStock ? (
           <>
@@ -191,7 +194,11 @@ function Buy({ p, v, choose, s }) {
               <button className="pill px-2" onClick={() => add(false)}>
                 Add to cart
               </button>
-              {s.storeOpen ? (
+              {p.isSample ? (
+                <p className="col-span-2 text-sm text-muted" role="status">
+                  Preview price. You can try the cart, but orders for this candle aren’t open yet.
+                </p>
+              ) : s.storeOpen ? (
                 <button className="pill gold col-span-2 px-2" onClick={() => add(true)}>
                   Buy now
                 </button>
@@ -204,7 +211,7 @@ function Buy({ p, v, choose, s }) {
           </>
         ) : (
           <button disabled className="pill">
-            Sold out
+            {p.comingSoon ? 'Coming soon' : 'Sold out'}
           </button>
         )}
         <p className="flex items-center gap-3 rounded-input bg-wax p-3.5 text-[13px] md:text-sm">
@@ -297,29 +304,31 @@ export default function Product() {
         <dl className="grid gap-x-10 text-sm md:grid-cols-3 md:gap-y-[18px]">
           {[
             ['Generic name', p.genericName],
-            ['Net quantity', v.weightGrams + ' g'],
-            ['MRP (incl. of all taxes)', money(v.mrp)],
+            ...(p.comingSoon || p.isSample
+              ? []
+              : [
+                  ['Net quantity', v.weightGrams + ' g'],
+                  ['MRP (incl. of all taxes)', money(v.mrp)],
+                ]),
             ['Country of origin', p.countryOfOrigin],
             [
               'Manufactured & packed by',
-              (s.store.legalName || s.store.name) +
-                ', ' +
-                ([a.line1, a.line2, a.city, a.state, a.pincode].filter(Boolean).join(', ') ||
-                  '[Store address]'),
+              [s.store.legalName || s.store.name, a.line1, a.line2, a.city, a.state, a.pincode]
+                .filter(Boolean)
+                .join(', '),
             ],
-            [
-              'Consumer care',
-              (s.store.email || '[Store email]') + ' · ' + (s.store.phone || '[Phone number]'),
-            ],
-          ].map(([k, t]) => (
-            <div
-              className="max-md:flex max-md:justify-between max-md:gap-3 max-md:py-2.5 max-md:border-b max-md:border-line max-md:last:border-0 max-md:text-[12px]"
-              key={k}
-            >
-              <dt className="mb-1 text-muted max-md:w-[43%] max-md:shrink-0">{k}</dt>
-              <dd className="max-md:text-right break-words">{t}</dd>
-            </div>
-          ))}
+            ['Consumer care', [s.store.email, s.store.phone].filter(Boolean).join(' · ')],
+          ]
+            .filter(([, value]) => value)
+            .map(([k, t]) => (
+              <div
+                className="max-md:flex max-md:justify-between max-md:gap-3 max-md:py-2.5 max-md:border-b max-md:border-line max-md:last:border-0 max-md:text-[12px]"
+                key={k}
+              >
+                <dt className="mb-1 text-muted max-md:w-[43%] max-md:shrink-0">{k}</dt>
+                <dd className="max-md:text-right break-words">{t}</dd>
+              </div>
+            ))}
         </dl>
       </div>
       {!!p.related.length && (

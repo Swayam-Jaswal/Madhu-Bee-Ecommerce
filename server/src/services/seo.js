@@ -45,9 +45,13 @@ export function seoRoutes(app) {
         'User-agent: *',
         ...['/admin', '/account', '/checkout', '/cart', '/api'].map((path) => 'Disallow: ' + path),
         // Public image and catalog requests are needed to render the storefront.
-        ...['/api/media/', '/api/products', '/api/categories', '/api/settings/public'].map(
-          (path) => 'Allow: ' + path,
-        ),
+        ...[
+          '/api/media/',
+          '/api/products',
+          '/api/categories',
+          '/api/settings/public',
+          '/api/settings/pages/',
+        ].map((path) => 'Allow: ' + path),
         'Sitemap: ' + absolute('/sitemap.xml'),
       ].join('\n'),
     ),
@@ -55,7 +59,11 @@ export function seoRoutes(app) {
   app.get('/sitemap.xml', async (_, res) => {
     const cats = await Category.find({ isActive: true }, 'slug updatedAt image.url').lean();
     const products = await Product.find(
-      { isActive: true, category: mongoose.trusted({ $in: cats.map((c) => c._id) }) },
+      {
+        isActive: true,
+        isSample: mongoose.trusted({ $ne: true }),
+        category: mongoose.trusted({ $in: cats.map((c) => c._id) }),
+      },
       'slug updatedAt images.url',
     ).lean();
     const entry = (path, d, images = []) =>
@@ -99,13 +107,7 @@ export async function headForPath(path, preview = false) {
   const missing = () => response({ title: 'Page not found', noindex: true }, 404);
   if (path.length > 2048 || path.startsWith('//') || path.includes('\\')) return missing();
   if (privatePath.test(path)) return response({ noindex: true });
-  if (Object.hasOwn(pages, path)) {
-    const data = response();
-    if (path === '/')
-      data.head +=
-        '<link rel="preload" as="image" href="/images/candles/candle-pillar-natural-lit.svg" fetchpriority="high">';
-    return data;
-  }
+  if (Object.hasOwn(pages, path)) return response();
   const match = path.match(/^\/(shop|products)\/([a-z0-9-]{1,150})\/?$/);
   if (!match) return missing();
   const query = { slug: match[2], isActive: true };
@@ -116,7 +118,7 @@ export async function headForPath(path, preview = false) {
   const product = await Product.findOne(query).lean();
   if (!product || !(await Category.exists({ _id: product.category, isActive: true })))
     return missing();
-  const data = response({ product, noindex: preview });
+  const data = response({ product, noindex: preview || product.isSample });
   if (preview) return data;
   const first =
     product.variants.find((v) => v.isActive && v.stock > 0) ??

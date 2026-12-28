@@ -158,40 +158,28 @@ export function Footer() {
             <span className="pb-2 text-xs font-semibold tracking-[0.14em] text-honey uppercase md:pb-1">
               Contact
             </span>
-            {store?.email ? (
+            <a
+              href={'mailto:' + (store?.email || 'support@bymadhubee.com')}
+              className="text-sm wrap-anywhere text-on-dark no-underline hover:text-honey"
+            >
+              {store?.email || 'support@bymadhubee.com'}
+            </a>
+            {store?.phone && (
               <a
-                href={`mailto:${store.email}`}
-                className="text-sm text-on-dark no-underline hover:text-honey"
-              >
-                {store.email}
-              </a>
-            ) : (
-              <span className="text-sm leading-[normal]">[Store email]</span>
-            )}
-            {store?.phone ? (
-              <a
-                href={`tel:+91${store.phone}`}
+                href={'tel:+91' + store.phone}
                 className="text-sm text-on-dark no-underline hover:text-honey"
               >
                 {formatPhone(store.phone)}
               </a>
-            ) : (
-              <span className="text-sm leading-[normal]">[Phone number]</span>
             )}
-            <span className="text-sm leading-normal text-on-dark-muted">
-              {addressLines?.length ? (
-                addressLines.map((line, i) => (
-                  <span key={i} className="block">
-                    {line}
-                  </span>
-                ))
-              ) : (
-                <>
-                  [Store address, <br className="hidden md:inline" />
-                  city, state, pincode]
-                </>
-              )}
-            </span>
+            {addressLines?.map((line, i) => (
+              <span key={i} className="text-sm leading-normal text-on-dark-muted">
+                {line}
+              </span>
+            ))}
+            <Link className={linkClass} to="/contact">
+              Contact us
+            </Link>
           </div>
         </div>
       </div>

@@ -11,6 +11,7 @@ const imageRef = z.object({ url: text(300, 1), publicId: text(100) });
 export const photo = imageRef.refine(
   ({ url, publicId }) =>
     (photoKey.test(publicId) && url === photoURL(publicId)) ||
+    (!publicId && /^\/images\/studio\/(pillars|spiral|jar|collection)\.webp$/.test(url)) ||
     (!env.isProd && !publicId && /^\/images\/candles\/[\w-]+\.svg$/.test(url)),
   'Upload a store photo',
 );
@@ -34,10 +35,10 @@ const variant = z
       .toUpperCase()
       .regex(/^[A-Z0-9-]+$/),
     optionValues: z.array(text(30, 1)).max(3).default([]),
-    price: amount.min(100),
+    price: amount,
     mrp: amount,
     stock: z.int().nonnegative(),
-    weightGrams: z.int().positive(),
+    weightGrams: z.int().nonnegative(),
     burnTimeHours: z.number().positive().nullish(),
     dimensions: text(100).nullish(),
     isActive: z.boolean().default(true),
@@ -48,6 +49,7 @@ export const product = z
     ...common,
     name: text(120, 2),
     category: id,
+    packSize: z.int().min(1).max(1000).default(1),
     genericName: text(120, 1).default('Beeswax candle'),
     shortDescription: text(200).default(''),
     description: text(5000).default(''),
@@ -92,15 +94,30 @@ export const product = z
     hsnCode: text(8, 4).regex(/^\d+$/).default('3406'),
     gstRate: z.int().min(0).max(100).default(5),
     isActive: z.boolean().default(false),
+    isSample: z.boolean().optional(),
+    comingSoon: z.boolean().default(false),
     isFeatured: z.boolean().default(false),
     seoTitle: text(70).default(''),
     seoDescription: text(160).default(''),
     version: z.int().optional(),
   })
-  .superRefine(({ variants, options, images, isActive }, ctx) => {
+  .superRefine(({ variants, options, images, isActive, comingSoon, isSample }, ctx) => {
     const check = (ok, message, path) => {
       if (!ok) ctx.addIssue({ code: 'custom', message, path });
     };
+    variants.forEach((v, i) => {
+      if (comingSoon) {
+        check(v.stock === 0, 'Set stock to zero for coming soon products', [
+          'variants',
+          i,
+          'stock',
+        ]);
+      } else {
+        check(v.price >= 100, 'Enter a selling price of at least ₹1', ['variants', i, 'price']);
+        if (!isSample)
+          check(v.weightGrams > 0, 'Enter the weight in grams', ['variants', i, 'weightGrams']);
+      }
+    });
     check(unique(options.map((o) => o.name.replace(/^colour$/i, 'Color'))), 'Duplicate option', [
       'options',
     ]);
