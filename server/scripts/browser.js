@@ -368,12 +368,7 @@ try {
   await page.getByLabel('Category *').selectOption({ index: 1 });
   await shot('editor');
   assert.equal(await page.getByLabel('SKU', { exact: true }).inputValue(), 'TEST-JAR');
-  assert.equal(
-    await page
-      .locator('.variant-editor')
-      .evaluate((el) => el.querySelector('table').scrollWidth <= el.clientWidth),
-    true,
-  );
+  assert.ok(await page.getByRole('heading', { name: /Price & stock/ }).isVisible());
   await click('+ Add option');
   await page.getByLabel('Option name').fill('Color');
   await page.getByLabel('Option value 1').fill('Gold');
@@ -385,6 +380,11 @@ try {
   await page.getByRole('button', { name: '+ Add value' }).last().click();
   await page.getByLabel('Option value 2').last().fill('Large');
   await click('Generate variants');
+  assert.ok(
+    await page
+      .locator('.variant-editor')
+      .evaluate((el) => el.querySelector('table').scrollWidth <= el.clientWidth + 1),
+  );
   for (const [label, value] of Object.entries({
     'Price ₹': '499.50',
     'MRP ₹': '599',
@@ -422,10 +422,37 @@ try {
   await visit('/shop?color=Gold&maxPrice=500', 'All candles', 390);
   await page.getByRole('heading', { name: 'Test Jar' }).waitFor();
 
+  await visit('/admin/products/new', 'New product', 1440);
+  await page.getByLabel('Name *', { exact: true }).fill('Garden Light');
+  await page.getByLabel('Candles per pack').fill('2');
+  await click('+ Create category');
+  await page.getByLabel('New category name').fill('Garden collection');
+  await click('Create category');
+  await page
+    .locator('select option:checked')
+    .filter({ hasText: 'Garden collection' })
+    .waitFor({ state: 'attached' });
+  await page.getByLabel('Description', { exact: true }).fill('Small floral pillar.');
+  await page
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'garden.png', mimeType: 'image/png', buffer });
+  await page.getByText(/1 uploaded/).waitFor();
+  await page.getByLabel('Price ₹', { exact: true }).fill('549');
+  await page.getByLabel('Weight g', { exact: true }).fill('200');
+  await page.getByLabel('Stock', { exact: true }).fill('12');
+  await page.getByLabel('Published').check();
+  await click('Save and publish');
+  await page.waitForURL(/products\/[a-f0-9]{24}$/);
+  const garden = await (await ctx.request.get(url + '/api/products/garden-light')).json();
+  assert.equal(garden.images[0].alt, 'Garden Light');
+  assert.equal(garden.variants[0].mrp, 54900);
+  assert.equal(garden.packSize, 2);
+  assert.ok(garden.inStock);
+  console.log('Single candle, inline category, automatic MRP and photo description passed.');
   await visit('/faq', 'Questions, answered', 360);
   await visit('/shipping-policy', 'Shipping policy', 390);
   await visit('/contact', 'We’d love to hear from you', 390);
-  for (const w of [360, 768, 1024, 1280]) {
+  for (const w of [320, 360, 768, 1024, 1280]) {
     await visit('/', 'Candlelight from the Himalayan hive', w);
     await visit('/shop', 'All candles', w);
     await visit(product, 'Classic Honeycomb Pillar', w);

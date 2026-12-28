@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 26 Dec 2026_
+_Last updated: 28 Dec 2026_
 
 ## Milestones
 
@@ -16,6 +16,16 @@ _Last updated: 26 Dec 2026_
 | M7 | Dashboard | Implemented and tested locally. |
 | M8 | Content & SEO | Implemented. Owner copy and external preview review pending. |
 | M9 | Hardening & launch | Local checks passed. Production setup and live verification pending. |
+
+## Store owner workflows, 28 Dec 2026
+
+- Added the [store owner guide](Docs/store-owner-guide.md), single-candle entry with pack size, price and stock, inline category creation, automatic MRP and stock code suggestions, photo descriptions, a checklist, and a listing preview. Multiple options are still supported.
+- Added version-checked publishing for nine pages under Website pages. Only full administrators can publish. Page text, photos, store settings and policy drafts need owner review before launch.
+- Imported the studio collection into the configured development database. Two sample listings (₹699 and ₹349, eight example packs each) allow cart previews and block checkout. The glass candle is coming soon. No actual weights or availability were supplied. AI-edited photos use the owner's photos and video frames as references. Confirm each against the real item and pack before selling.
+- Dashboard sales use paid, shipped and delivered orders by India payment date. Refunds use processing date. Order counts share an aggregation. Stock alerts exclude previews. Automatic dashboard refresh runs every minute while visible.
+- Confirmed rolling 30-day server sessions and configured a stable development secret outside Git. Set a separate stable secret on the host.
+- Passed lint, production build, 84 automated tests, and Chromium checks for paid-order simulation through delivery and refund, dashboard management, page publishing with a cover upload and single/multiple option listings. The visual run rendered 209 states with no automated flags. These checks do not guarantee pixel parity or cover physical devices. Tested widths from 320 to 1440 px.
+- No deployment, live payment, live refund or email send during this pass. Verify Razorpay test checkout and webhooks, real business details, policies, final images and listings before opening sales.
 
 ## Render preview preparation
 

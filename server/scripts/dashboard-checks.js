@@ -22,6 +22,13 @@ export async function checkDashboard({ page, url, click, managerEmail, orderId, 
     await save(locator.getByRole('button', { name: 'Delete', exact: true }), 'DELETE', resource);
     await locator.waitFor({ state: 'detached' });
   };
+  for (const width of [320, 768, 1024]) {
+    await visit('/admin', 'Overview', width);
+    await visit('/admin/products', 'Products', width);
+    await visit('/admin/products/new', 'New product', width);
+    await visit('/admin/pages', 'Website pages', width);
+    await visit('/admin/orders', 'Orders', width);
+  }
   for (const width of [1440, 390]) {
     // Simulate distinct devices behind the proxy in this loopback-only test.
     await page.setExtraHTTPHeaders({
@@ -119,6 +126,19 @@ export async function checkDashboard({ page, url, click, managerEmail, orderId, 
     }
     await button('Block').waitFor();
 
+    await open('Website pages');
+    const story = 'Our candle studio ' + width;
+    await main.getByLabel('Story heading', { exact: true }).fill(story);
+    const photo = main.locator('input[type=file]').first();
+    await photo.setInputFiles('client/public/images/studio/jar-480.webp');
+    await main.getByText(/1 uploaded/).waitFor();
+    await save(button('Publish changes'), 'PUT', 'pages/about');
+    await button('Discard').waitFor({ state: 'hidden' });
+    await visit('/about', story, width);
+    const cover = main.locator('img').first();
+    assert.match(await cover.getAttribute('src'), /^\/api\/media\//);
+    await cover.evaluate((image) => image.decode());
+    await visit('/admin', 'Overview', width);
     await open('Settings');
     for (const [section, label, value] of [
       ['store', 'Legal name', 'Shop ' + width],
