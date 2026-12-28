@@ -28,6 +28,7 @@ export async function checkDashboard({ page, url, click, managerEmail, orderId, 
     await visit('/admin/products/new', 'New product', width);
     await visit('/admin/pages', 'Website pages', width);
     await visit('/admin/orders', 'Orders', width);
+    await visit('/admin/support', 'Support', width);
   }
   for (const width of [1440, 390]) {
     // Simulate distinct devices behind the proxy in this loopback-only test.
@@ -139,6 +140,63 @@ export async function checkDashboard({ page, url, click, managerEmail, orderId, 
       await dialog.waitFor({ state: 'hidden' });
     }
     await button('Block').waitFor();
+
+    const order = await (await page.request.get(url + '/api/orders/' + orderId)).json();
+    assert.ok(order.orderNumber);
+    await visit('/contact?order=' + order.orderNumber, 'We\u2019d love to hear from you', width);
+    await main.locator('input[name=name]').fill('Browser Test');
+    await main.locator('input[name=email]').fill('browser@example.test');
+    assert.equal(await main.locator('input[name=orderNumber]').inputValue(), order.orderNumber);
+    await main.locator('textarea[name=message]').fill('Can I get a gift note with this order?');
+    await click('Send message');
+    const reference = await main.locator('[role=status] strong').innerText();
+    assert.match(reference, /^MBH-/);
+    await visit('/admin', 'Overview', width);
+    await main.getByRole('link', { name: 'Support (1 unread)' }).waitFor();
+    await open('Support');
+    await main.getByRole('button', { name: 'Unread 1' }).click();
+    const enquiry = main.getByRole('link').filter({ hasText: reference });
+    await enquiry.waitFor();
+    await shot('inbox' + width);
+    await save(enquiry, 'PATCH', 'support/');
+    await heading(reference);
+    assert.equal(
+      await main.getByRole('link', { name: /View order MB-/ }).getAttribute('href'),
+      '/admin/orders/' + orderId,
+    );
+    const reply = 'We can include a handwritten gift note. What would you like it to say?';
+    await main.getByLabel('Your reply').fill(reply);
+    page.once('dialog', (dialog) => dialog.dismiss());
+    await main.getByRole('link', { name: /Support inbox/ }).click();
+    assert.equal(await main.getByLabel('Your reply').inputValue(), reply);
+    await main.getByLabel('Resolve after replying').check();
+    await save(button('Save preview'), 'POST', 'support/');
+    await main.getByText(reply, { exact: true }).waitFor();
+    await page.reload();
+    await main.getByText(reply, { exact: true }).waitFor();
+    assert.ok(await button('Resolved').isDisabled());
+    await shot('support' + width);
+    if (width === 390) {
+      const current = new URL(page.url());
+      await visit(current.pathname, reference, 320);
+      await shot('support320');
+      await page.setViewportSize({ width, height: 900 });
+    }
+    await save(button('Open'), 'PATCH', 'support/');
+    await main.getByRole('link', { name: /Support inbox/ }).click();
+    await main.getByRole('button', { name: 'Unread 0' }).waitFor();
+    await main.getByRole('button', { name: /^All / }).click();
+    await main.getByLabel('Search enquiries').fill(reference);
+    await enquiry.waitFor();
+    await enquiry.click();
+    await heading(reference);
+    await main.getByRole('link', { name: /View order MB-/ }).click();
+    await heading(order.orderNumber);
+    await main.getByRole('link', { name: 'Support enquiries' }).click();
+    await heading('Support');
+    await enquiry.waitFor();
+    assert.equal(new URL(page.url()).searchParams.get('orderNumber'), order.orderNumber);
+    console.log('Support workflow passed at', width);
 
     await open('Website pages');
     const story = 'Our candle studio ' + width;

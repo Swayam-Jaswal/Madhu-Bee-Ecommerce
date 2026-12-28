@@ -378,6 +378,7 @@ try {
   const staffNav = page.getByRole('navigation', { name: 'Admin', exact: true });
   await staffNav.getByRole('link', { name: 'Categories' }).waitFor();
   assert.equal(await staffNav.getByRole('link', { name: /^Orders/ }).count(), 0);
+  assert.equal(await staffNav.getByRole('link', { name: /^Support/ }).count(), 0);
   await click('Close');
   await page.getByRole('link', { name: '+ Add product' }).click();
   await page.getByRole('heading', { name: 'New product' }).waitFor();

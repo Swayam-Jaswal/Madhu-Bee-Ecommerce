@@ -351,6 +351,12 @@ export function Order({ print = false }) {
               {actionNames[k]}
             </button>
           ))}
+          <Link
+            className="link"
+            to={'/admin/support?orderNumber=' + encodeURIComponent(o.orderNumber)}
+          >
+            Support enquiries
+          </Link>
           <Link className="pill outline-btn" to="packing-slip">
             Print packing slip
           </Link>

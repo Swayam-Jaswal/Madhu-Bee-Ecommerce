@@ -17,6 +17,12 @@ _Last updated: 28 Dec 2026_
 | M8 | Content & SEO | Implemented. Owner copy and external preview review pending. |
 | M9 | Hardening & launch | Local checks passed. Production setup and live verification pending. |
 
+## Customer support inbox
+
+- New website enquiries are saved before email delivery. Customers receive a reference, with an acknowledgement and an alert to the shop configured through Resend. The history starts with new submissions. Direct email and customer email follow-ups continue to the business Gmail inbox via Cloudflare.
+- Full administrators can use /admin/support to search the shared inbox, check the related order, reply from support@bymadhubee.com and manage status. See the [shop guide](Docs/store-owner-guide.md#answer-customer-enquiries).
+- Local checks passed for lint, production build, all 90 automated tests and desktop and mobile support workflows with synthetic data. Mocked failures and retries were tested. Verify a live contact submission, receipt, admin alert, reply delivery and Gmail forwarding with a controlled address before launch.
+
 ## Store owner workflows, 28 Dec 2026
 
 - Added the [store owner guide](Docs/store-owner-guide.md), single-candle entry with pack size, price and stock, inline category creation, automatic MRP and stock code suggestions, photo descriptions, a checklist, and a listing preview. Multiple options are still supported.

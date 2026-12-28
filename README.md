@@ -45,7 +45,7 @@ Keep `SESSION_SECRET` stable across restarts and instances. Use a separate secre
 | `GOOGLE_CLIENT_ID`, `VITE_GOOGLE_CLIENT_ID` | M2              | Google Cloud → APIs & Services → Credentials (see "Google sign-in"). Same value in both. Without it the Google button is hidden.      |
 | `EMAIL_TRANSPORT`                           | M2              | `console` in development (emails and links are printed in the server terminal). `resend` in production.                               |
 | `RESEND_API_KEY`, `EMAIL_FROM`              | M2 (production) | Resend dashboard → API keys; `EMAIL_FROM` must use your verified domain.                                                              |
-| `ADMIN_ALERT_EMAIL`                         | M2 (production) | Where [Admin] emails go.                                                                                                              |
+| `ADMIN_ALERT_EMAIL`                         | M2 (production) | Where [Admin] emails go, including new website support enquiries.                                                                     |
 | `IMAGEKIT_URL_ENDPOINT`, `IMAGEKIT_PRIVATE_KEY` | M3 | Default ImageKit URL endpoint and server-only private key. See storage setup below. |
 | `RAZORPAY_*`                                | M5              | Razorpay dashboard → API keys and Webhooks (test mode first).                                                                         |
 

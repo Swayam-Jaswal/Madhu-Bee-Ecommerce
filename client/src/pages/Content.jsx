@@ -1,3 +1,4 @@
+import { supportAddress } from '../../../shared/support';
 import { useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { PageMeta } from '@/components/common/PageMeta';
@@ -139,6 +140,7 @@ function Care({ page }) {
 function Contact({ store, social, page }) {
   const { user } = useAuth(),
     [params] = useSearchParams();
+  const [reference, setReference] = useState('');
   const [length, setLength] = useState(0);
   const [status, set] = useState(''),
     [errors, report] = useState({});
@@ -149,7 +151,8 @@ function Contact({ store, social, page }) {
     set('sending');
     report({});
     try {
-      await api.post('/contact', Object.fromEntries(new FormData(e.currentTarget)));
+      const receipt = await api.post('/contact', Object.fromEntries(new FormData(e.currentTarget)));
+      setReference(receipt?.reference || '');
       set('sent');
     } catch (e) {
       set('failed');
@@ -177,11 +180,8 @@ function Contact({ store, social, page }) {
       <div className="mt-5 md:mt-12 grid items-start gap-5 md:grid-cols-[29%_1fr] md:gap-x-20 md:grid-rows-[auto_1fr]">
         <section className="stack gap-3 rounded-card bg-wax p-5 md:p-7">
           <h2 className="eyebrow text-muted">{store.name}</h2>
-          <a
-            className="link wrap-anywhere"
-            href={'mailto:' + (store.email || 'support@bymadhubee.com')}
-          >
-            {store.email || 'support@bymadhubee.com'}
+          <a className="link wrap-anywhere" href={'mailto:' + supportAddress}>
+            {supportAddress}
           </a>
           {store.phone && <a href={'tel:' + store.phone}>{store.phone}</a>}
           <p>{[a.line1, a.line2, a.city, a.state, a.pincode].filter(Boolean).join(', ')}</p>
@@ -200,9 +200,15 @@ function Contact({ store, social, page }) {
           </section>
         )}
         {status === 'sent' ? (
-          <h2 className="panel heading md:row-span-2 md:col-start-2 md:row-start-1" role="status">
-            Thanks — we’ll get back to you soon.
-          </h2>
+          <div className="panel stack md:row-span-2 md:col-start-2 md:row-start-1" role="status">
+            <h2 className="heading">Thanks — we’ll get back to you soon.</h2>
+            {reference && (
+              <p>
+                Your support reference is <strong>{reference}</strong>. Keep it handy for
+                follow-ups.
+              </p>
+            )}
+          </div>
         ) : (
           <form
             onSubmit={send}
@@ -233,11 +239,13 @@ function Contact({ store, social, page }) {
               <p role="alert" className="text-error">
                 {Object.keys(errors).length
                   ? 'Check the fields above.'
-                  : 'We couldn’t send your message. Please email us at ' +
-                    (store.email || 'support@bymadhubee.com') +
-                    '.'}
+                  : 'We couldn’t send your message. Please email us at ' + supportAddress + '.'}
               </p>
             )}
+            <p className="text-sm text-muted">
+              We save your enquiry to follow up by email. Please leave out passwords and payment
+              details.
+            </p>
             <button className="pill md:self-start" disabled={status === 'sending'}>
               Send message
             </button>

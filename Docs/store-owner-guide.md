@@ -27,6 +27,15 @@ The first administrator can add another verified account under **Admins → Add 
 2. Arrange shipping with your courier. When the parcel leaves, use **Mark as shipped** and enter tracking details. Mark the order delivered once delivery is confirmed.
 3. Review **Needs attention** before dispatching a flagged order. For an unconfirmed refund, check the payment in Razorpay before retrying.
 
+## Answer customer enquiries
+
+1. Open **Admin → Support** with a full administrator account. The badge counts unread enquiries from the website contact form. Opening an enquiry marks it read for everyone. Use **Open** and **In progress** to find work that still needs attention.
+2. Search by customer name, email, order number or the customer's `MBH-` reference. **View order** appears when the order number and email match. Confirm the sender's identity before sharing private details or changing an order.
+3. Type under **Your reply** and select **Send reply**. The customer gets an email from `support@bymadhubee.com`. The enquiry moves to **In progress**. Tick **Resolve after replying** for a final answer, or use the status buttons to resolve or reopen it later.
+4. If you see **Send unconfirmed**, check the email reference in Resend before trying again. The provider may already have accepted the message. **Save preview** only records a practice reply when email delivery is switched off.
+
+Customers see a reference on the website and receive an acknowledgement when email is working. Direct emails and follow-ups go to the business Gmail inbox through Cloudflare. Check Gmail too. Search by reference to find the original enquiry in Support.
+
 ## Change the website
 
 - **Website pages** lets you choose Home, Our story, Candle care, Contact, FAQ or a policy. Edit the text and available photos, then select **Publish changes** and **View live page**. Publishing changes the public page immediately.

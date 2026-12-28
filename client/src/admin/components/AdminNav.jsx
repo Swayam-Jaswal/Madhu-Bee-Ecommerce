@@ -5,6 +5,7 @@ import { Avatar } from '@/components/account/Avatar';
 import { firstName, cn } from '@/lib/utils';
 
 const ICONS = {
+  support: 'M4 5h16v12H9l-5 4V5zM8 9h8M8 13h5',
   pages: 'M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h5',
   overview: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   orders: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
@@ -21,6 +22,7 @@ const ICONS = {
 export const ADMIN_NAV = [
   { key: 'overview', label: 'Overview', to: '/admin', end: true },
   { key: 'orders', label: 'Orders', to: '/admin/orders' },
+  { key: 'support', label: 'Support', to: '/admin/support' },
   { key: 'products', label: 'Products', to: '/admin/products' },
   { key: 'categories', label: 'Categories', to: '/admin/categories' },
   { key: 'coupons', label: 'Coupons', to: '/admin/coupons' },
@@ -47,7 +49,8 @@ const Icon = ({ d }) => (
 );
 
 // The desktop sidebar becomes a disclosure on small screens.
-export function AdminNav({ user, onLogout, toShip = 0 }) {
+export function AdminNav({ user, onLogout, toShip = 0, unread = 0 }) {
+  const badges = { orders: toShip, support: unread };
   const [open, setOpen] = useState(false);
   return (
     <aside className="sticky top-0 z-20 box-border flex self-start md:h-dvh md:overflow-y-auto flex-col gap-7 border-r border-line bg-wax px-4 pt-7 pb-5 text-propolis">
@@ -99,9 +102,9 @@ export function AdminNav({ user, onLogout, toShip = 0 }) {
           >
             <Icon d={ICONS[it.key]} />
             <span className="flex-1">{it.label}</span>
-            {it.key === 'orders' && toShip > 0 && (
+            {badges[it.key] > 0 && (
               <span className="box-border flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-honey px-[7px] text-xs font-semibold">
-                {toShip}
+                {badges[it.key]}
               </span>
             )}
           </NavLink>

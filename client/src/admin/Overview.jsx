@@ -96,7 +96,7 @@ function Chart({ days }) {
     </Panel>
   );
 }
-export default function Overview() {
+export default function Overview({ unread }) {
   const [range, set] = useState('30d'),
     q = useGet('/admin/stats?range=' + range, { refetchInterval: 60000, staleTime: 15000 }),
     { user } = useAuth();
@@ -124,6 +124,9 @@ export default function Overview() {
           </Link>
           <Link className="pill outline-btn" to="orders">
             Manage orders
+          </Link>
+          <Link className="pill outline-btn" to="support">
+            Support {unread > 0 && '(' + unread + ' unread)'}
           </Link>
         </div>
         <button className="link" disabled={q.isFetching} onClick={() => q.refetch()}>

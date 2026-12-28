@@ -12,6 +12,7 @@ import { AdminNav } from './components/AdminNav';
 import { Orders, Order, Customers, Customer, Admins, Settings } from './Operations';
 import Overview from './Overview';
 import Pages from './Pages';
+import { SupportInbox, SupportTicket } from './Support';
 import { useGet } from '@/components/Store';
 function AccessDenied() {
   return (
@@ -35,6 +36,11 @@ function AdminShell() {
     refetchInterval: 60000,
     staleTime: 15000,
   });
+  const inbox = useGet('/admin/support/counts', {
+    enabled: isAdmin && !packing,
+    refetchInterval: 60000,
+    staleTime: 15000,
+  });
   const catalog = user?.role === 'catalog';
   const catalogPage = useMatch('/admin/products/*');
   const categories = useMatch('/admin/categories');
@@ -51,7 +57,12 @@ function AdminShell() {
     );
   return (
     <div className="admin md:grid min-h-dvh grid-cols-[248px_minmax(0,1fr)] bg-ivory">
-      <AdminNav toShip={queue.data?.counts.paid} user={user} onLogout={logout} />
+      <AdminNav
+        unread={inbox.data?.unread}
+        toShip={queue.data?.counts.paid}
+        user={user}
+        onLogout={logout}
+      />
       <main id="main" className="box-border min-w-0 px-10 pt-8 pb-16">
         <Routes>
           <Route path="products" element={<Products />} />
@@ -59,7 +70,9 @@ function AdminShell() {
           <Route path="coupons" element={<Coupons />} />
           <Route path="coupons/:id" element={<CouponEditor />} />
           <Route path="categories" element={<Categories />} />
-          <Route index element={<Overview />} />
+          <Route index element={<Overview unread={inbox.data?.unread} />} />
+          <Route path="support" element={<SupportInbox counts={inbox} />} />
+          <Route path="support/:id" element={<SupportTicket />} />
           <Route path="orders" element={<Orders />} />
           <Route path="orders/:id" element={<Order />} />
 
