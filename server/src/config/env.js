@@ -15,10 +15,8 @@ const PROD_REQUIRED = [
   'ADMIN_ALERT_EMAIL',
   'IMAGEKIT_URL_ENDPOINT',
   'IMAGEKIT_PRIVATE_KEY',
-  'RAZORPAY_KEY_ID',
-  'RAZORPAY_KEY_SECRET',
-  'RAZORPAY_WEBHOOK_SECRET',
 ];
+const PAYMENT_KEYS = ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET'];
 
 const blankToUndefined = (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v);
 const optionalString = z.preprocess(blankToUndefined, z.string().trim().optional());
@@ -26,6 +24,10 @@ const optionalUrl = z.preprocess(blankToUndefined, z.url().optional());
 
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  STOREFRONT_PREVIEW: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   APP_URL: z.preprocess(blankToUndefined, z.url().default('http://localhost:5173')),
   MONGODB_URI: z.preprocess(
@@ -103,11 +105,15 @@ export function parseEnv(source = process.env) {
   ) {
     problems.push('ImageKit: supply both settings or leave both empty for local storage');
   }
+  if (env.STOREFRONT_PREVIEW && PAYMENT_KEYS.some((key) => env[key])) {
+    problems.push('STOREFRONT_PREVIEW: remove Razorpay credentials before previewing');
+  }
   if (env.NODE_ENV === 'production') {
     if (env.EMAIL_TRANSPORT !== 'resend')
       problems.push('EMAIL_TRANSPORT: use resend in production');
     if (!env.APP_URL.startsWith('https://')) problems.push('APP_URL: use HTTPS in production');
-    for (const name of PROD_REQUIRED) {
+    const required = env.STOREFRONT_PREVIEW ? PROD_REQUIRED : [...PROD_REQUIRED, ...PAYMENT_KEYS];
+    for (const name of required) {
       if (!blankToUndefined(source[name])) problems.push(`${name}: required in production`);
     }
   }

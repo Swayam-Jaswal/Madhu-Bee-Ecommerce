@@ -1,4 +1,5 @@
 import { Settings } from '../models/Settings.js';
+import { env } from '../config/env.js';
 
 // getSettings() with a 30-second in-memory cache (spec §3, §18). Creates the document with
 // defaults on first read. Call clearSettingsCache() after saving settings.
@@ -22,6 +23,13 @@ export async function getSettings() {
 
 export function clearSettingsCache() {
   cache = null;
+}
+
+// A deployment preview cannot accept orders, even when the saved admin switch is on.
+export function orderAvailability({ storefront }) {
+  if (env.STOREFRONT_PREVIEW)
+    return { storeOpen: false, closedMessage: 'Store preview. Orders will open soon.' };
+  return { storeOpen: storefront.storeOpen, closedMessage: storefront.closedMessage };
 }
 
 // Public settings DTO: never includes GSTIN details, inventory thresholds or updatedBy.
@@ -58,8 +66,7 @@ export function toPublicSettings(s) {
       link: s.storefront.announcement?.link ?? '',
       isActive: Boolean(s.storefront.announcement?.isActive),
     },
-    storeOpen: s.storefront.storeOpen,
-    closedMessage: s.storefront.closedMessage,
+    ...orderAvailability(s),
     gstEnabled: Boolean(s.gst?.enabled),
     social: {
       instagram: s.social?.instagram ?? '',

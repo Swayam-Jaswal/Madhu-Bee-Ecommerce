@@ -5,7 +5,7 @@ import { env } from '../config/env.js';
 import { priceCart } from './pricing.js';
 import { createPayment } from './razorpay.js';
 import { notifyOrder } from './email/commerce.js';
-import { getSettings } from './settings.js';
+import { getSettings, orderAvailability } from './settings.js';
 import { toAddressDto } from '../models/User.js';
 import { found } from '../modules/catalog/routes.js';
 export function customerOrder(o) {
@@ -60,9 +60,8 @@ function payload(o) {
 }
 export async function checkout(user, data) {
   const key = { user: user._id, checkoutKey: data.checkoutKey };
-  const settings = await getSettings();
-  if (!settings.storefront.storeOpen)
-    throw new AppError(409, 'STORE_CLOSED', settings.storefront.closedMessage);
+  const { storeOpen, closedMessage } = orderAvailability(await getSettings());
+  if (!storeOpen) throw new AppError(409, 'STORE_CLOSED', closedMessage);
   const existing = await Order.findOne(key).lean();
   if (existing) return payload(existing);
   const address = toAddressDto(

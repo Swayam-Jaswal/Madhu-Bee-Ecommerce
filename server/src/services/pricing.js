@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { Category, Coupon, Order, Product } from '../models/Commerce.js';
-import { getSettings } from './settings.js';
+import { getSettings, orderAvailability } from './settings.js';
 const { trusted } = mongoose;
 const money = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
 async function check(c, subtotal, user) {
@@ -114,7 +114,7 @@ export async function priceCart({ items, couponCode, user }) {
       ? 0
       : Math.max(0, settings.shipping.freeAbove - subtotal + discount);
   const shippingFee = subtotal && freeShippingRemaining ? settings.shipping.flatFee : 0;
-  const storeOpen = settings.storefront.storeOpen;
+  const { storeOpen } = orderAvailability(settings);
   return {
     lines,
     subtotal,

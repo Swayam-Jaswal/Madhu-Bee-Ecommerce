@@ -191,9 +191,15 @@ function Buy({ p, v, choose, s }) {
               <button className="pill px-2" onClick={() => add(false)}>
                 Add to cart
               </button>
-              <button className="pill gold col-span-2 px-2" onClick={() => add(true)}>
-                Buy now
-              </button>
+              {s.storeOpen ? (
+                <button className="pill gold col-span-2 px-2" onClick={() => add(true)}>
+                  Buy now
+                </button>
+              ) : (
+                <p className="col-span-2 text-sm text-muted" role="status">
+                  {s.closedMessage || 'Orders are paused right now.'}
+                </p>
+              )}
             </div>
           </>
         ) : (

@@ -17,6 +17,12 @@ _Last updated: 26 Dec 2026_
 | M8 | Content & SEO | Implemented. Owner copy and external preview review pending. |
 | M9 | Hardening & launch | Local checks passed. Production setup and live verification pending. |
 
+## Render preview preparation
+
+- Set `STOREFRONT_PREVIEW=true` on the preview service only and omit Razorpay credentials. Production validation still requires the other services. Checkout stays closed regardless of the saved store switch. The preview is public and requests no indexing.
+- Verified preview product pages, cart drawer and cart at 390 and 1440 px with temporary data. The API rejects checkout. All 80 tests, lint and the production build passed.
+- Next step is to configure the Render web service with the preview environment in README.md. No deployment or live settings changes were made.
+
 ## Transactional email logo
 
 - The owner confirmed signup and reset delivery to one Gmail inbox locally. The header image depended on a localhost URL. All templates now include the storefront PNG inline and keep invoice attachments.

@@ -275,9 +275,11 @@ export default function Checkout() {
               {settings.data?.closedMessage || 'Orders are paused right now.'}
             </p>
           )}
-          <p className="text-center text-[13px] text-muted">
-            Secure payment by Razorpay — UPI, cards, netbanking, wallets
-          </p>
+          {q.storeOpen && (
+            <p className="text-center text-[13px] text-muted">
+              Secure payment by Razorpay — UPI, cards, netbanking, wallets
+            </p>
+          )}
         </div>
       </div>
     </section>

@@ -11,6 +11,7 @@ function check(label, ready) {
   console.log((ready ? 'OK    ' : 'CHECK ') + label);
 }
 check('Production environment selected', env.isProd);
+check('Storefront preview disabled', !env.STOREFRONT_PREVIEW);
 const config = parseEnv({ ...process.env, NODE_ENV: 'production' });
 for (const msg of config.problems ?? []) check(msg, false);
 check(
@@ -80,7 +81,10 @@ try {
   });
   check('Sample art replaced and photos have alt text', !incomplete);
   console.log(
-    'Orders are ' + (settings?.storefront?.storeOpen ? 'enabled in store settings.' : 'paused.'),
+    'Orders are ' +
+      (!env.STOREFRONT_PREVIEW && settings?.storefront?.storeOpen
+        ? 'enabled in store settings.'
+        : 'paused.'),
   );
 } catch (error) {
   const codes = Array.from(

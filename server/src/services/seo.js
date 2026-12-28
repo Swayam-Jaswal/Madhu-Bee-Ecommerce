@@ -89,7 +89,11 @@ const privatePath =
   /^\/(admin|account|checkout|cart|order)(\/|$)|^\/(search|login|signup|complete-signup|forgot-password|reset-password)\/?$/;
 export async function headForPath(path, preview = false) {
   const response = (props = {}, status = 200) => {
-    const meta = pageMetadata(env.APP_ORIGIN, path, props);
+    const meta = pageMetadata(
+      env.APP_ORIGIN,
+      path,
+      env.STOREFRONT_PREVIEW ? { ...props, noindex: true } : props,
+    );
     return { status, noindex: meta.noindex, head: renderHead(meta) };
   };
   const missing = () => response({ title: 'Page not found', noindex: true }, 404);

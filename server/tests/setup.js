@@ -5,6 +5,7 @@ import { afterAll, beforeAll, inject } from 'vitest';
 const configuredUri = process.env.MONGODB_URI;
 process.env.MONGODB_URI = inject('db');
 process.env.EMAIL_TRANSPORT = 'console';
+process.env.STOREFRONT_PREVIEW = 'false';
 process.env.RAZORPAY_KEY_SECRET = crypto.randomUUID();
 process.env.RAZORPAY_WEBHOOK_SECRET = crypto.randomUUID();
 const { assertSafeTestDb } = await import('./guard.js');

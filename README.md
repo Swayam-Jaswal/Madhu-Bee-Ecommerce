@@ -118,7 +118,7 @@ The seed uses the supplied candle illustrations. Replace all examples and policy
    ```
 
 3. Restart the server. Run `npm run check:launch` and look for **ImageKit media library reachable**. This read-only check tests listing. For a complete test, upload a sample candle photo to a draft in a test catalog, open both sizes, confirm both appear in the Media Library under `/madhu-bee/products`, and delete the draft. Check the library for removal. CDN caches can outlive a deleted file.
-4. Both ImageKit settings are required for production. Leave both blank to save files locally in the ignored `server/.media/` during development. The preview and test suites use temporary storage. Razorpay can stay blank for local catalog work. Production startup still requires payment credentials.
+4. Both ImageKit settings are required for production. Leave both blank to save files locally in the ignored `server/.media/` during development. The local sample preview and test suites use temporary storage. Razorpay can stay blank for local catalog work and for an explicit storefront preview.
 
 Sharp rotates photos, removes metadata and creates a WebP up to 1600 px plus a smaller WebP for cards. The shop's existing `/api/media/` links redirect to the ImageKit CDN. Product images are public. Check [free plan limits](https://imagekit.io/docs/how-pricing-works) as traffic grows. Reaching a quota can interrupt uploads or delivery.
 
@@ -139,6 +139,16 @@ npm run make-admin -- you@example.com
 On Render, run the same command from the service's **Shell** tab.
 
 ## Deploy to Render
+
+### Preview before Razorpay is ready
+
+Use the same production build and server configuration below with `STOREFRONT_PREVIEW=true` in Render. Omit all three `RAZORPAY_*` variables. The preview refuses to start with payment credentials. Keep `NODE_ENV=production`, use a dedicated preview database and set `APP_URL` to the exact HTTPS origin you visit. Add that origin to the Google OAuth client. Leave your local development settings unchanged.
+
+The preview is public. It asks search engines to skip storefront pages, hides the purchase action and rejects orders even when the saved store switch is on. Browsing, carts, account creation, uploads and real transactional emails still work. Do not use private customer data. The launch check intentionally flags preview mode.
+
+For payment testing, set `STOREFRONT_PREVIEW=false` and supply all three Razorpay test settings together on an isolated service. Check the saved store switch before deploying. For launch, use live payment settings, confirm the store and domain configuration, and repeat the launch checklist.
+
+### Web service settings
 
 1. Push the repo to GitHub (default branch `main`).
 2. Render → **New → Web Service** → connect the repo.
