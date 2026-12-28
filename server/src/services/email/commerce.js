@@ -12,8 +12,9 @@ export async function message({ to, subject, text, link, replyTo, attachments })
     bodyHtml,
     bodyText: [text, link].filter(Boolean).join('\n'),
     preheader: subject,
+    attachments,
   });
-  await sendEmail({ to: to || env.ADMIN_ALERT_EMAIL, subject, ...mail, replyTo, attachments });
+  await sendEmail({ to: to || env.ADMIN_ALERT_EMAIL, subject, ...mail, replyTo });
 }
 const money = (n) => '₹' + (n / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 export async function notifyOrder(o, kind, attachment) {

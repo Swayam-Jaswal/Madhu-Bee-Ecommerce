@@ -17,6 +17,11 @@ _Last updated: 26 Dec 2026_
 | M8 | Content & SEO | Implemented. Owner copy and external preview review pending. |
 | M9 | Hardening & launch | Local checks passed. Production setup and live verification pending. |
 
+## Transactional email logo
+
+- The owner confirmed signup and reset delivery to one Gmail inbox locally. The header image depended on a localhost URL. All templates now include the storefront PNG inline and keep invoice attachments.
+- Offline checks passed for both authentication emails with local and production links, the serialized Resend payloads, and the invoice attachment. Browser previews used the embedded PNG. No live messages were sent during the fix. Check a newly delivered message after deployment.
+
 ## Account and admin review, 26 Dec 2026
 
 - The owner confirmed real Google login locally before this change. Ordinary email and Google sign-ins now go to `/shop`. Email signup completion also opens the shop. Explicit internal destinations such as checkout and admin are preserved when switching between the login and signup forms. Password recovery still returns to the account.
