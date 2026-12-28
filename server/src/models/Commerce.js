@@ -58,6 +58,8 @@ const product = new Schema(
     hsnCode: { type: String, default: '3406' },
     gstRate: { type: Number, default: 5 },
     isActive: { type: Boolean, default: false },
+    isSample: { type: Boolean, default: false },
+    comingSoon: { type: Boolean, default: false },
     isFeatured: Boolean,
     soldCount: { type: Number, default: 0 },
     priceMin: Number,
@@ -172,6 +174,7 @@ for (const field of ['payment.razorpayOrderId', 'invoice.number', 'checkoutKey']
     { ...(field === 'checkoutKey' ? { user: 1 } : {}), [field]: 1 },
     { unique: true, partialFilterExpression: { [field]: { $type: 'string' } } },
   );
+order.index({ 'payment.paidAt': -1 });
 order.index({ user: 1, createdAt: -1 });
 order.index({ status: 1, createdAt: -1 });
 order.index({ 'coupon.code': 1, user: 1 });

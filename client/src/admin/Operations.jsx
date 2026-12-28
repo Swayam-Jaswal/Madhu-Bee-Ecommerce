@@ -44,7 +44,7 @@ const actionNames = {
 const count = (o) => o.items.reduce((n, l) => n + l.qty, 0);
 export function Orders() {
   const [f, change, url] = useFilters(),
-    q = useGet('/admin/orders?' + url, { placeholderData: (p) => p });
+    q = useGet('/admin/orders?' + url, { refetchInterval: 60000, staleTime: 15000 });
   if (!q.data) return <Load query={q} />;
   const data = q.data;
   return (

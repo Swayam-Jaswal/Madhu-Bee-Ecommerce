@@ -13,7 +13,7 @@ export async function stats(range, now = new Date()) {
   const n = range === 'today' ? 1 : parseInt(range, 10);
   const start = new Date(istDate(now) + 'T00:00:00+05:30');
   const from = new Date(+start - (n - 1) * day);
-  const date = { $gte: from, $lt: new Date(+start + day) };
+  const date = { $gte: from, $lte: now };
   const threshold = (await getSettings()).inventory.lowStockThreshold;
   const orders = (f, sort) =>
     Order.find(
@@ -57,7 +57,7 @@ export async function stats(range, now = new Date()) {
             { $limit: 8 },
           ],
           coupons: [
-            { $match: { 'coupon.code': { $exists: true } } },
+            { $match: { 'coupon.code': { $type: 'string', $ne: '' } } },
             {
               $group: {
                 _id: '$coupon.code',
@@ -73,13 +73,13 @@ export async function stats(range, now = new Date()) {
     ]),
     User.countDocuments({ role: 'customer', createdAt: mongoose.trusted({ ...date }) }),
     Order.aggregate([
-      { $match: { 'refund.createdAt': date, 'refund.status': { $ne: 'failed' } } },
+      { $match: { 'refund.processedAt': date, 'refund.status': 'processed' } },
       { $group: { _id: null, count: { $sum: 1 }, amount: { $sum: '$refund.amount' } } },
     ]),
     orders({ status: 'paid' }, { 'payment.paidAt': 1 }),
     orders({ needsAttention: mongoose.trusted({ $ne: null }) }, { updatedAt: -1 }),
     Product.aggregate([
-      { $match: { isActive: true } },
+      { $match: { isActive: true, isSample: { $ne: true }, comingSoon: { $ne: true } } },
       { $unwind: '$variants' },
       { $match: { 'variants.isActive': true, 'variants.stock': { $lte: threshold } } },
       { $sort: { 'variants.stock': 1 } },
@@ -93,7 +93,7 @@ export async function stats(range, now = new Date()) {
         },
       },
     ]),
-    orders({ 'payment.paidAt': mongoose.trusted({ $exists: true }) }, { 'payment.paidAt': -1 }),
+    orders({ 'payment.paidAt': mongoose.trusted({ $type: 'date' }) }, { 'payment.paidAt': -1 }),
   ]);
   const days = Array.from({ length: n }, (_, i) => {
     const date = istDate(+from + i * day),

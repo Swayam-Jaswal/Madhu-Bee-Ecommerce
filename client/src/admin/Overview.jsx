@@ -42,7 +42,7 @@ function Chart({ days }) {
               : 'Select a day to see its numbers'}
           </div>
           {['revenue', 'orders'].map((k) => {
-            const max = Math.max(1, ...days.map((d) => d[k]));
+            const max = Math.max(k === 'revenue' ? 100 : 1, ...days.map((d) => d[k]));
             const revenue = k === 'revenue';
             return (
               <div className="stack gap-2" key={k}>
@@ -98,9 +98,9 @@ function Chart({ days }) {
 }
 export default function Overview() {
   const [range, set] = useState('30d'),
-    q = useGet('/admin/stats?range=' + range, { placeholderData: (p) => p }),
+    q = useGet('/admin/stats?range=' + range, { refetchInterval: 60000, staleTime: 15000 }),
     { user } = useAuth();
-  const [now] = useState(() => Date.now());
+  const now = q.dataUpdatedAt;
   if (!q.data) return <Load query={q} />;
   const d = q.data;
   return (
@@ -117,7 +117,25 @@ export default function Overview() {
         </div>
       }
     >
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(165px,1fr))] gap-3.5">
+      <div className="between">
+        <div className="flex flex-wrap gap-3">
+          <Link className="pill" to="products/new">
+            + Add candle
+          </Link>
+          <Link className="pill outline-btn" to="orders">
+            Manage orders
+          </Link>
+        </div>
+        <button className="link" disabled={q.isFetching} onClick={() => q.refetch()}>
+          {q.isFetching ? 'Refreshing…' : 'Refresh figures'}
+        </button>
+      </div>
+      {q.isRefetchError && <p role="alert">Refresh failed. Showing the last successful result.</p>}
+      <p className="text-xs text-muted">
+        India time · Revenue includes paid, shipped and delivered orders. Refunds are counted when
+        processed.
+      </p>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(165px,100%),1fr))] gap-3.5">
         {Object.entries({
           Revenue: money(d.revenue),
           Orders: d.orders,
@@ -127,7 +145,9 @@ export default function Overview() {
         }).map(([k, v]) => (
           <div className="panel stack gap-2" key={k}>
             <span className="text-[13px] text-muted">{k}</span>
-            <span className="font-display text-[32px] leading-tight">{v}</span>
+            <span className="font-display text-[clamp(22px,2vw,32px)] leading-tight break-words">
+              {v}
+            </span>
             {k === 'Refunds' && (
               <span className="text-xs text-muted">{money(d.refunds.amount)} refunded</span>
             )}
@@ -135,7 +155,7 @@ export default function Overview() {
         ))}
       </div>
       <Chart key={range} days={d.days} />
-      <div className="grid gap-5 lg:grid-cols-[1.55fr_1fr]">
+      <div className="grid gap-5 xl:grid-cols-[1.55fr_1fr]">
         <Panel
           title="To ship · oldest first"
           action={
@@ -166,7 +186,7 @@ export default function Overview() {
           ))}
         </Panel>
       </div>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 xl:grid-cols-3">
         <Panel title="Low stock">
           {!d.lowStock.length && 'No low-stock items.'}
           {d.lowStock.map((v) => (

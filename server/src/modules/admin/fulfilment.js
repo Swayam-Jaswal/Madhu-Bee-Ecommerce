@@ -41,14 +41,24 @@ fulfilment.get('/orders', validate({ query }), async (req, res) => {
       ...(q.from && { $gte: new Date(q.from + 'T00:00:00+05:30') }),
       ...(q.to && { $lte: new Date(q.to + 'T23:59:59.999+05:30') }),
     });
-  const counts = Object.fromEntries(
-    await Promise.all(
-      Object.entries(filters).map(async ([k, v]) => [
-        k,
-        await Order.countDocuments({ ...f, ...v }),
-      ]),
-    ),
-  );
+  const [totals] = await Order.aggregate([
+    { $match: f },
+    {
+      $group: {
+        _id: null,
+        ...Object.fromEntries(
+          ['paid', 'shipped', 'delivered', 'pending_payment'].map((status) => [
+            status,
+            { $sum: { $cond: [{ $eq: ['$status', status] }, 1, 0] } },
+          ]),
+        ),
+        cancelled: { $sum: { $cond: [{ $in: ['$status', ['cancelled', 'refunded']] }, 1, 0] } },
+        attention: { $sum: { $cond: [{ $ifNull: ['$needsAttention', false] }, 1, 0] } },
+        all: { $sum: 1 },
+      },
+    },
+  ]);
+  const counts = Object.fromEntries(Object.keys(filters).map((k) => [k, totals?.[k] ?? 0]));
   const result = await list(
     Order,
     { ...f, ...filters[q.status] },
