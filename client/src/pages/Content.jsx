@@ -5,27 +5,10 @@ import { useSettings } from '@/hooks/useSettings';
 import { useAuth } from '@/hooks/useAuth';
 import { formatMoney } from '@/lib/money';
 import { api } from '@/lib/api';
-import { Load } from '@/components/Store';
-import copy from './copy.json';
-// [EDIT] Owner-supplied brand copy. Terms and policies are drafts pending review.
-const policyPaths = ['/shipping-policy', '/refund-policy', '/privacy-policy', '/terms'];
-const stories = [
-  [
-    'pillar',
-    'The Himalayan beekeepers',
-    'Our wax comes from hives in the Himalayas. We work with beekeepers who care for their bees, and buy the wax they gather after the honey harvest.',
-  ],
-  [
-    'jar',
-    'How the candles are made',
-    'We melt the wax gently, filter it through cloth and pour it by hand. Each candle cools slowly, is trimmed and wrapped, and is ready to light.',
-  ],
-  [
-    'taper',
-    'What we stand for',
-    'Nothing added. No paraffin, no synthetic fragrance, no dyes. Just beeswax and a cotton wick — honest light for your home.',
-  ],
-];
+import { Load, useGet } from '@/components/Store';
+import { copy, policyPaths as policySlugs, policyNames } from '../../../shared/pages';
+import { formatDate } from '@/lib/dates';
+const policyPaths = policySlugs.map((s) => '/' + s);
 function Intro({ label, title, children }) {
   return (
     <div className="stack gap-4 md:gap-5">
@@ -37,53 +20,56 @@ function Intro({ label, title, children }) {
     </div>
   );
 }
-function About() {
+function About({ page }) {
   return (
     <>
       <div className="stack gap-4 pb-7 md:items-center md:gap-6 md:pb-14 md:text-center">
         <span className="eyebrow">Our story</span>
         <h1 className="title max-md:text-[46px] md:text-[80px]">
-          Madhu means <em className="text-amber">honey</em>
+          {page.heading === 'Madhu means honey' ? (
+            <>
+              Madhu means <em className="text-amber">honey</em>
+            </>
+          ) : (
+            page.heading
+          )}
         </h1>
         <p className="max-w-[720px] text-[16px] md:text-lg leading-relaxed text-muted">
-          Madhu-Bee began with a simple wish: to bring the warm, clean light of pure beeswax into
-          Indian homes. Every candle we make is wax from Himalayan hives, a cotton wick, and nothing
-          else.
+          {page.intro}
         </p>
       </div>
       <img
-        className="h-[240px] w-full rounded-[20px] bg-propolis object-contain md:h-[520px]"
-        src="/images/candles/candle-tealight-natural-lit.svg"
-        alt="Lit tealights"
+        className="h-[240px] w-full rounded-[20px] bg-propolis object-cover md:h-[520px]"
+        src={page.hero}
+        alt="The Madhu-Bee collection"
       />
-      {stories.map(([kind, title, body], i) => (
+      {[0, 1, 2].map((i) => (
         <section
-          key={kind}
+          key={i}
           className="grid items-center gap-5 pt-11 md:grid-cols-[1.2fr_1fr] md:gap-[88px] md:pt-[104px] md:even:grid-cols-[1fr_1.2fr]"
         >
           <img
             className={
-              'aspect-square w-full rounded-card bg-sand object-contain ' +
+              'aspect-square w-full rounded-card bg-sand object-cover ' +
               (i === 1 ? 'md:order-last bg-[#e7d6ba]' : '')
             }
-            src={
-              '/images/candles/candle-' + kind + '-' + (i === 2 ? 'ivory' : 'natural') + '-lit.svg'
-            }
-            alt={kind}
+            src={page['image' + i]}
+            loading="lazy"
+            alt={page['title' + i]}
           />
           <div className="stack">
             <span className="font-display text-[38px] md:text-[64px] font-light leading-none text-amber-mid">
               0{i + 1}
             </span>
-            <h2 className="heading font-light max-w-[420px]">{title}</h2>
-            <p className="text-[15px] md:text-[17px] leading-relaxed text-propolis-line">{body}</p>
+            <h2 className="heading font-light max-w-[420px]">{page['title' + i]}</h2>
+            <p className="text-[15px] md:text-[17px] leading-relaxed text-propolis-line whitespace-pre-line">
+              {page['body' + i]}
+            </p>
           </div>
         </section>
       ))}
       <div className="stack mt-14 rounded-card bg-wax p-7 md:p-14 md:mt-28 md:flex-row md:items-center md:justify-between">
-        <h2 className="heading font-light max-w-[600px] max-md:text-[28px]">
-          Light one, and you’ll see the difference
-        </h2>
+        <h2 className="heading font-light max-w-[600px] max-md:text-[28px]">{page.closing}</h2>
         <Link className="pill" to="/shop">
           Shop candles <span aria-hidden="true">→</span>
         </Link>
@@ -91,18 +77,17 @@ function About() {
     </>
   );
 }
-function Care() {
+function Care({ page }) {
   return (
     <>
       <div className="grid items-center gap-4 md:grid-cols-2 md:gap-20">
-        <Intro label="Candle care guide" title="A little care, a lot more light">
-          Beeswax rewards a few good habits. Follow these and your candles will burn longer, cleaner
-          and more evenly.
+        <Intro label="Candle care guide" title={page.heading}>
+          {page.intro}
         </Intro>
         <img
-          className="h-[230px] w-full rounded-[20px] bg-wax object-contain md:h-[440px]"
-          src="/images/candles/candle-pillar-natural-lit.svg"
-          alt="Honeycomb candle"
+          className="h-[230px] w-full rounded-[20px] bg-wax object-cover md:h-[440px]"
+          src={page.hero}
+          alt="Beeswax pillars"
         />
       </div>
       <ol className="mt-8 mb-12 grid gap-3 md:gap-5 md:my-20 md:grid-cols-2 lg:grid-cols-3">
@@ -128,9 +113,11 @@ function Care() {
             </svg>
             <div>
               <h2 className="font-display text-[19px] md:text-[24px] leading-tight font-medium mb-1.5">
-                {t.title}
+                {page['title' + t.n]}
               </h2>
-              <p className="text-sm md:text-base leading-[1.6] text-propolis-line">{t.text}</p>
+              <p className="text-sm md:text-base leading-[1.6] text-propolis-line">
+                {page['text' + t.n]}
+              </p>
             </div>
           </li>
         ))}
@@ -149,7 +136,7 @@ function Care() {
     </>
   );
 }
-function Contact({ store, social }) {
+function Contact({ store, social, page }) {
   const { user } = useAuth(),
     [params] = useSearchParams();
   const [length, setLength] = useState(0);
@@ -184,42 +171,34 @@ function Contact({ store, social }) {
   );
   return (
     <>
-      <Intro label="Contact" title="We’d love to hear from you">
-        <span className="hidden md:inline">
-          Questions about an order, a gift or our candles? Write to us and we’ll reply within a
-          business day.
-        </span>
-        <span className="md:hidden">We reply within a business day.</span>
+      <Intro label="Contact" title={page.heading}>
+        {page.intro}
       </Intro>
       <div className="mt-5 md:mt-12 grid items-start gap-5 md:grid-cols-[29%_1fr] md:gap-x-20 md:grid-rows-[auto_1fr]">
         <section className="stack gap-3 rounded-card bg-wax p-5 md:p-7">
           <h2 className="eyebrow text-muted">{store.name}</h2>
-          <a className="link" href={store.email ? 'mailto:' + store.email : undefined}>
-            {store.email || '[Store email]'}
+          <a
+            className="link wrap-anywhere"
+            href={'mailto:' + (store.email || 'support@bymadhubee.com')}
+          >
+            {store.email || 'support@bymadhubee.com'}
           </a>
-          <a href={store.phone ? 'tel:' + store.phone : undefined}>
-            {store.phone || '[Phone number]'}
-          </a>
-          <p>
-            {[a.line1, a.line2, a.city, a.state, a.pincode].filter(Boolean).join(', ') ||
-              '[Store address, city, state, pincode]'}
-          </p>
+          {store.phone && <a href={'tel:' + store.phone}>{store.phone}</a>}
+          <p>{[a.line1, a.line2, a.city, a.state, a.pincode].filter(Boolean).join(', ')}</p>
           {social.whatsapp && (
             <a className="link" href={'https://wa.me/91' + social.whatsapp}>
               Chat on WhatsApp
             </a>
           )}
         </section>
-        <section className="panel max-md:order-last text-sm">
-          <h2 className="eyebrow text-muted mb-4">Grievance officer</h2>
-          <p className="leading-loose">
-            {g.name || '[Officer name]'}
-            <br />
-            {g.email || '[Officer email]'}
-            <br />
-            {g.phone || '[Officer phone]'}
-          </p>
-        </section>
+        {(g.name || g.email || g.phone) && (
+          <section className="panel max-md:order-last text-sm">
+            <h2 className="eyebrow text-muted mb-4">Grievance officer</h2>
+            <p className="leading-loose wrap-anywhere whitespace-pre-line">
+              {[g.name, g.email, g.phone].filter(Boolean).join('\n')}
+            </p>
+          </section>
+        )}
         {status === 'sent' ? (
           <h2 className="panel heading md:row-span-2 md:col-start-2 md:row-start-1" role="status">
             Thanks — we’ll get back to you soon.
@@ -255,7 +234,7 @@ function Contact({ store, social }) {
                 {Object.keys(errors).length
                   ? 'Check the fields above.'
                   : 'We couldn’t send your message. Please email us at ' +
-                    (store.email || '[Store email]') +
+                    (store.email || 'support@bymadhubee.com') +
                     '.'}
               </p>
             )}
@@ -268,14 +247,31 @@ function Contact({ store, social }) {
     </>
   );
 }
-function Guide({ faq, title, s }) {
-  const sections = faq ? copy.faq : copy.policies[title];
+function Guide({ faq, title, s, fields, updatedAt }) {
+  const sections = faq
+    ? copy.faq.map((g) => ({
+        ...g,
+        qs: g.qs.map((x, i) => ({
+          ...x,
+          q: fields[g.id + 'q' + i],
+          a: fields[g.id + 'a' + i] ?? s.shipping.dispatchText + ' · ' + s.shipping.deliveryText,
+        })),
+      }))
+    : copy.policies[title].map((t) => ({
+        ...t,
+        p: fields[t.id] ?? t.p,
+        list: t.list.map((l, i) => fields[t.id + 'item' + i] ?? l),
+      }));
   const g = s.store.grievanceOfficer;
   function content(t) {
     if (t.h === 'Grievance officer')
-      return [g.name || '[Officer name]', g.email || '[email]', g.phone || '[phone]'].join(', ');
+      return (
+        [g.name, g.email, g.phone].filter(Boolean).join(', ') || 'Please contact us for details.'
+      );
     if (t.h === 'Dispatch time') return s.shipping.dispatchText;
     if (t.h === 'Delivery time') return s.shipping.deliveryText;
+    if (t.p.includes('[EDIT]'))
+      return 'We’re finalising this section. Please contact us for details.';
     return t.p.replace(/₹999|₹99/g, (x) =>
       formatMoney(x === '₹999' ? s.shipping.freeAbove : s.shipping.flatFee),
     );
@@ -283,7 +279,7 @@ function Guide({ faq, title, s }) {
   return (
     <>
       {faq ? (
-        <Intro label="Help" title="Questions, answered">
+        <Intro label="Help" title={fields.heading}>
           <span className="hidden md:block">
             Everything about orders, delivery, payments and our candles.
           </span>
@@ -292,109 +288,121 @@ function Guide({ faq, title, s }) {
         <div className="stack gap-4 border-b border-line pb-8">
           <span className="eyebrow">Policies</span>
           <h1 className="title md:text-[64px]">{title}</h1>
-          <span className="text-sm text-muted">Last updated 18 Dec 2026</span>
+          <span className="text-sm text-muted">
+            {updatedAt ? 'Last updated ' + formatDate(updatedAt) : 'Draft for review'}
+          </span>
         </div>
       )}
-      <div className="mt-6 md:mt-10 grid items-start gap-6 md:gap-10 md:grid-cols-[22%_1fr] md:gap-20">
-        {faq ? (
-          <nav
-            className="no-scrollbar flex overflow-x-auto -mx-5 px-5 gap-2 md:hidden"
-            aria-label="Topics"
-          >
-            {sections.map((t) => (
-              <a
-                key={t.id}
-                href={'#' + t.id}
-                className="inline-flex items-center shrink-0 h-11 rounded-full border border-input-border px-4 text-sm font-medium"
-              >
-                {t.g}
-              </a>
-            ))}
-          </nav>
-        ) : (
-          <details className="md:hidden bg-wax p-4 rounded-panel text-sm">
-            <summary className="font-semibold">On this page</summary>
-            {sections.map((t) => (
-              <a key={t.id} href={'#' + t.id} className="block py-2">
-                {t.h}
-              </a>
-            ))}
-          </details>
-        )}
-        <nav className="stack gap-1 text-sm max-md:hidden" aria-label="On this page">
-          <span className="eyebrow mb-2 px-4 text-muted">{faq ? 'Topics' : 'On this page'}</span>
-          {sections.map((t) => (
-            <a className="rounded-image px-4 py-3 hover:bg-wax" key={t.id} href={'#' + t.id}>
-              {t.g || t.h}
-            </a>
-          ))}
-          {!faq && (
-            <div className="stack mt-5 gap-2 rounded-panel bg-wax p-4">
-              {Object.keys(copy.policies).map((t, i) => (
-                <Link key={t} to={policyPaths[i]}>
-                  {t}
-                </Link>
+      {!faq && sections.every((t) => t.p.includes('[Terms text')) ? (
+        <p className="my-8">
+          We’re preparing our terms before orders open.{' '}
+          <Link className="link" to="/contact">
+            Contact us
+          </Link>{' '}
+          with any questions.
+        </p>
+      ) : (
+        <div className="mt-6 md:mt-10 grid items-start gap-6 md:gap-10 md:grid-cols-[22%_1fr] md:gap-20">
+          {faq ? (
+            <nav
+              className="no-scrollbar flex overflow-x-auto -mx-5 px-5 gap-2 md:hidden"
+              aria-label="Topics"
+            >
+              {sections.map((t) => (
+                <a
+                  key={t.id}
+                  href={'#' + t.id}
+                  className="inline-flex items-center shrink-0 h-11 rounded-full border border-input-border px-4 text-sm font-medium"
+                >
+                  {t.g}
+                </a>
               ))}
-            </div>
+            </nav>
+          ) : (
+            <details className="md:hidden bg-wax p-4 rounded-panel text-sm">
+              <summary className="font-semibold">On this page</summary>
+              {sections.map((t) => (
+                <a key={t.id} href={'#' + t.id} className="block py-2">
+                  {t.h}
+                </a>
+              ))}
+            </details>
           )}
-        </nav>
-        <article className="stack max-w-[760px] gap-6 md:gap-10">
-          {sections.map((t) => (
-            <section key={t.id} id={t.id} className="scroll-mt-28">
-              <h2 className="small-title mb-2 md:mb-3.5 md:text-[30px]">{t.g || t.h}</h2>
+          <nav className="stack gap-1 text-sm max-md:hidden" aria-label="On this page">
+            <span className="eyebrow mb-2 px-4 text-muted">{faq ? 'Topics' : 'On this page'}</span>
+            {sections.map((t) => (
+              <a className="rounded-image px-4 py-3 hover:bg-wax" key={t.id} href={'#' + t.id}>
+                {t.g || t.h}
+              </a>
+            ))}
+            {!faq && (
+              <div className="stack mt-5 gap-2 rounded-panel bg-wax p-4">
+                {policyNames.map((t, i) => (
+                  <Link key={t} to={policyPaths[i]}>
+                    {t}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </nav>
+          <article className="stack max-w-[760px] gap-6 md:gap-10">
+            {sections.map((t) => (
+              <section key={t.id} id={t.id} className="scroll-mt-28">
+                <h2 className="small-title mb-2 md:mb-3.5 md:text-[30px]">{t.g || t.h}</h2>
+                {faq ? (
+                  t.qs.map((x) => (
+                    <details
+                      key={x.q}
+                      className="fold max-md:py-3.5 max-md:text-[15px]"
+                      open={x.open}
+                    >
+                      <summary className="max-md:text-[15px]">{x.q}</summary>
+                      {x.a}
+                    </details>
+                  ))
+                ) : (
+                  <>
+                    <p className="whitespace-pre-line max-md:text-[15px] leading-[1.65] text-propolis-line">
+                      {content(t)}
+                    </p>
+                    <ul className="mt-3 list-disc pl-6">
+                      {t.list.map((l) => (
+                        <li key={l}>{content({ p: l })}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </section>
+            ))}
+            <p className="rounded-panel bg-wax p-6 flex flex-wrap items-center justify-between gap-4 max-md:[&_a]:w-full">
               {faq ? (
-                t.qs.map((x) => (
-                  <details
-                    key={x.q}
-                    className="fold max-md:py-3.5 max-md:text-[15px]"
-                    open={x.open}
-                  >
-                    <summary className="max-md:text-[15px]">{x.q}</summary>
-                    {x.q === 'How long does delivery take?'
-                      ? s.shipping.dispatchText + ' · ' + s.shipping.deliveryText
-                      : x.a}
-                  </details>
-                ))
+                <span className="small-title">Still have a question?</span>
               ) : (
-                <>
-                  <p className="max-md:text-[15px] leading-[1.65] text-propolis-line">
-                    {content(t)}
-                  </p>
-                  <ul className="mt-3 list-disc pl-6">
-                    {t.list.map((l) => (
-                      <li key={l}>{content({ p: l })}</li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </section>
-          ))}
-          <p className="rounded-panel bg-wax p-6 flex flex-wrap items-center justify-between gap-4 max-md:[&_a]:w-full">
-            {faq ? (
-              <span className="small-title">Still have a question?</span>
-            ) : (
-              'Questions about this policy?'
-            )}{' '}
-            <Link className={faq ? 'pill' : 'link'} to="/contact">
-              Contact us
-            </Link>
-          </p>
-        </article>
-      </div>
+                'Questions about this policy?'
+              )}{' '}
+              <Link className={faq ? 'pill' : 'link'} to="/contact">
+                Contact us
+              </Link>
+            </p>
+          </article>
+        </div>
+      )}
     </>
   );
 }
 export default function Content() {
-  const { pathname: path } = useLocation(),
+  const path = useLocation().pathname.replace(/\/+$/, ''),
     q = useSettings();
-  if (!q.data) return <Load query={q} />;
+  const content = useGet('/settings/pages' + path);
+  if (!q.data || !content.data) return <Load query={q.data ? content : q} />;
+  const { values, updatedAt } = content.data;
   const title =
     {
       '/about': 'Our story',
       '/candle-care': 'Candle care guide',
       '/faq': 'FAQ',
       '/contact': 'Contact',
-    }[path] || Object.keys(copy.policies)[policyPaths.indexOf(path)];
+    }[path] || policyNames[policyPaths.indexOf(path)];
   return (
     <section className="wrap pt-9 pb-16 md:pt-16 md:pb-28">
       <PageMeta
@@ -402,13 +410,20 @@ export default function Content() {
         description={title + ' · Madhu-Bee pure Himalayan beeswax candles, delivered across India.'}
       />
       {path === '/about' ? (
-        <About />
+        <About page={values} />
       ) : path === '/candle-care' ? (
-        <Care />
+        <Care page={values} />
       ) : path === '/contact' ? (
-        <Contact {...q.data} />
+        <Contact {...q.data} page={values} />
       ) : (
-        <Guide key={path} s={q.data} title={title} faq={path === '/faq'} />
+        <Guide
+          fields={values}
+          updatedAt={updatedAt}
+          key={path}
+          s={q.data}
+          title={title}
+          faq={path === '/faq'}
+        />
       )}
     </section>
   );

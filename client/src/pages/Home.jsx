@@ -5,17 +5,11 @@ import { Cards, Load, useGet, Picture } from '@/components/Store';
 import { PageMeta } from '@/components/common/PageMeta';
 import { useSettings } from '@/hooks/useSettings';
 import { formatMoney } from '@/lib/money';
-const why = [
-  ['Burns clean', 'A bright, steady flame with very little smoke or soot.'],
-  ['Burns longer', 'Dense natural wax melts slowly, so one candle lasts many evenings.'],
-  ['Smells of honey', 'No added fragrance. The soft honey aroma comes from the wax itself.'],
-  ['From Himalayan hives', 'Wax gathered by beekeepers in the hills, filtered and poured by hand.'],
-];
 function Collection({ best = false }) {
   const sort = best ? 'sort=bestselling' : 'featured=1';
   const q = useGet('/products?limit=4&' + sort);
   if (!q.data) return <Load query={q} />;
-  if (!q.data.items.length) return null;
+  if (!q.data.items.length || (best && !q.data.items.some((item) => item.hasSales))) return null;
   return (
     <section
       className={
@@ -35,26 +29,35 @@ function Collection({ best = false }) {
           <span className="md:hidden">See all</span>
         </Link>
       </div>
-      <Cards items={q.data.items} />
+      <Cards items={best ? q.data.items.filter((p) => p.hasSales) : q.data.items} />
     </section>
   );
 }
-// [EDIT] Brand copy and illustrations supplied in the design hand-off.
 export default function Home() {
   const { data: s } = useSettings();
+  const home = useGet('/settings/pages/home');
+  const about = useGet('/settings/pages/about');
   const cats = useGet('/categories');
+  if (!home.data) return <Load query={home} />;
+  const page = home.data.values;
+  const storyTitle = about.data?.values.heading ?? 'Our story';
   return (
     <>
       <PageMeta description="Pure Himalayan beeswax candles, hand-poured in small batches." />
       <section className="wrap grid items-center gap-5 pt-7 pb-12 md:grid-cols-2 md:gap-x-12 md:gap-y-10 md:pt-16 md:pb-[88px]">
         <div className="stack max-w-[560px] md:self-end md:gap-7">
-          <span className="eyebrow">Pure Himalayan beeswax</span>
+          <span className="eyebrow">{page.label}</span>
           <h1 className="font-display text-[44px] max-md:min-h-[3.12em] leading-[1.04] font-light tracking-display md:text-[clamp(48px,5.5vw,76px)] md:leading-[1.02] md:text-balance">
-            Candlelight from the <em className="text-amber">Himalayan</em> hive
+            {page.heading === 'Candlelight from the Himalayan hive' ? (
+              <>
+                Candlelight from the <em className="text-amber">Himalayan</em> hive
+              </>
+            ) : (
+              page.heading
+            )}
           </h1>
           <p className="max-w-[460px] max-md:min-h-[4.8em] leading-[1.6] text-muted md:text-lg md:leading-[1.65]">
-            Pure beeswax candles, hand-poured in small batches. They burn clean and long, with a
-            soft scent of natural honey.
+            {page.intro}
           </p>
           <Link className="pill md:self-start" to="/shop">
             Shop candles <ArrowRight size={18} />
@@ -62,18 +65,18 @@ export default function Home() {
         </div>
         <div className="relative mt-3 h-[min(108vw,500px)] md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:h-[min(50vw,620px)]">
           <img
-            alt="Lit honeycomb beeswax pillar"
-            src="/images/candles/candle-pillar-natural-lit.svg"
+            alt="Madhu-Bee candle collection"
+            src={page.hero}
             fetchPriority="high"
-            className="absolute top-0 right-0 w-[76%] rounded-panel bg-sand md:w-[72%]"
+            className="absolute top-0 right-0 w-[76%] aspect-[4/5] object-cover rounded-panel bg-sand md:w-[72%]"
           />
           <img
-            alt="Ivory tapers"
-            src="/images/candles/candle-taper-ivory-lit.svg"
-            className="absolute bottom-0 left-0 w-[44%] rounded-panel bg-[#e6d6ba] ring-8 ring-ivory md:w-2/5 md:ring-[10px]"
+            alt="Hand-poured candle detail"
+            src={page.inset}
+            className="absolute bottom-0 left-0 w-[44%] aspect-[4/5] object-cover rounded-panel bg-[#e6d6ba] ring-8 ring-ivory md:w-2/5 md:ring-[10px]"
           />
-          <div className="absolute top-[18px] left-[4%] grid size-[92px] place-items-center rounded-full bg-honey p-3 text-center text-[10px] leading-[1.35] font-semibold tracking-[.08em] uppercase md:top-[30px] md:left-[34%] md:size-[124px] md:p-4 md:text-xs md:leading-[1.4]">
-            Hand-poured in small batches
+          <div className="absolute top-[18px] left-[4%] grid size-[92px] place-items-center rounded-full bg-honey p-3 text-center text-[10px] leading-[1.35] font-semibold tracking-[.08em] uppercase md:top-[30px] md:left-[17%] md:size-[124px] md:p-4 md:text-xs md:leading-[1.4]">
+            {page.badge}
           </div>
         </div>
         <ul className="mt-2 flex max-w-[560px] flex-col flex-wrap gap-x-7 gap-y-3 self-start border-t border-line pt-[18px] text-sm md:mt-0 md:flex-row md:gap-y-3.5 md:pt-6">
@@ -114,56 +117,60 @@ export default function Home() {
       <section className="wrap grid gap-7 py-14 md:gap-8 md:grid-cols-2 md:gap-20 md:py-[104px]">
         <div className="stack max-w-[440px] max-md:gap-3.5">
           <span className="eyebrow">Why beeswax</span>
-          <h2 className="title">Nature’s own candle wax</h2>
-          <p className="text-[15px] md:text-[17px] leading-relaxed text-muted">
-            Bees make the wax. We melt it, filter it and pour it. Nothing else goes in.
-          </p>
+          <h2 className="title">{page.whyTitle}</h2>
+          <p className="text-[15px] md:text-[17px] leading-relaxed text-muted">{page.whyText}</p>
         </div>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-x-10 gap-y-6 md:gap-y-11">
-          {why.map(([t, d], i) => (
-            <div key={t} className="stack max-md:flex-row gap-3.5">
-              <svg
-                className="shrink-0"
-                width="38"
-                height="42"
-                viewBox="0 0 38 42"
-                aria-hidden="true"
-              >
-                <path
-                  d="M19 2L36 11V31L19 40L2 31V11Z"
-                  fill="none"
-                  stroke="#d19a33"
-                  strokeWidth="1.5"
-                />
-                <text x="19" y="27" fontSize="17" textAnchor="middle" fill="#8a5a0e">
-                  {i + 1}
-                </text>
-              </svg>
-              <div>
-                <h3 className="mb-1 md:mb-2 font-display text-xl md:text-2xl font-medium">{t}</h3>
-                <p className="text-sm md:text-[15px] leading-relaxed text-muted">{d}</p>
+          {[0, 1, 2, 3]
+            .map((i) => [page['benefit' + i], page['detail' + i]])
+            .map(([t, d], i) => (
+              <div key={t} className="stack max-md:flex-row gap-3.5">
+                <svg
+                  className="shrink-0"
+                  width="38"
+                  height="42"
+                  viewBox="0 0 38 42"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M19 2L36 11V31L19 40L2 31V11Z"
+                    fill="none"
+                    stroke="#d19a33"
+                    strokeWidth="1.5"
+                  />
+                  <text x="19" y="27" fontSize="17" textAnchor="middle" fill="#8a5a0e">
+                    {i + 1}
+                  </text>
+                </svg>
+                <div>
+                  <h3 className="mb-1 md:mb-2 font-display text-xl md:text-2xl font-medium">{t}</h3>
+                  <p className="text-sm md:text-[15px] leading-relaxed text-muted">{d}</p>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
         </div>
       </section>
       <section className="bg-propolis text-wax">
         <div className="wrap grid items-center gap-6 py-12 md:grid-cols-2 md:gap-20 md:py-0">
           <img
-            className="aspect-square w-full rounded-panel bg-[#3a2c1f] md:my-[72px] object-contain"
-            src="/images/candles/candle-jar-natural-lit.svg"
+            className="aspect-square w-full rounded-panel bg-[#3a2c1f] md:my-[72px] object-cover"
+            src={page.storyPhoto}
             loading="lazy"
             alt="Beeswax jar candle"
           />
           <div className="stack items-start md:py-10">
             <span className="eyebrow text-honey">Our story</span>
             <h2 className="title">
-              Madhu means <em className="text-honey">honey</em>
+              {storyTitle === 'Madhu means honey' ? (
+                <>
+                  Madhu means <em className="text-honey">honey</em>
+                </>
+              ) : (
+                storyTitle
+              )}
             </h2>
             <p className="text-[15px] md:text-[17px] leading-[1.7] text-on-dark-muted">
-              Every Madhu-Bee candle starts as wax from Himalayan hives. We pour each one by hand,
-              in small batches, with nothing added<span className="md:hidden">.</span>
-              <span className="hidden md:inline"> — so what you light is simply beeswax.</span>
+              {page.story}
             </p>
             <Link
               to="/about"

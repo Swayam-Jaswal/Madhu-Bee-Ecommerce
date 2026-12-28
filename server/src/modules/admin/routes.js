@@ -5,6 +5,7 @@ import { management } from '../catalog/routes.js';
 import { Router } from 'express';
 import { AppError } from '../../utils/AppError.js';
 import { requireAuth } from '../../middleware/requireAuth.js';
+import { updatePage } from '../settings/pages.js';
 
 export function adminRouter() {
   const r = Router();
@@ -20,6 +21,7 @@ export function adminRouter() {
       return next();
     throw new AppError(403, 'FORBIDDEN', "You don't have access to this page.");
   });
+  r.put('/pages/:page', ...updatePage);
   r.use(management, fulfilment, ops, dashboard);
   return r;
 }

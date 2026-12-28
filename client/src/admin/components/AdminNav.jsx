@@ -5,6 +5,7 @@ import { Avatar } from '@/components/account/Avatar';
 import { firstName, cn } from '@/lib/utils';
 
 const ICONS = {
+  pages: 'M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h5',
   overview: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   orders: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
   products: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',
@@ -24,6 +25,7 @@ export const ADMIN_NAV = [
   { key: 'categories', label: 'Categories', to: '/admin/categories' },
   { key: 'coupons', label: 'Coupons', to: '/admin/coupons' },
   { key: 'customers', label: 'Customers', to: '/admin/customers' },
+  { key: 'pages', label: 'Website pages', to: '/admin/pages' },
   { key: 'admins', label: 'Admins', to: '/admin/admins' },
   { key: 'settings', label: 'Settings', to: '/admin/settings' },
 ];

@@ -7,6 +7,7 @@ One repo, one deploy: Express 5 serves the JSON API under `/api` and the built R
 - Page brief: [`Docs/madhu-bee-pages-and-data.md`](Docs/madhu-bee-pages-and-data.md)
 - Designs: [`design/`](design/README.md) (look, layout and copy)
 - Status and decisions: [`PROGRESS.md`](PROGRESS.md)
+- [Store owner guide](Docs/store-owner-guide.md) for products, orders, website pages and staff access
 
 ## How the app works
 
@@ -28,10 +29,14 @@ npm run seed              # optional development catalog
 npm run dev               # API on :4000, site on http://localhost:5173
 ```
 
+For the photo collection, use `npm run collection` in place of the optional generic seed. It skips existing slugs, adds two preview-priced samples that cannot be purchased and one coming-soon candle. Only run this against the intended database. The owner can replace or hide each listing in Products. The original photos and clips stay outside the repository.
+
 ### The `.env` file
 
 The server reads `server/.env` and then the root `.env`. The root file wins for duplicate keys. Host environment variables take precedence. If you already have a URI in `server/.env`, skip the copy step. Vite reads the root file. Keep both files private.
 Only `VITE_`-prefixed values reach the browser.
+
+Keep `SESSION_SECRET` stable across restarts and instances. Use a separate secret for production. The browser keeps an HttpOnly session cookie with a rolling 30-day lifetime. The session itself lives in MongoDB. A missing development secret generates a new one on every restart, signing users out.
 
 | Variable                                    | Needed from     | Where to get it                                                                                                                       |
 | ------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------- |

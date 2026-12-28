@@ -2,7 +2,7 @@
 // account changes or creation of collections and indexes.
 import mongoose from 'mongoose';
 import { imageKitStorage } from '../src/services/media.js';
-import { readFileSync } from 'node:fs';
+import { defaults, policyPaths } from '../../shared/pages.js';
 import { env, parseEnv } from '../src/config/env.js';
 import { dbNameFromUri } from '../src/config/db.js';
 let missing = 0;
@@ -28,18 +28,20 @@ if (env.IMAGEKIT_URL_ENDPOINT && !env.isTest) {
 }
 check('Resend API key configured', env.RESEND_API_KEY);
 check('Live payment key selected', env.RAZORPAY_KEY_ID?.startsWith('rzp_live_'));
-check(
-  'Policy drafts replaced',
-  !readFileSync(new URL('../../client/src/pages/copy.json', import.meta.url), 'utf8').includes(
-    '[EDIT]',
-  ),
-);
 let client;
 try {
   client = new mongoose.mongo.MongoClient(env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
   const db = client.db(
     dbNameFromUri(env.MONGODB_URI) || (env.isProd ? 'madhubee' : 'madhubee_dev'),
   );
+  const content = await db.collection('storepages').find({}).toArray();
+  for (const page of policyPaths) {
+    const values = { ...defaults(page), ...content.find((x) => x._id === page)?.values };
+    check(
+      'Draft text replaced in ' + page,
+      !Object.values(values).some((v) => /\[EDIT\]|\[Terms text/.test(v)),
+    );
+  }
   const settings = await db
     .collection('settings')
     .findOne({ _id: 'store' }, { projection: { store: 1, storefront: 1 } });
@@ -62,10 +64,16 @@ try {
   const active = { isActive: true, category: { $in: categories } };
   const catalog = db.collection('products');
   check(
+    'Sample listings replaced or unpublished',
+    !(await catalog.countDocuments({ ...active, isSample: true })),
+  );
+  check(
     'In-stock item in a visible category',
     await catalog.findOne(
       {
         ...active,
+        isSample: { $ne: true },
+        comingSoon: { $ne: true },
         variants: { $elemMatch: { isActive: true, price: { $gt: 0 }, stock: { $gt: 0 } } },
       },
       { projection: { _id: 1 } },

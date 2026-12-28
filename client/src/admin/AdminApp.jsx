@@ -11,6 +11,7 @@ import { ErrorScreen } from '@/pages/NotFound';
 import { AdminNav } from './components/AdminNav';
 import { Orders, Order, Customers, Customer, Admins, Settings } from './Operations';
 import Overview from './Overview';
+import Pages from './Pages';
 import { useGet } from '@/components/Store';
 function AccessDenied() {
   return (
@@ -29,7 +30,11 @@ function AdminShell() {
   const { user, isAdmin } = useAuth();
   const logout = useLogoutAndLeave();
   const packing = useMatch('/admin/orders/:id/packing-slip');
-  const queue = useGet('/admin/orders?status=paid', { enabled: isAdmin });
+  const queue = useGet('/admin/orders?', {
+    enabled: isAdmin,
+    refetchInterval: 60000,
+    staleTime: 15000,
+  });
   const catalog = user?.role === 'catalog';
   const catalogPage = useMatch('/admin/products/*');
   const categories = useMatch('/admin/categories');
@@ -62,6 +67,7 @@ function AdminShell() {
           <Route path="customers/:id" element={<Customer />} />
           <Route path="admins" element={<Admins />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="pages" element={<Pages />} />
           <Route path="*" element={<ErrorScreen kind="not-found" />} />
         </Routes>
       </main>

@@ -569,7 +569,7 @@ try {
                   Header: 'header',
                   Footer: 'footer',
                   Logo: 'header [aria-label="MadhuBee home"]:visible',
-                  Candle: 'main img[src$="pillar-natural-lit.svg"]',
+                  Candle: 'main img[fetchpriority="high"]',
                   ProductCard: 'main article',
                 };
         for (const [part, selector] of Object.entries(parts))
