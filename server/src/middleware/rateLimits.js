@@ -34,7 +34,10 @@ const noEmail = (req) => typeof req.body?.email !== 'string' || !req.body.email.
 export function createRateLimits() {
   return {
     quote: limiter({ windowMs: MINUTE, limit: 60 }),
-    contact: limiter({ windowMs: HOUR, limit: 5 }),
+    contact: [
+      limiter({ windowMs: HOUR, limit: 5 }),
+      limiter({ windowMs: HOUR, limit: 5, keyGenerator: emailKey, skip: noEmail }),
+    ],
     order: limiter({ windowMs: HOUR, limit: 20, keyGenerator: (req) => String(req.user._id) }),
     api: limiter({ windowMs: MINUTE, limit: 300 }), // safety net for everything under /api
     auth: () => limiter({ windowMs: 15 * MINUTE, limit: 10 }),

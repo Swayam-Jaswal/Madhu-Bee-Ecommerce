@@ -108,8 +108,11 @@ it('provides product metadata, handles missing slugs, and traps contact spam', a
   await c
     .post('/api/contact')
     .send({ name: 'Test Person', email: 'shop@example.com', message: '<script>hello</script>' })
-    .expect(204);
-  expect(outbox.at(-1).html).toContain('&lt;script&gt;');
+    .expect(201);
+  expect(outbox).toHaveLength(n + 2);
+  expect(outbox.slice(n).find((m) => m.subject.startsWith('[Admin]')).html).toContain(
+    '&lt;script&gt;',
+  );
 });
 it('duplicates with fresh IDs and SKUs, and prevents publishing invalid combinations', async () => {
   const path = '/api/admin/products/' + p.id;

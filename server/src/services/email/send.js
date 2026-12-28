@@ -17,7 +17,16 @@ function resendClient() {
  * Sends one email. Throws on failure; callers decide whether that matters
  * (initial sign-up returns 502 on failure, recovery and order emails log failures).
  */
-export async function sendEmail({ to, subject, html, text, replyTo, attachments }) {
+export async function sendEmail({
+  to,
+  subject,
+  html,
+  text,
+  replyTo,
+  attachments,
+  from = env.EMAIL_FROM,
+  idempotencyKey,
+}) {
   let storeEmail = '';
   try {
     storeEmail = (await getSettings()).store.email;
@@ -25,7 +34,7 @@ export async function sendEmail({ to, subject, html, text, replyTo, attachments 
     // settings unavailable: send without reply-to
   }
   const message = {
-    from: env.EMAIL_FROM,
+    from,
     to,
     subject,
     html,
@@ -35,7 +44,7 @@ export async function sendEmail({ to, subject, html, text, replyTo, attachments 
   };
 
   if (env.EMAIL_TRANSPORT === 'resend') {
-    const { data, error } = await resendClient().emails.send(message);
+    const { data, error } = await resendClient().emails.send(message, { idempotencyKey });
     if (error)
       throw Object.assign(new Error(`Resend: ${error.message ?? 'send failed'}`), { cause: error });
     logger.info({ emailId: data?.id, subject }, 'Email sent');

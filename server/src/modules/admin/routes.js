@@ -1,3 +1,4 @@
+import { support } from './support.js';
 import { ops } from './operations.js';
 import { dashboard } from './stats.js';
 import { fulfilment } from './fulfilment.js';
@@ -21,6 +22,7 @@ export function adminRouter() {
       return next();
     throw new AppError(403, 'FORBIDDEN', "You don't have access to this page.");
   });
+  r.use('/support', support);
   r.put('/pages/:page', ...updatePage);
   r.use(management, fulfilment, ops, dashboard);
   return r;
