@@ -50,7 +50,7 @@ const Icon = ({ d }) => (
 export function AdminNav({ user, onLogout, toShip = 0 }) {
   const [open, setOpen] = useState(false);
   return (
-    <aside className="box-border flex h-full min-h-dvh flex-col gap-7 border-r border-line bg-wax px-4 pt-7 pb-5 text-propolis">
+    <aside className="sticky top-0 z-20 box-border flex self-start md:h-dvh md:overflow-y-auto flex-col gap-7 border-r border-line bg-wax px-4 pt-7 pb-5 text-propolis">
       <div className="flex items-center justify-between md:flex-col md:items-start gap-2.5 px-2">
         <Link
           to="/admin"
@@ -77,7 +77,10 @@ export function AdminNav({ user, onLogout, toShip = 0 }) {
       <nav
         id="admin-nav"
         aria-label="Admin"
-        className={cn('md:flex md:flex-col gap-0.5', open ? 'grid grid-cols-2' : 'hidden')}
+        className={cn(
+          'max-md:max-h-[calc(100dvh-76px)] max-md:overflow-y-auto md:flex md:flex-col gap-0.5',
+          open ? 'grid grid-cols-2' : 'hidden',
+        )}
       >
         {ADMIN_NAV.filter(
           (it) => user.role !== 'catalog' || ['products', 'categories'].includes(it.key),

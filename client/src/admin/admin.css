@@ -81,8 +81,6 @@
 }
 @media (max-width: 767px) {
   .admin > aside {
-    min-height: 0;
-    height: auto;
     padding: 12px;
     gap: 8px;
   }
@@ -101,6 +99,10 @@
   }
   .admin main {
     padding: 16px;
+  }
+  /* Keep focused controls and settings links below the phone menu. */
+  .admin main :is(input, select, textarea, button, a, section[id]) {
+    scroll-margin-top: 80px;
   }
 }
 @media print {

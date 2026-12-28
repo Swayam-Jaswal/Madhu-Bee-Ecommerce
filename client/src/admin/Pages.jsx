@@ -47,7 +47,7 @@ function Editor({ page, initial, changePage }) {
       }
     >
       <form onSubmit={publish} className="stack max-w-3xl">
-        <div className="panel row sticky top-1 z-10 bg-surface">
+        <div className="panel row sticky top-[72px] md:top-1 z-10 bg-surface">
           <Field
             label="Page"
             value={page}

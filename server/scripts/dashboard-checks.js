@@ -58,6 +58,20 @@ export async function checkDashboard({ page, url, click, managerEmail, orderId, 
     assert.ok((await stats).ok());
     await click('Show as table');
     await main.locator('table').first().locator('tbody tr').nth(89).waitFor();
+    const sidebar = page.locator('.admin > aside');
+    const scroll = (top) =>
+      page.evaluate((y) => globalThis.scrollTo({ top: y, behavior: 'instant' }), top);
+    await scroll(800);
+    assert.ok(await page.evaluate(() => globalThis.scrollY >= 800));
+    assert.equal((await sidebar.boundingBox()).y, 0);
+    if (width === 1440) {
+      await page.setViewportSize({ width, height: 480 });
+      await sidebar.getByRole('button', { name: 'Log out' }).scrollIntoViewIfNeeded();
+      assert.ok(await sidebar.evaluate((el) => el.scrollTop > 0));
+      assert.equal((await sidebar.boundingBox()).y, 0);
+      await page.setViewportSize({ width, height: 900 });
+    }
+    await scroll(0);
     await click('Show chart');
     assert.ok((await main.locator('button[aria-label]').first().boundingBox()).width > 0);
     await open('Orders');
