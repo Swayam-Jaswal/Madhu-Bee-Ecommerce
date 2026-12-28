@@ -155,7 +155,7 @@ export function Totals({ pricing: p, code, compact = false }) {
       </div>
       {!!p.discount && (
         <div className="between text-amber">
-          Discount · {code}
+          <span className="wrap-anywhere">Discount · {code}</span>
           <span>−{money(p.discount)}</span>
         </div>
       )}

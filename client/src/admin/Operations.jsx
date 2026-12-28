@@ -402,7 +402,9 @@ export function Order({ print = false }) {
               ))}
             </Table>
             <div className="flex justify-between gap-5 flex-wrap text-xs">
-              <p>{o.coupon && o.coupon.code + ' · ' + (o.coupon.description || '')}</p>
+              <p className="wrap-anywhere">
+                {o.coupon && o.coupon.code + ' · ' + (o.coupon.description || '')}
+              </p>
               <div className="w-72 max-w-full [&_.between]:text-sm">
                 <Totals pricing={o.pricing} code={o.coupon?.code} compact />
               </div>

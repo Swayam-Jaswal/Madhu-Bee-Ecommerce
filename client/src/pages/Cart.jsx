@@ -46,7 +46,7 @@ export function Coupon({ q }) {
   const [value, set] = useState(q.coupon?.code ?? '');
   return q.coupon?.applied ? (
     <div className="between rounded-input bg-surface p-4 text-sm ring-1 ring-honey-deep">
-      <div>
+      <div className="min-w-0 flex-1 wrap-anywhere">
         <b>{q.coupon.code}</b>
         <p>{q.coupon.description}</p>
       </div>

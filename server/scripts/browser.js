@@ -211,6 +211,33 @@ try {
   await page.waitForURL(url + '/admin');
   await page.getByRole('heading', { name: 'Overview', exact: true }).waitFor();
   await page.waitForLoadState('networkidle');
+  // Long, unbroken coupon text must wrap inside the card without clipping or page overflow.
+  const description = 'W'.repeat(120);
+  const checkDescription = async () => {
+    const text = page.locator('main p').filter({ hasText: description }).first();
+    await text.waitFor();
+    const fits = await text.evaluate((p) => {
+      const doc = p.ownerDocument.documentElement;
+      return (
+        p.scrollWidth <= p.clientWidth + 1 &&
+        p.scrollHeight <= p.clientHeight + 1 &&
+        p.offsetHeight > parseFloat(globalThis.getComputedStyle(p).lineHeight) &&
+        doc.scrollWidth <= doc.clientWidth + 1
+      );
+    });
+    assert.ok(fits, 'Coupon overflow on ' + page.url() + ' at ' + page.viewportSize().width);
+  };
+  await visit('/admin/coupons/new', 'Create coupon');
+  await page.getByLabel('Code *', { exact: true }).fill('WELCOME10');
+  const input = page.getByLabel('Description shown to customers');
+  await input.fill(description + 'extra');
+  assert.equal(await input.inputValue(), description);
+  for (const width of [1440, 1152, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await checkDescription();
+  }
+  const { Coupon } = await import('../src/models/Commerce.js');
+  await Coupon.updateOne({ code: 'WELCOME10' }, { description });
   await page.goto('about:blank');
   await ctx.clearCookies();
   console.log('Account alignment, visibility toggles, shop login and admin return passed.');
@@ -246,7 +273,7 @@ try {
     await page.getByRole('link', { name: 'View cart' }).click();
     await page.getByPlaceholder('Coupon code').fill('WELCOME10');
     await click('Apply');
-    await page.getByText('10% off your first order').waitFor();
+    await checkDescription();
     assert.equal(await canonical.count(), 0);
     assert.equal(await page.locator('head script[type="application/ld+json"]').count(), 0);
     assert.equal(await page.locator('head meta[name=robots]').getAttribute('content'), 'noindex');
@@ -259,6 +286,10 @@ try {
   await click('Log in');
   await page.waitForURL(url + '/checkout');
   await page.getByRole('button', { name: /Pay ₹/ }).waitFor();
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await checkDescription();
+  }
   await shot('checkout');
   await page.evaluate(
     ({ paymentId, signature }) => {
@@ -293,6 +324,7 @@ try {
   const adminOrder = '/admin/orders/' + orderId;
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(url + adminOrder);
+  await checkDescription();
   await click('Mark as shipped');
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Tracking number *').fill('MB-TEST-0123');

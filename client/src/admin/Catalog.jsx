@@ -448,8 +448,18 @@ function CouponForm({ initial }) {
         <div className="stack">
           <Panel title="Code">
             <div className="fields">
-              {field('code', 'Code *')}
-              {field('description', 'Description shown to customers')}
+              {field('code', 'Code *', Field, { maxLength: 20 })}
+              <div className="min-w-0">
+                {field('description', 'Description shown to customers', Field, {
+                  type: 'textarea',
+                  rows: 2,
+                  maxLength: 120,
+                  'aria-describedby': 'coupon-length',
+                })}
+                <p id="coupon-length" className="mt-1 text-right text-xs text-muted">
+                  {c.description?.length ?? 0} / 120
+                </p>
+              </div>
             </div>
           </Panel>
           <Panel title="Offer">
@@ -514,7 +524,7 @@ function CouponForm({ initial }) {
             </div>
           </Panel>
         </div>
-        <section className="stack bg-propolis text-ivory rounded-panel p-5">
+        <section className="stack wrap-anywhere bg-propolis text-ivory rounded-panel p-5">
           <span className="eyebrow text-honey">How customers see it</span>
           <div className="bg-surface rounded-input p-4 text-propolis">
             <b>{c.code?.toUpperCase() || 'Coupon code'}</b>
